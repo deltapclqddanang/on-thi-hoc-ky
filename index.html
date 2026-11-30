@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Ôn Thi Học Kỳ — Tiếng Anh A2.2 &amp; Java OOP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #526071;
+      --border: #d8dee8;
+      --a2: #146c53;
+      --a2-soft: #e2f3ec;
+      --oop: #1d4ed8;
+      --oop-soft: #e7effd;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #151b23;
+        --ink: #e6edf3;
+        --muted: #93a1b2;
+        --border: #283241;
+        --a2: #34b88c;
+        --a2-soft: rgba(52, 184, 140, 0.14);
+        --oop: #60a5fa;
+        --oop-soft: rgba(96, 165, 250, 0.15);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 820px;
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    .kicker {
+      margin: 0 0 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      line-height: 1.15;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    a.subject {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: transform 140ms ease-out, border-color 140ms ease-out;
+    }
+    a.subject:hover {
+      transform: translateY(-2px);
+    }
+    a.subject.is-a2:hover { border-color: var(--a2); }
+    a.subject.is-oop:hover { border-color: var(--oop); }
+    .tag {
+      align-self: flex-start;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .is-a2 .tag { background: var(--a2-soft); color: var(--a2); }
+    .is-oop .tag { background: var(--oop-soft); color: var(--oop); }
+    .subject h2 {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.45rem;
+      line-height: 1.2;
+    }
+    .subject p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+    .cta {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .is-a2 .cta { color: var(--a2); }
+    .is-oop .cta { color: var(--oop); }
+    footer {
+      margin-top: 22px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="kicker">ÔN THI CUỐI KỲ · DÙNG MỌI LÚC TRÊN ĐIỆN THOẠI &amp; MÁY TÍNH</p>
+      <h1>Cổng Luyện Thi Học Kỳ</h1>
+      <p class="sub">Chọn môn học bên dưới. Tiến độ làm bài và sổ câu sai được tự động lưu ngay trên trình duyệt của bạn.</p>
+    </header>
+
+    <div class="grid">
+      <a class="subject is-a2" href="./a2/">
+        <span class="tag">TIẾNG ANH A2.2 · ĐHĐN 2026</span>
+        <h2>UDN A2.2 Exam Studio</h2>
+        <p>Đề thi thử 80 phút chuẩn 4 kỹ năng (Listening có giọng đọc, 18 câu Vocab &amp; Grammar bẫy sâu, Reading 3 phần, Writing có chấm rubric + bài mẫu), luyện bẫy Unit 7–12 và Cẩm nang tra cứu.</p>
+        <span class="cta">Vào ôn Tiếng Anh A2.2 →</span>
+      </a>
+
+      <a class="subject is-oop" href="./oop/">
+        <span class="tag">JAVA OOP · 9 CHƯƠNG · 180 CÂU</span>
+        <h2>Java OOP Exam Studio</h2>
+        <p>Bài giảng tóm tắt đầy đủ 9 chương TS. Nguyễn Sĩ Thìn, ngân hàng 180 câu trắc nghiệm (20 câu/chương — 91 câu đánh đố, 137 câu đọc code) và đề thi thử 45 phút rút ngẫu nhiên.</p>
+        <span class="cta">Vào ôn Java OOP →</span>
+      </a>
+    </div>
+
+    <footer>Mẹo trên điện thoại: Bấm nút Chia sẻ / Menu trình duyệt → <strong>Thêm vào màn hình chính (Add to Home Screen)</strong> để mở nhanh như một ứng dụng.</footer>
+  </main>
+</body>
+</html>

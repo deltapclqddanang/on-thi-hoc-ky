@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Thi Tiếng Anh A2.2 — Đại học Đà Nẵng 2026 (Life 2E: Unit 7–12)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Bỏ qua điều hướng, vào nội dung chính</a>
+
+  <!-- Top Examination Header -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="M8 7h8" />
+            <path d="M8 11h6" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">UDN A2.2 Exam Studio</span>
+          <span class="brand-sub">Life 2E (Unit 7–12) · Form thi ĐH Đà Nẵng 2026</span>
+        </div>
+      </div>
+
+      <nav class="mode-nav" aria-label="Chế độ luyện tập">
+        <button type="button" class="nav-tab is-active" data-view="exam">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Thi thử 80 phút</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="drill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Luyện Bẫy Unit</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="mistakes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Sổ câu sai</span>
+          <span class="badge-count" id="mistake-count">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Cẩm nang Bẫy</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="timer-pill" id="timer-pill" aria-live="off" title="Đồng hồ đếm ngược 80 phút phòng thi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="mono" id="timer-display">80:00</span>
+          <button type="button" class="icon-mini" id="timer-toggle" aria-label="Bắt đầu hoặc tạm dừng đồng hồ" title="Bắt đầu / Tạm dừng">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" id="timer-icon-play"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <button type="button" class="icon-mini" id="timer-reset" aria-label="Đặt lại 80 phút" title="Đặt lại 80:00">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Chuyển giao diện Sáng hoặc Tối" title="Chuyển Sáng / Tối">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <!-- ================= VIEW 1: FULL MOCK EXAM ================= -->
+    <section id="view-exam" class="view-panel is-active" aria-label="Đề thi thử 80 phút">
+      <div class="exam-layout">
+        <!-- Left Sticky Rail: Progress & Section Navigator -->
+        <aside class="exam-rail" aria-label="Điều hướng phần thi">
+          <div class="rail-header">
+            <p class="rail-kicker">Kỳ thi kết thúc học phần</p>
+            <h1 class="rail-title">Tiếng Anh A2.2</h1>
+            <p class="rail-meta">56 câu hỏi + 1 bài luận · Thang điểm 10</p>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-row">
+              <span>Tiến độ hoàn thành</span>
+              <span class="mono" id="progress-text">0 / 56</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="56" aria-valuenow="0" id="progress-bar-wrap">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="section-stepper" role="tablist" aria-label="4 phần thi">
+            <button type="button" class="step-btn is-active" data-section="listening" role="tab" aria-selected="true">
+              <span class="step-num mono">01</span>
+              <span class="step-info">
+                <strong>Listening</strong>
+                <small>15 câu · 3 Parts · 2.5đ</small>
+              </span>
+              <span class="step-done mono" id="sec-count-listening">0/15</span>
+            </button>
+            <button type="button" class="step-btn" data-section="grammar" role="tab" aria-selected="false">
+              <span class="step-num mono">02</span>
+              <span class="step-info">
+                <strong>Vocab &amp; Grammar</strong>
+                <small>18 câu bẫy sâu · 2.5đ</small>
+              </span>
+              <span class="step-done mono" id="sec-count-grammar">0/18</span>
+            </button>
+            <button type="button" class="step-btn" data-section="reading" role="tab" aria-selected="false">
+              <span class="step-num mono">03</span>
+              <span class="step-info">
+                <strong>Reading</strong>
+                <small>15 câu · 3 Parts · 2.5đ</small>
+              </span>
+              <span class="step-done mono" id="sec-count-reading">0/15</span>
+            </button>
+            <button type="button" class="step-btn" data-section="writing" role="tab" aria-selected="false">
+              <span class="step-num mono">04</span>
+              <span class="step-info">
+                <strong>Writing</strong>
+                <small>8 câu + 1 bài ≥80 từ · 2.5đ</small>
+              </span>
+              <span class="step-done mono" id="sec-count-writing">0/8</span>
+            </button>
+          </div>
+
+          <div class="rail-controls">
+            <label class="toggle-row">
+              <input type="checkbox" id="strict-listening-toggle" checked />
+              <span>Giới hạn nghe 2 lần (chuẩn phòng thi)</span>
+            </label>
+            <button type="button" class="btn-primary btn-full" id="submit-exam-btn">
+              Nộp bài &amp; Chấm điểm
+            </button>
+            <button type="button" class="btn-ghost btn-full" id="reset-exam-btn">
+              Làm lại đề từ đầu
+            </button>
+          </div>
+
+          <!-- Score Summary Banner (visible after submit) -->
+          <div class="score-summary is-hidden" id="score-summary" aria-live="polite">
+            <div class="score-head">
+              <span>Điểm quy đổi (tự động)</span>
+              <strong class="mono score-big" id="score-total">0.00 / 10</strong>
+            </div>
+            <p class="score-note" id="score-note">Đã cộng điểm phần tự chấm; Part 2 Writing chấm theo checklist rubric.</p>
+            <div class="unit-breakdown" id="unit-breakdown"></div>
+          </div>
+        </aside>
+
+        <!-- Main Exam Paper Workspace -->
+        <div class="exam-paper">
+          <!-- Section 1: Listening -->
+          <div class="exam-section is-active" id="section-listening">
+            <div class="section-banner">
+              <div>
+                <p class="section-tag">SECTION 1 · LISTENING (2.5 ĐIỂM)</p>
+                <h2>Kỹ năng Nghe hiểu — 3 Phần chuẩn ĐH Đà Nẵng</h2>
+                <p class="section-desc">
+                  Bấm nút nghe để trình duyệt đọc hội thoại bằng giọng tiếng Anh (Web Speech API). Các câu đều có <strong>bẫy tự sửa thông tin</strong> (self-correction) giống đề thi thật. Lời thoại (Transcript) sẽ mở khóa sau khi bạn nộp bài.
+                </p>
+              </div>
+              <div class="audio-settings">
+                <label class="inline-select">
+                  <span>Giọng đọc:</span>
+                  <select id="tts-voice-select" aria-label="Chọn giọng đọc tiếng Anh"></select>
+                </label>
+                <label class="inline-select">
+                  <span>Tốc độ:</span>
+                  <select id="tts-rate-select" aria-label="Tốc độ đọc">
+                    <option value="0.85">0.85x (Chậm rõ)</option>
+                    <option value="0.95" selected>0.95x (Chuẩn thi)</option>
+                    <option value="1.1">1.10x (Nhanh)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="listening-container"></div>
+          </div>
+
+          <!-- Section 2: Vocabulary & Grammar -->
+          <div class="exam-section" id="section-grammar">
+            <div class="section-banner">
+              <div>
+                <p class="section-tag">SECTION 2 · VOCABULARY &amp; GRAMMAR (2.5 ĐIỂM)</p>
+                <h2>18 câu Ngữ pháp &amp; Từ vựng chọn lọc "Bẫy Sâu" (Unit 7–12)</h2>
+                <p class="section-desc">
+                  Không có câu cho điểm tầm thường. Mỗi câu nhắm thẳng vào một bẫy ngữ pháp hoặc collocation kinh điển từ <em>Life 2E (SACHA2.pdf)</em>: State verbs, <code>don't have to</code> vs <code>can't</code>, <code>I don't think ... will</code>, mạo từ địa lý, phủ định kép...
+                </p>
+              </div>
+            </div>
+            <div id="grammar-container" class="question-list"></div>
+          </div>
+
+          <!-- Section 3: Reading -->
+          <div class="exam-section" id="section-reading">
+            <div class="section-banner">
+              <div>
+                <p class="section-tag">SECTION 3 · READING (2.5 ĐIỂM)</p>
+                <h2>Đọc hiểu Paraphrase &amp; Suy luận (15 câu — 3 Phần)</h2>
+                <p class="section-desc">
+                  Gồm 3 dạng chuẩn đề ĐHĐN: Điền phiếu thông tin (Gap-Fill), Đúng/Sai có bẫy paraphrase (True/False) và Trắc nghiệm ý chính &amp; suy luận (Multiple Choice).
+                </p>
+              </div>
+            </div>
+            <div id="reading-container"></div>
+          </div>
+
+          <!-- Section 4: Writing -->
+          <div class="exam-section" id="section-writing">
+            <div class="section-banner">
+              <div>
+                <p class="section-tag">SECTION 4 · WRITING (2.5 ĐIỂM)</p>
+                <h2>Viết câu, Biến đổi câu &amp; Viết Email / Review (≥ 80 từ)</h2>
+                <p class="section-desc">
+                  Part 1 chấm tự động linh hoạt nhiều cách viết đúng (chấp nhận cả dạng viết tắt <code>don't</code> và đầy đủ <code>do not</code>). Part 2 có bộ đếm từ trực tiếp, bảng kiểm tiêu chí tự động và bài mẫu Band 9.5–10.
+                </p>
+              </div>
+            </div>
+            <div id="writing-container"></div>
+          </div>
+
+          <!-- Bottom Section Pagination -->
+          <div class="paper-footer">
+            <button type="button" class="btn-ghost" id="prev-section-btn">← Phần trước</button>
+            <button type="button" class="btn-primary" id="next-section-btn">Phần tiếp theo →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: UNIT TRAP DRILL ================= -->
+    <section id="view-drill" class="view-panel" aria-label="Luyện bẫy chuyên sâu theo Unit">
+      <div class="centered-wrap">
+        <div class="page-head">
+          <div>
+            <p class="section-tag">LUYỆN CHUYÊN SÂU · CHẤM TỨC THÌ</p>
+            <h1>Luyện Bẫy Theo Từng Unit (Unit 7 – Unit 12)</h1>
+            <p class="section-desc">Chọn Unit yếu nhất hoặc bật chế độ <strong>Chỉ câu Bẫy Sâu</strong> để luyện tốc độ và xem giải thích ngay lập tức sau mỗi lần chọn.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar" role="toolbar" aria-label="Lọc câu hỏi theo Unit">
+          <button type="button" class="chip is-active" data-unit="all">Tất cả (Unit 7–12)</button>
+          <button type="button" class="chip" data-unit="hard">Chỉ câu Bẫy Sâu</button>
+          <button type="button" class="chip" data-unit="7">Unit 7 · Journeys</button>
+          <button type="button" class="chip" data-unit="8">Unit 8 · Appearance</button>
+          <button type="button" class="chip" data-unit="9">Unit 9 · Entertainment</button>
+          <button type="button" class="chip" data-unit="10">Unit 10 · Learning</button>
+          <button type="button" class="chip" data-unit="11">Unit 11 · Tourism</button>
+          <button type="button" class="chip" data-unit="12">Unit 12 · The Earth</button>
+        </div>
+
+        <div id="drill-container" class="question-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: MISTAKE NOTEBOOK ================= -->
+    <section id="view-mistakes" class="view-panel" aria-label="Sổ câu từng làm sai">
+      <div class="centered-wrap">
+        <div class="page-head">
+          <div>
+            <p class="section-tag">ÔN TẬP THÔNG MINH · LƯU CỤC BỘ</p>
+            <h1>Sổ Câu Từng Làm Sai</h1>
+            <p class="section-desc">Mọi câu trắc nghiệm bạn làm sai trong lúc thi thử hoặc luyện Unit đều tự động lưu vào đây. Làm đúng lại để gạch khỏi danh sách.</p>
+          </div>
+          <button type="button" class="btn-ghost" id="clear-mistakes-btn">Xóa toàn bộ sổ lỗi</button>
+        </div>
+
+        <div id="mistakes-container"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: A2.2 TRAP CHEAT SHEET ================= -->
+    <section id="view-guide" class="view-panel" aria-label="Cẩm nang bẫy ngữ pháp và từ vựng A2.2">
+      <div class="centered-wrap">
+        <div class="page-head">
+          <div>
+            <p class="section-tag">TRÍCH XUẤT TỪ NOTEBOOKLM · SACHA2.PDF</p>
+            <h1>Cẩm Nang Bẫy Mất Điểm Tiếng Anh A2.2 (Unit 7–12)</h1>
+            <p class="section-desc">Tóm tắt cô đọng toàn bộ điểm dễ mất điểm nhất trong <em>Life 2nd Edition (A1–A2)</em> kèm số trang tra cứu nhanh trước giờ vào phòng thi.</p>
+          </div>
+        </div>
+
+        <div id="guide-container" class="guide-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
