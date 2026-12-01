@@ -8,6 +8,7 @@
 
   const DATA = window.OOP_DATA;
   const MISTAKES_KEY = "oop_java_mistakes_v1";
+  const PRACTICE_KEY = "oop_java_practice_v1";
   const THEME_KEY = "oop_java_theme_v1";
   const PAGE_SIZE = 30;
 
@@ -52,10 +53,18 @@
     try {
       const m = JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
       state.mistakes = new Set(m);
+      const p = JSON.parse(localStorage.getItem(PRACTICE_KEY) || "{}");
+      if (p && typeof p === "object") state.practiceAnswers = p;
       const t = localStorage.getItem(THEME_KEY);
       if (t === "dark" || t === "light") {
         document.documentElement.setAttribute("data-theme", t);
       }
+    } catch (_) {}
+  }
+
+  function savePractice() {
+    try {
+      localStorage.setItem(PRACTICE_KEY, JSON.stringify(state.practiceAnswers));
     } catch (_) {}
   }
 
@@ -431,6 +440,15 @@
       renderPractice();
     });
 
+    const resetPracticeBtn = document.getElementById("reset-practice-btn");
+    if (resetPracticeBtn) {
+      resetPracticeBtn.addEventListener("click", () => {
+        state.practiceAnswers = {};
+        savePractice();
+        renderPractice();
+      });
+    }
+
     document.getElementById("practice-load-more").addEventListener("click", () => {
       state.practiceLimit += PAGE_SIZE;
       renderPractice();
@@ -470,6 +488,7 @@
         updateMockProgress();
       } else {
         state.practiceAnswers[qid] = val;
+        savePractice();
         const q = DATA.questions.find((x) => x.id === qid);
         if (q) {
           if (val === q.answer) {
@@ -478,7 +497,16 @@
             state.mistakes.add(qid);
           }
           saveMistakes();
-          if (scope === "practice") renderPractice();
+          if (scope === "practice") {
+            const card = radio.closest(".q-item");
+            if (card) {
+              const allCards = [...document.querySelectorAll("#practice-list .q-item")];
+              const idx = allCards.indexOf(card);
+              card.outerHTML = renderQuestionCard(q, idx >= 0 ? idx : 0, "practice", true);
+            } else {
+              renderPractice();
+            }
+          }
           if (scope === "mistake") renderMistakes();
         }
       }
