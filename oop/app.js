@@ -10,10 +10,12 @@
   const MISTAKES_KEY = "oop_java_mistakes_v1";
   const PRACTICE_KEY = "oop_java_practice_v1";
   const THEME_KEY = "oop_java_theme_v1";
+  const LANG_KEY = "study_portal_lang_v1";
   const PAGE_SIZE = 30;
 
   const state = {
     view: "lecture",
+    lang: "bi", // "bi" (Song ngữ EN/VI), "en" (Đề thi EN), "vi" (Tiếng Việt)
     activeChapter: 1,
     filterChapter: "all",
     filterKind: "all",
@@ -59,7 +61,33 @@
       if (t === "dark" || t === "light") {
         document.documentElement.setAttribute("data-theme", t);
       }
+      const l = localStorage.getItem(LANG_KEY);
+      if (l === "bi" || l === "en" || l === "vi") {
+        state.lang = l;
+      }
     } catch (_) {}
+  }
+
+  function applyLangUI() {
+    document.documentElement.setAttribute("data-lang", state.lang);
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.lang === state.lang);
+      b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang));
+    });
+    document.querySelectorAll("[data-i18n-en]").forEach((el) => {
+      el.textContent = state.lang === "en" ? el.dataset.i18nEn : el.dataset.i18nVi;
+    });
+  }
+
+  function setLang(nextLang) {
+    if (nextLang !== "bi" && nextLang !== "en" && nextLang !== "vi") return;
+    state.lang = nextLang;
+    try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
+    applyLangUI();
+    renderLecture();
+    renderPractice();
+    renderMockList();
+    if (state.view === "mistakes") renderMistakes();
   }
 
   function savePractice() {
@@ -110,6 +138,20 @@
       })
       .join("");
 
+    const glossaryRows = (DATA.glossary && DATA.glossary[ch.id]) || [];
+    const glossaryHtml = glossaryRows.length
+      ? `<div class="glossary-box">
+           <h3>${state.lang === "en" ? `Exam Terminology Glossary — Chapter ${ch.id} (EN ↔ VI)` : `Bảng Thuật Ngữ Chuẩn Đi Thi — Chương ${ch.id} (EN ↔ VI)`}</h3>
+           <p class="glossary-sub">Ghi nhớ chính xác thuật ngữ gốc Java OOP trong đề thi tiếng Anh để không khoanh nhầm.</p>
+           <div class="table-wrap">
+             <table class="compare-table">
+               <thead><tr><th>Thuật ngữ tiếng Anh (Exam Term)</th><th>Nghĩa chuẩn tiếng Việt</th><th>Lưu ý bẫy thi</th></tr></thead>
+               <tbody>${glossaryRows.map((g) => `<tr><td>${escapeHtml(g[0])}</td><td>${escapeHtml(g[1])}</td><td>${escapeHtml(g[2])}</td></tr>`).join("")}</tbody>
+             </table>
+           </div>
+         </div>`
+      : "";
+
     const trapsHtml = `
       <div class="trap-box">
         <h4>Cảnh báo Bẫy thi Chương ${ch.id}</h4>
@@ -122,6 +164,7 @@
         <h1>${escapeHtml(ch.title)}</h1>
       </div>
       ${sectionsHtml}
+      ${glossaryHtml}
       ${trapsHtml}
       <div class="lecture-footer">
         <button type="button" class="btn-ghost" id="lec-prev" ${ch.id === 1 ? "disabled" : ""}>← Chương trước</button>
@@ -130,21 +173,49 @@
       </div>`;
   }
 
-  /* ==================== QUESTION RENDERER ==================== */
+  /* ==================== QUESTION RENDERER (BILINGUAL EN/VI) ==================== */
   function diffLabel(d) {
-    if (d === "easy") return { text: "Dễ", cls: "tag-diff-easy" };
-    if (d === "medium") return { text: "Trung bình", cls: "tag-diff-medium" };
-    return { text: "Đánh đố", cls: "tag-diff-hard" };
+    if (d === "easy") return { text: state.lang === "en" ? "Easy" : "Dễ", cls: "tag-diff-easy" };
+    if (d === "medium") return { text: state.lang === "en" ? "Medium" : "Trung bình", cls: "tag-diff-medium" };
+    return { text: state.lang === "en" ? "Hard / Trap" : "Đánh đố", cls: "tag-diff-hard" };
+  }
+
+  function renderPromptBlock(enText, viText) {
+    if (state.lang === "en" && enText) {
+      return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(enText)}</p></div>`;
+    }
+    if (state.lang === "vi" || !enText) {
+      return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(viText)}</p></div>`;
+    }
+    return `
+      <div class="q-prompt-wrap">
+        <p class="q-prompt-main">${escapeHtml(enText)}</p>
+        <p class="q-prompt-sub">${escapeHtml(viText)}</p>
+      </div>`;
+  }
+
+  function renderOptionText(enText, viText) {
+    if (state.lang === "en" && enText) {
+      return `<span class="opt-main">${escapeHtml(enText)}</span>`;
+    }
+    if (state.lang === "vi" || !enText || enText.trim() === viText.trim()) {
+      return `<span class="opt-main">${escapeHtml(viText)}</span>`;
+    }
+    return `<span class="opt-main">${escapeHtml(enText)}</span><span class="opt-sub">${escapeHtml(viText)}</span>`;
   }
 
   function renderQuestionCard(q, index, scope, instantCheck) {
     const saved = scope === "mock" ? state.mockAnswers[q.id] : state.practiceAnswers[q.id];
     const reveal = (scope === "mock" && state.mockSubmitted) || (instantCheck && saved !== undefined);
     const d = diffLabel(q.diff);
+    const tr = (DATA.enMap && DATA.enMap[q.id]) || null;
+    const enPrompt = tr ? tr.p : null;
+    const enOpts = tr ? tr.o : null;
 
     const codeBlock = q.code ? `<pre class="java-code"><code>${escapeHtml(q.code)}</code></pre>` : "";
     const optsHtml = q.options
       .map((opt, idx) => {
+        const enOpt = enOpts ? enOpts[idx] : null;
         const letter = String.fromCharCode(65 + idx);
         let cls = "opt-label";
         if (saved === idx) cls += " is-selected";
@@ -152,29 +223,35 @@
           if (idx === q.answer) cls += " is-correct";
           else if (saved === idx && idx !== q.answer) cls += " is-wrong";
         }
+        const primaryText = (state.lang === "vi" || !enOpt) ? opt : enOpt;
+        const showSub = state.lang === "bi" && enOpt && enOpt.trim() !== opt.trim();
         return `
           <label class="${cls}">
             <input type="radio" name="${scope}_${q.id}" value="${idx}" ${saved === idx ? "checked" : ""} data-qid="${q.id}" data-scope="${scope}" />
-            <span><strong>${letter}.</strong> ${escapeHtml(opt)}</span>
+            <span class="opt-body"><span class="opt-main"><strong>${letter}.</strong> ${escapeHtml(primaryText)}</span>${showSub ? `<span class="opt-sub">${escapeHtml(opt)}</span>` : ""}</span>
           </label>`;
       })
       .join("");
 
     const isOk = saved === q.answer;
     const expCls = reveal ? `explain-box is-visible ${isOk ? "is-ok" : "is-err"}` : "explain-box";
+    const correctAnsDisplay = (state.lang !== "vi" && enOpts) ? enOpts[q.answer] : q.options[q.answer];
+    const kindText = q.kind === "code"
+      ? (state.lang === "en" ? "Code Trace" : "Đọc Code")
+      : (state.lang === "en" ? "Theory" : "Lý thuyết");
 
     return `
       <article class="q-item">
         <div class="q-badges">
-          <span class="tag-ch">Câu ${index + 1} · C${q.ch}</span>
-          <span class="tag-kind">${q.kind === "code" ? "Đọc Code" : "Lý thuyết"}</span>
+          <span class="tag-ch">${state.lang === "en" ? `Q${index + 1}` : `Câu ${index + 1}`} · C${q.ch}</span>
+          <span class="tag-kind">${kindText}</span>
           <span class="${d.cls}">${d.text}</span>
         </div>
-        <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+        ${renderPromptBlock(enPrompt, q.prompt)}
         ${codeBlock}
         <div class="options-grid">${optsHtml}</div>
         <div class="${expCls}">
-          <strong>${isOk ? "Chính xác!" : `Đáp án đúng: ${String.fromCharCode(65 + q.answer)}. ${escapeHtml(q.options[q.answer])}`}</strong>
+          <strong>${isOk ? (state.lang === "en" ? "Correct!" : "Chính xác!") : `${state.lang === "en" ? "Correct Answer" : "Đáp án đúng"}: ${String.fromCharCode(65 + q.answer)}. ${escapeHtml(correctAnsDisplay)}`}</strong>
           <div>${escapeHtml(q.explain)}</div>
           <span class="explain-ref">${escapeHtml(q.ref)}</span>
         </div>
@@ -359,6 +436,10 @@
       b.addEventListener("click", () => switchView(b.dataset.view));
     });
 
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+      b.addEventListener("click", () => setLang(b.dataset.lang));
+    });
+
     document.getElementById("theme-toggle").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme") || "light";
       const next = cur === "light" ? "dark" : "light";
@@ -516,6 +597,7 @@
   function init() {
     state.practiceOrder = DATA.questions.slice();
     loadStorage();
+    applyLangUI();
     saveMistakes();
     renderChapterNav();
     renderLecture();

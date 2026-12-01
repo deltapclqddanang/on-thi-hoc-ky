@@ -1,9 +1,11 @@
 /* ==========================================================================
-   Java OOP Exam Studio — Aggregator (9 Chương Bài Giảng + 270 Câu Trắc Nghiệm)
+   Java OOP Exam Studio — Aggregator (9 Chapters + 270 Bilingual EN/VI MCQs)
    ========================================================================== */
 
 window.OOP_DATA = {
   chapters: window.OOP_LECTURES || [],
+  enMap: Object.assign({}, window.OOP_EN_1 || {}, window.OOP_EN_2 || {}, window.OOP_EN_3 || {}),
+  glossary: window.OOP_GLOSSARY || {},
   questions: [
     ...(window.OOP_Q_CH1_3 || []),
     ...(window.OOP_Q_CH4_6 || []),

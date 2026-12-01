@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-lang="bi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Cấu Kiện Điện Tử (Ch 4–8 · Song ngữ EN/VI) — Bài Giảng &amp; Trắc Nghiệm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261201-3" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Vào nội dung chính</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a class="home-back" href="../?v=3" title="Về cổng chọn môn" aria-label="Về cổng chọn môn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Cổng</span>
+        </a>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h4l3-7 4 14 3-7h6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Cấu Kiện ĐT</span>
+          <span class="brand-sub">Electronic Devices · Ch 4–8 (Floyd 9th Ed &amp; Slides) · 125 câu EN/VI</span>
+        </div>
+      </div>
+
+      <nav class="mode-nav" aria-label="Chế độ ôn tập Cấu kiện Điện tử">
+        <button type="button" class="nav-tab is-active" data-view="lecture">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span data-i18n-vi="Bài giảng" data-i18n-en="Lectures">Bài giảng</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="practice">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span data-i18n-vi="125 Câu" data-i18n-en="125 MCQs">125 Câu</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="mock">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span data-i18n-vi="Thi 45p" data-i18n-en="45m Exam">Thi 45p</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="mistakes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span><span data-i18n-vi="Sổ sai" data-i18n-en="Mistakes">Sổ sai</span> <span class="badge-count" id="mistake-count">0</span></span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Chọn chế độ ngôn ngữ hiển thị">
+          <button type="button" class="lang-btn is-active" data-lang="bi" title="Song ngữ Anh - Việt (khuyên dùng khi học)">EN/VI</button>
+          <button type="button" class="lang-btn" data-lang="en" title="Đề thi thuần Tiếng Anh">EN</button>
+          <button type="button" class="lang-btn" data-lang="vi" title="Tiếng Việt kèm thuật ngữ gốc">VI</button>
+        </div>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Chuyển Sáng hoặc Tối" title="Chuyển Sáng / Tối">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <!-- ================= VIEW 1: LECTURES (CH 4 - 8) ================= -->
+    <section id="view-lecture" class="view-panel is-active" aria-label="Bài giảng Cấu kiện Điện tử Chương 4 đến 8">
+      <div class="two-col">
+        <aside class="side-rail" aria-label="Mục lục Chương 4 đến 8">
+          <div class="rail-head">
+            <p class="rail-kicker">Electronic Devices · Ch 4–8</p>
+            <h1 class="rail-title">Mục lục 5 Chương</h1>
+            <p class="rail-meta">Floyd 9th Ed &amp; Slide Boylestad · Dịch chuẩn thuật ngữ thi EN</p>
+          </div>
+          <div id="chapter-nav" class="chapter-nav" role="tablist"></div>
+        </aside>
+
+        <article class="paper" id="lecture-content"></article>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: PRACTICE QUIZ (125 QUESTIONS) ================= -->
+    <section id="view-practice" class="view-panel" aria-label="Luyện trắc nghiệm 125 câu song ngữ">
+      <div class="centered-wrap">
+        <div class="page-head">
+          <div>
+            <p class="section-tag">NGÂN HÀNG 125 CÂU (25 CÂU/CHƯƠNG) · SONG NGỮ ANH – VIỆT</p>
+            <h1 id="practice-heading">Trắc Nghiệm Cấu Kiện Điện Tử (Ch 4–8)</h1>
+            <p class="section-desc" id="practice-desc">Đổi nhanh <strong>EN/VI</strong> (học song ngữ), <strong>EN</strong> (luyện đọc đề thi tiếng Anh thật), hoặc <strong>VI</strong> (tiếng Việt chuẩn thuật ngữ) ở góc trên. Bấm đáp án để xem giải thích ngay.</p>
+          </div>
+          <div class="head-actions">
+            <div class="stat-pill mono" id="practice-stats">Đang hiển thị: 125 câu</div>
+            <button type="button" class="btn-subtle" id="shuffle-practice-btn">Trộn câu hỏi</button>
+            <button type="button" class="btn-subtle" id="reset-practice-btn">Xóa chọn</button>
+          </div>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-group">
+            <span class="filter-label">Chương:</span>
+            <div class="chip-row chip-scroll" id="filter-chapter"></div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Dạng câu:</span>
+            <div class="chip-row chip-scroll" id="filter-kind">
+              <button type="button" class="chip is-active" data-kind="all">Tất cả</button>
+              <button type="button" class="chip" data-kind="theory">Lý thuyết &amp; Thuật ngữ</button>
+              <button type="button" class="chip" data-kind="calc">Tính toán &amp; Mạch</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Độ khó:</span>
+            <div class="chip-row chip-scroll" id="filter-diff">
+              <button type="button" class="chip is-active" data-diff="all">Tất cả</button>
+              <button type="button" class="chip" data-diff="easy">Cơ bản</button>
+              <button type="button" class="chip" data-diff="medium">Trung bình</button>
+              <button type="button" class="chip" data-diff="hard">Bẫy thi / Khó</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="practice-list" class="quiz-surface"></div>
+        <div id="practice-more-wrap" class="load-more-wrap is-hidden">
+          <button type="button" class="btn-primary" id="practice-load-more">Xem thêm 25 câu</button>
+          <button type="button" class="btn-ghost" id="practice-show-all">Hiện toàn bộ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: 45-MINUTE MOCK EXAM (40 QUESTIONS) ================= -->
+    <section id="view-mock" class="view-panel" aria-label="Đề thi thử 45 phút Cấu kiện Điện tử">
+      <div class="two-col">
+        <aside class="side-rail">
+          <div class="rail-head">
+            <p class="rail-kicker">Mock Exam · EN/VI</p>
+            <h2 class="rail-title">Đề thi thử 45 phút</h2>
+            <p class="rail-meta">40 câu ngẫu nhiên (8 câu/chương × 5 chương)</p>
+          </div>
+
+          <div class="timer-box" id="mock-timer-box">
+            <div class="timer-top-row">
+              <span class="timer-label">Thời gian</span>
+              <strong class="mono timer-val" id="mock-timer-display">45:00</strong>
+            </div>
+            <div class="timer-btns">
+              <button type="button" class="btn-subtle" id="mock-timer-toggle">Bắt đầu</button>
+              <button type="button" class="btn-subtle" id="mock-new-btn">Đổi đề mới</button>
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-row">
+              <span>Đã trả lời</span>
+              <span class="mono" id="mock-progress-text">0 / 40</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="mock-progress-fill"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary btn-full" id="mock-submit-btn">Nộp bài &amp; Chấm điểm</button>
+
+          <div class="score-summary is-hidden" id="mock-score-summary" aria-live="polite">
+            <div class="score-head">
+              <span>Điểm thang 10</span>
+              <strong class="mono score-big" id="mock-score-total">0.00 / 10</strong>
+            </div>
+            <p class="score-note" id="mock-score-note"></p>
+            <div id="mock-chapter-bars" class="unit-breakdown"></div>
+          </div>
+        </aside>
+
+        <div class="paper">
+          <div class="paper-head">
+            <p class="section-tag">MOCK EXAM · 40 QUESTIONS · 45 MINUTES</p>
+            <h2>Đề Thi Thử Cấu Kiện Điện Tử (Ch 4–8)</h2>
+            <p class="section-desc">Mẹo luyện thi thật: Bật chế độ <strong>EN</strong> ở góc trên bên phải để tự đọc đề tiếng Anh như phòng thi, nộp bài xong chuyển sang <strong>EN/VI</strong> để đối chiếu lời giải chi tiết.</p>
+          </div>
+          <div id="mock-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: MISTAKE NOTEBOOK ================= -->
+    <section id="view-mistakes" class="view-panel" aria-label="Sổ câu từng làm sai">
+      <div class="centered-wrap">
+        <div class="page-head">
+          <div>
+            <p class="section-tag">LƯU CỤC BỘ · ÔN LỖ HỔNG THUẬT NGỮ &amp; BẪY THI</p>
+            <h1>Sổ Câu Từng Làm Sai</h1>
+            <p class="section-desc">Mọi câu làm sai trong lúc luyện tập hoặc thi thử được lưu tự động tại đây. Làm đúng lại để gỡ khỏi danh sách.</p>
+          </div>
+          <button type="button" class="btn-ghost" id="clear-mistakes-btn">Xóa toàn bộ sổ lỗi</button>
+        </div>
+        <div id="mistakes-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="fab-top is-hidden" id="fab-top" aria-label="Lên đầu trang" title="Lên đầu trang">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script src="lectures.js?v=20261201-3"></script>
+  <script src="q_ch4_5.js?v=20261201-3"></script>
+  <script src="q_ch6_8.js?v=20261201-3"></script>
+  <script src="data.js?v=20261201-3"></script>
+  <script src="app.js?v=20261201-3"></script>
+</body>
+</html>
