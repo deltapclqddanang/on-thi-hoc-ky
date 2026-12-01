@@ -7,10 +7,12 @@
   "use strict";
 
   const DATA = window.EXAM_DATA;
+  const DRILL_BANK = window.A2_DRILL_BANK || [];
   const STORAGE_KEY = "udn_a22_state_v1";
   const MISTAKES_KEY = "udn_a22_mistakes_v1";
   const THEME_KEY = "udn_a22_theme_v1";
   const SECTIONS = ["listening", "grammar", "reading", "writing"];
+  const DRILL_PAGE_SIZE = 20;
 
   const state = {
     currentView: "exam",
@@ -24,6 +26,9 @@
     timerRunning: false,
     timerInterval: null,
     drillFilter: "all",
+    drillSkill: "all",
+    drillOrder: [],
+    drillLimit: DRILL_PAGE_SIZE,
     drillAnswers: {},
     mistakes: new Set(),
     voices: []
@@ -67,6 +72,15 @@
       .replace(/"/g, "&quot;");
   }
 
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function getAllMcqQuestions() {
     const list = [];
     DATA.listening.forEach((p) => {
@@ -76,6 +90,7 @@
     DATA.reading.forEach((p) => {
       if (p.type !== "gap") p.questions.forEach((q) => list.push(q));
     });
+    DRILL_BANK.forEach((q) => list.push(q));
     return list;
   }
 
@@ -559,24 +574,36 @@
       .join("");
   }
 
-  /* -------------------- DRILL, MISTAKES, GUIDE -------------------- */
+  /* -------------------- DRILL (120 QUESTIONS + PAGINATION), MISTAKES, GUIDE -------------------- */
   function renderDrill() {
     const container = document.getElementById("drill-container");
-    const allMcq = getAllMcqQuestions();
-    const filtered = allMcq.filter((q) => {
-      if (state.drillFilter === "all") return true;
-      if (state.drillFilter === "hard") return Boolean(q.trap);
-      return String(q.unit) === String(state.drillFilter);
+    const moreWrap = document.getElementById("drill-more-wrap");
+    const filtered = state.drillOrder.filter((q) => {
+      if (state.drillFilter === "hard" && !q.trap) return false;
+      if (state.drillFilter !== "all" && state.drillFilter !== "hard" && String(q.unit) !== String(state.drillFilter)) return false;
+      if (state.drillSkill !== "all" && q.skill !== state.drillSkill) return false;
+      return true;
     });
 
+    const visible = filtered.slice(0, state.drillLimit);
+    const statsEl = document.getElementById("drill-stats");
+    if (statsEl) {
+      statsEl.textContent =
+        visible.length < filtered.length
+          ? `Hiện ${visible.length} / ${filtered.length} câu (tổng ${DRILL_BANK.length})`
+          : `Đang hiển thị: ${filtered.length} / ${DRILL_BANK.length} câu`;
+    }
+
     if (!filtered.length) {
-      container.innerHTML = '<div class="empty-state"><h3>Không có câu hỏi khớp bộ lọc</h3><p>Hãy chọn Unit khác.</p></div>';
+      container.innerHTML = '<div class="empty-state"><h3>Không có câu hỏi khớp bộ lọc</h3><p>Hãy chọn Unit hoặc dạng bài khác.</p></div>';
+      if (moreWrap) moreWrap.classList.add("is-hidden");
       return;
     }
 
-    container.innerHTML = `<div class="drill-surface">${filtered
+    container.innerHTML = `<div class="drill-surface">${visible
       .map((q) => renderMcqItem(q, "drill", true))
       .join("")}</div>`;
+    if (moreWrap) moreWrap.classList.toggle("is-hidden", visible.length >= filtered.length);
   }
 
   function renderMistakes() {
@@ -709,14 +736,57 @@
 
     document.getElementById("strict-listening-toggle").addEventListener("change", renderListening);
 
-    // Drill filters
-    document.querySelectorAll(".filter-bar .chip").forEach((chip) => {
+    // Drill filters, skill filters, shuffle & pagination
+    document.querySelectorAll('.filter-bar [data-unit]').forEach((chip) => {
       chip.addEventListener("click", () => {
         state.drillFilter = chip.dataset.unit;
-        document.querySelectorAll(".filter-bar .chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+        state.drillLimit = DRILL_PAGE_SIZE;
+        document.querySelectorAll('.filter-bar [data-unit]').forEach((c) => c.classList.toggle("is-active", c === chip));
         renderDrill();
       });
     });
+
+    document.querySelectorAll('#skill-filter-bar [data-skill]').forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.drillSkill = chip.dataset.skill;
+        state.drillLimit = DRILL_PAGE_SIZE;
+        document.querySelectorAll('#skill-filter-bar [data-skill]').forEach((c) => c.classList.toggle("is-active", c === chip));
+        renderDrill();
+      });
+    });
+
+    const shuffleBtn = document.getElementById("shuffle-drill-btn");
+    if (shuffleBtn) {
+      shuffleBtn.addEventListener("click", () => {
+        state.drillOrder = shuffle(DRILL_BANK);
+        state.drillLimit = DRILL_PAGE_SIZE;
+        renderDrill();
+      });
+    }
+
+    const loadMoreBtn = document.getElementById("drill-load-more");
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", () => {
+        state.drillLimit += DRILL_PAGE_SIZE;
+        renderDrill();
+      });
+    }
+
+    const showAllBtn = document.getElementById("drill-show-all");
+    if (showAllBtn) {
+      showAllBtn.addEventListener("click", () => {
+        state.drillLimit = DRILL_BANK.length;
+        renderDrill();
+      });
+    }
+
+    const fab = document.getElementById("fab-top");
+    if (fab) {
+      window.addEventListener("scroll", () => {
+        fab.classList.toggle("is-hidden", window.scrollY < 360);
+      }, { passive: true });
+      fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    }
 
     document.getElementById("clear-mistakes-btn").addEventListener("click", () => {
       state.mistakes.clear();
@@ -838,6 +908,7 @@
 
   /* -------------------- BOOT -------------------- */
   function init() {
+    state.drillOrder = DRILL_BANK.slice();
     loadState();
     initVoices();
     renderTimer();

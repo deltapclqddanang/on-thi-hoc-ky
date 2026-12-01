@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Java OOP Exam Studio — Application Logic
-   9-Chapter Lecture Reader, 45-Question Filtered Quiz, 45-Min Mock Exam
+   Java OOP Exam Studio — Application Logic (Mobile-First + 270 Questions)
+   9-Chapter Lecture Reader, Paginated 270-Question Quiz, 45-Min Mock Exam
    ========================================================================== */
 
 (function () {
@@ -9,6 +9,7 @@
   const DATA = window.OOP_DATA;
   const MISTAKES_KEY = "oop_java_mistakes_v1";
   const THEME_KEY = "oop_java_theme_v1";
+  const PAGE_SIZE = 30;
 
   const state = {
     view: "lecture",
@@ -16,10 +17,12 @@
     filterChapter: "all",
     filterKind: "all",
     filterDiff: "all",
+    practiceOrder: [],
+    practiceLimit: PAGE_SIZE,
     practiceAnswers: {},
     mistakes: new Set(),
 
-    // Mock exam (30 balanced random questions, 45 mins)
+    // Mock exam (45 balanced random questions: 5/chapter, 45 mins)
     mockQuestions: [],
     mockAnswers: {},
     mockSubmitted: false,
@@ -79,6 +82,7 @@
 
   function renderLecture() {
     const ch = DATA.chapters.find((c) => c.id === state.activeChapter) || DATA.chapters[0];
+    const chCount = DATA.questions.filter((q) => q.ch === ch.id).length;
     const container = document.getElementById("lecture-content");
 
     const sectionsHtml = ch.sections
@@ -90,7 +94,7 @@
           const trs = sec.table.rows
             .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
             .join("");
-          tableHtml = `<table class="compare-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+          tableHtml = `<div class="table-wrap"><table class="compare-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
         }
         const codeHtml = sec.code ? `<pre class="java-code"><code>${escapeHtml(sec.code)}</code></pre>` : "";
         return `<div class="lecture-sec"><h3>${escapeHtml(sec.heading)}</h3>${bullets}${tableHtml}${codeHtml}</div>`;
@@ -112,7 +116,7 @@
       ${trapsHtml}
       <div class="lecture-footer">
         <button type="button" class="btn-ghost" id="lec-prev" ${ch.id === 1 ? "disabled" : ""}>← Chương trước</button>
-        <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm 20 câu trắc nghiệm Chương ${ch.id} →</button>
+        <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm ${chCount} câu trắc nghiệm Chương ${ch.id} →</button>
         <button type="button" class="btn-primary" id="lec-next" ${ch.id === 9 ? "disabled" : ""}>Chương tiếp theo →</button>
       </div>`;
   }
@@ -168,11 +172,11 @@
       </article>`;
   }
 
-  /* ==================== PRACTICE VIEW ==================== */
+  /* ==================== PRACTICE VIEW (270 QUESTIONS + PAGINATION) ==================== */
   function renderChapterChips() {
     const wrap = document.getElementById("filter-chapter");
     const chips = [
-      `<button type="button" class="chip ${state.filterChapter === "all" ? "is-active" : ""}" data-fch="all">Tất cả (C1–C9)</button>`,
+      `<button type="button" class="chip ${state.filterChapter === "all" ? "is-active" : ""}" data-fch="all">Tất cả (${DATA.questions.length})</button>`,
       ...DATA.chapters.map(
         (c) => `<button type="button" class="chip ${String(state.filterChapter) === String(c.id) ? "is-active" : ""}" data-fch="${c.id}">C${c.id}</button>`
       )
@@ -180,26 +184,38 @@
     wrap.innerHTML = chips.join("");
   }
 
-  function renderPractice() {
-    const filtered = DATA.questions.filter((q) => {
+  function getFilteredPractice() {
+    return state.practiceOrder.filter((q) => {
       if (state.filterChapter !== "all" && String(q.ch) !== String(state.filterChapter)) return false;
       if (state.filterKind !== "all" && q.kind !== state.filterKind) return false;
       if (state.filterDiff !== "all" && q.diff !== state.filterDiff) return false;
       return true;
     });
+  }
 
-    document.getElementById("practice-stats").textContent = `Đang hiển thị: ${filtered.length} / ${DATA.questions.length} câu`;
+  function renderPractice() {
+    const filtered = getFilteredPractice();
+    const visible = filtered.slice(0, state.practiceLimit);
+
+    document.getElementById("practice-stats").textContent =
+      visible.length < filtered.length
+        ? `Hiện ${visible.length} / ${filtered.length} câu (tổng ${DATA.questions.length})`
+        : `Đang hiển thị: ${filtered.length} / ${DATA.questions.length} câu`;
+
     const list = document.getElementById("practice-list");
+    const moreWrap = document.getElementById("practice-more-wrap");
 
     if (!filtered.length) {
       list.innerHTML = '<div class="empty-state"><h3>Không có câu hỏi khớp bộ lọc</h3><p>Thử chọn lại Chương, Loại câu hoặc Độ khó khác.</p></div>';
+      moreWrap.classList.add("is-hidden");
       return;
     }
 
-    list.innerHTML = filtered.map((q, i) => renderQuestionCard(q, i, "practice", true)).join("");
+    list.innerHTML = visible.map((q, i) => renderQuestionCard(q, i, "practice", true)).join("");
+    moreWrap.classList.toggle("is-hidden", visible.length >= filtered.length);
   }
 
-  /* ==================== MOCK EXAM (30 BALANCED QUESTIONS) ==================== */
+  /* ==================== MOCK EXAM (45 BALANCED QUESTIONS) ==================== */
   function generateMockExam() {
     clearInterval(state.mockInterval);
     state.mockRunning = false;
@@ -207,7 +223,6 @@
     state.mockAnswers = {};
     state.mockSubmitted = false;
 
-    // Pick 5 questions per chapter (5 x 9 = 45 balanced questions from 180-question bank)
     const picked = [];
     DATA.chapters.forEach((c) => {
       const qs = shuffle(DATA.questions.filter((q) => q.ch === c.id));
@@ -306,6 +321,7 @@
           </div>`;
       })
       .join("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /* ==================== MISTAKES VIEW ==================== */
@@ -341,6 +357,13 @@
       try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
     });
 
+    // Scroll-to-top FAB
+    const fab = document.getElementById("fab-top");
+    window.addEventListener("scroll", () => {
+      fab.classList.toggle("is-hidden", window.scrollY < 360);
+    }, { passive: true });
+    fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
     // Lecture navigation
     document.getElementById("chapter-nav").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-ch]");
@@ -366,6 +389,7 @@
         state.filterChapter = e.target.dataset.jumpPractice;
         state.filterKind = "all";
         state.filterDiff = "all";
+        state.practiceLimit = PAGE_SIZE;
         renderChapterChips();
         document.querySelectorAll("#filter-kind .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.kind === "all"));
         document.querySelectorAll("#filter-diff .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.diff === "all"));
@@ -373,11 +397,12 @@
       }
     });
 
-    // Practice filters
+    // Practice filters & pagination
     document.getElementById("filter-chapter").addEventListener("click", (e) => {
       const chip = e.target.closest("[data-fch]");
       if (!chip) return;
       state.filterChapter = chip.dataset.fch;
+      state.practiceLimit = PAGE_SIZE;
       renderChapterChips();
       renderPractice();
     });
@@ -386,6 +411,7 @@
       const chip = e.target.closest("[data-kind]");
       if (!chip) return;
       state.filterKind = chip.dataset.kind;
+      state.practiceLimit = PAGE_SIZE;
       document.querySelectorAll("#filter-kind .chip").forEach((c) => c.classList.toggle("is-active", c === chip));
       renderPractice();
     });
@@ -394,7 +420,24 @@
       const chip = e.target.closest("[data-diff]");
       if (!chip) return;
       state.filterDiff = chip.dataset.diff;
+      state.practiceLimit = PAGE_SIZE;
       document.querySelectorAll("#filter-diff .chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+      renderPractice();
+    });
+
+    document.getElementById("shuffle-practice-btn").addEventListener("click", () => {
+      state.practiceOrder = shuffle(DATA.questions);
+      state.practiceLimit = PAGE_SIZE;
+      renderPractice();
+    });
+
+    document.getElementById("practice-load-more").addEventListener("click", () => {
+      state.practiceLimit += PAGE_SIZE;
+      renderPractice();
+    });
+
+    document.getElementById("practice-show-all").addEventListener("click", () => {
+      state.practiceLimit = DATA.questions.length;
       renderPractice();
     });
 
@@ -443,6 +486,7 @@
   }
 
   function init() {
+    state.practiceOrder = DATA.questions.slice();
     loadStorage();
     saveMistakes();
     renderChapterNav();
