@@ -1,4 +1,4 @@
-/* Gói 90 câu OOP Mức 10 Điểm (Ch 10 + Bẫy sâu OOP, Exception, Logic) */
+/* Gói 110 câu OOP Mức 10 Điểm (Note buổi giảng + Ch 10 + Bẫy sâu OOP, Exception, Logic) */
 window.OOP_Q_HARD_10PT = [
   {
     "id": "t10_01",
@@ -1595,5 +1595,358 @@ window.OOP_Q_HARD_10PT = [
     "answer": 0,
     "explain": "Truy vết từng bước từ trái sang phải: `'A' + 'B'` (cả 2 đều là char nên nâng lên int) = `65 + 66 = 131`; nối chuỗi `131 + \"C\"` → `\"131C\"`; cuối cùng trong ngoặc `('A' + 1) = 65 + 1 = 66` nối tiếp → `\"131C66\"`!",
     "ref": "Chương 1 · Tổng hợp ép kiểu char & nối chuỗi"
+  },
+  {
+    "id": "t10_91",
+    "ch": 6,
+    "kind": "theory",
+    "diff": "medium",
+    "tier": "10pt",
+    "prompt": "Theo Note buổi giảng về 2 loại Method trong Class (`return` vs `void`), phát biểu nào sau đây SAI?",
+    "options": [
+      "Phương thức `void` vẫn được dùng lệnh `return;` trống để thoát sớm",
+      "Phương thức có kiểu trả về khác `void` bắt buộc mọi nhánh rẽ đều phải có lệnh `return` đúng kiểu",
+      "Constructor không có kiểu trả về (kể cả `void`)",
+      "Phương thức `void` có thể được gọi trực tiếp bên trong `System.out.println(obj.voidMethod());`"
+    ],
+    "answer": 3,
+    "explain": "Gọi một hàm `void` bên trong `System.out.println(...)` gây LỖI BIÊN DỊCH vì hàm `void` không trả về bất kỳ giá trị nào để in!",
+    "ref": "Chương 6 & Note giảng · Method return vs void"
+  },
+  {
+    "id": "t10_92",
+    "ch": 6,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Xét bài `Point3D point1, point2;` trong Note buổi giảng: Nếu viết `Point3D p1; System.out.println(p1);` bên trong `main()`, chuyện gì xảy ra?",
+    "code": "public static void main(String[] args) {\n    Point3D p1;\n    System.out.println(p1);\n}",
+    "options": [
+      "In ra null",
+      "Ném NullPointerException lúc chạy",
+      "Tự động tạo đối tượng Point3D(0,0,0) trên Heap",
+      "Lỗi biên dịch vì biến tham chiếu cục bộ `p1` trên Stack chưa được khởi tạo (chưa gán `null` hoặc `new Point3D(...)`)"
+    ],
+    "answer": 3,
+    "explain": "Biến cục bộ (kể cả biến tham chiếu đối tượng `p1`) trên Stack KHÔNG có giá trị mặc định `null` như thuộc tính instance → sử dụng trước khi gán bị trình biên dịch chặn lỗi ngay!",
+    "ref": "Chương 6 & Note giảng · Point3D trên Stack"
+  },
+  {
+    "id": "t10_93",
+    "ch": 8,
+    "kind": "theory",
+    "diff": "medium",
+    "tier": "10pt",
+    "prompt": "Theo Note giảng về quan hệ kế thừa (1 cha nhiều con / 1 con nhiều interface): Khai báo lớp nào sau đây HỢP LỆ trong Java?",
+    "options": [
+      "class C extends A implements I1, I2 {}",
+      "class C extends A, B {}",
+      "interface I3 implements I1, I2 {}",
+      "class C implements A extends I1 {}"
+    ],
+    "answer": 0,
+    "explain": "Java chỉ cho 1 lớp con `extends` tối đa 1 lớp cha nhưng được `implements` nhiều interface cùng lúc, và từ khóa `extends` bắt buộc đứng trước `implements`.",
+    "ref": "Chương 8 & Note giảng · Đơn kế thừa lớp & Đa kế thừa Interface"
+  },
+  {
+    "id": "t10_94",
+    "ch": 3,
+    "kind": "theory",
+    "diff": "medium",
+    "tier": "10pt",
+    "prompt": "Theo Note buổi giảng về vòng lặp `for-each`: Trường hợp nào dưới đây là NHƯỢC ĐIỂM khiến ta KHÔNG THỂ dùng `for-each`?",
+    "options": [
+      "Chỉ cần đọc và tính tổng các phần tử trong mảng",
+      "Cần in toàn bộ các đối tượng trong một `Vector`",
+      "Cần duyệt ngược từ cuối mảng về đầu hoặc cần biết chỉ số index để cập nhật trực tiếp mảng `int[]`",
+      "Cần duyệt các phần tử `Map.Entry` của `ht.entrySet()`"
+    ],
+    "answer": 2,
+    "explain": "`for-each` luôn duyệt xuôi từ đầu đến cuối, không cung cấp chỉ số `index`, không sửa trực tiếp phần tử mảng nguyên thủy và không cho phép xóa phần tử khỏi Collection khi đang duyệt.",
+    "ref": "Chương 3 & Note giảng · Ưu & Nhược điểm for-each"
+  },
+  {
+    "id": "t10_95",
+    "ch": 10,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "So sánh tốc độ & đồng bộ giữa `Vector` và `ArrayList` trong thực tế: Đoạn code nào bị LỖI BIÊN DỊCH?",
+    "code": "ArrayList<String> a = new ArrayList<>();\nVector<String> v = new Vector<>();\nIterator<String> it1 = a.iterator();      // (1)\nEnumeration<String> en1 = v.elements();   // (2)\nEnumeration<String> en2 = a.elements();   // (3)",
+    "options": [
+      "Chỉ dòng (2)",
+      "Chỉ dòng (3) — ArrayList KHÔNG có phương thức elements() (chỉ Vector hỗ trợ Enumeration!)",
+      "Cả (1) và (2)",
+      "Cả 3 dòng đều biên dịch thành công"
+    ],
+    "answer": 1,
+    "explain": "Đúng theo ảnh chụp Note buổi giảng: `Vector` hỗ trợ cả `Enumeration` (`elements()`) lẫn `Iterator`; còn `ArrayList` CHỈ hỗ trợ `Iterator` và `ListIterator`, không có `elements()`.",
+    "ref": "Chương 10 & Note giảng · Vector vs ArrayList Traversal"
+  },
+  {
+    "id": "t10_96",
+    "ch": 10,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Đoạn code duyệt `Hashtable` làm từ điển Anh–Việt dùng `Map.Entry` dưới đây có lỗi gì không và kết quả in ra tổng số mục bằng bao nhiêu?",
+    "code": "Hashtable<String, String> dict = new Hashtable<>();\ndict.put(\"cat\", \"meo\");\ndict.put(\"dog\", \"cho\");\ndict.put(\"cat\", \"con meo\");\nint count = 0;\nfor (Map.Entry<String, String> e : dict.entrySet()) count++;\nSystem.out.println(count + \"-\" + dict.get(\"cat\"));",
+    "options": [
+      "3-meo",
+      "3-con meo",
+      "2-con meo (key 'cat' bị trùng nên ghi đè value cũ 'meo' thành 'con meo', tổng chỉ có 2 cặp Key-Value!)",
+      "Lỗi biên dịch vì không được put trùng key"
+    ],
+    "answer": 2,
+    "explain": "Trong bảng băm (`Hashtable`/`HashMap`), mỗi Key là duy nhất. Gọi `put(\"cat\", \"con meo\")` sẽ ghi đè giá trị cũ của key `\"cat\"` nên kích thước vẫn là `2` và giá trị mới là `con meo`.",
+    "ref": "Chương 10 & Note giảng · Hashtable put() & duplicate key"
+  },
+  {
+    "id": "t10_97",
+    "ch": 10,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Truy vết lỗi `Hashtable.put(null, \"x\")`: Chuyện gì xảy ra khi đặt vào trong khối `try` có 2 nhánh `catch` sau?",
+    "code": "Hashtable<String, String> ht = new Hashtable<>();\ntry {\n    ht.put(null, \"Java\");\n    System.out.print(\"OK\");\n} catch (IllegalArgumentException e) {\n    System.out.print(\"IAE\");\n} catch (NullPointerException e) {\n    System.out.print(\"NPE\");\n}",
+    "options": [
+      "OK",
+      "IAE",
+      "Lỗi biên dịch vì key không thể truyền null",
+      "NPE (`Hashtable` ném `NullPointerException` khi key hoặc value bằng null!)"
+    ],
+    "answer": 3,
+    "explain": "`Hashtable.put` kiểm tra `value == null` hoặc gọi `key.hashCode()` khiến cả hai trường hợp `null` đều ném `NullPointerException` → bắt ở catch thứ 2 và in `NPE`.",
+    "ref": "Chương 10 & 9 · Hashtable null key in try-catch"
+  },
+  {
+    "id": "t10_98",
+    "ch": 10,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Một lớp `Book implements Comparable<Book>` cần sắp xếp tăng dần theo `price`, nếu `price` bằng nhau thì sắp xếp tăng dần theo `title` (A–Z). Đoạn `compareTo` nào ĐÚNG CHUẨN?",
+    "options": [
+      "return this.title.compareTo(o.title);",
+      "return (int)(this.price - o.price);",
+      "int c = Double.compare(this.price, o.price); return (c != 0) ? c : this.title.compareTo(o.title);",
+      "return Double.compare(o.price, this.price);"
+    ],
+    "answer": 2,
+    "explain": "So sánh tiêu chí chính `price` bằng `Double.compare` trước; chỉ khi kết quả `c == 0` (bằng giá) mới so sánh tiếp tiêu chí phụ `this.title.compareTo(o.title)`!",
+    "ref": "Chương 10 · Multi-field Comparable.compareTo"
+  },
+  {
+    "id": "t10_99",
+    "ch": 8,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Bẫy kiểm tra Reference Type vs Object Type trong mảng đa hình: Đoạn code sau in ra kết quả nào?",
+    "code": "abstract class Shape { abstract String type(); }\nclass Circle extends Shape { String type() { return \"C\"; } }\nclass Rect extends Shape   { String type() { return \"R\"; } }\nShape[] list = { new Circle(), new Rect(), new Circle() };\nfor (Shape s : list) System.out.print(s.type());",
+    "options": [
+      "Lỗi biên dịch vì không thể tạo mảng `Shape[]` của lớp abstract",
+      "CRC (đa hình runtime gọi đúng bản ghi đè theo từng Object Type thật trong mảng Reference Type `Shape[]`!)",
+      "SSS",
+      "Ném InstantiationException lúc chạy"
+    ],
+    "answer": 1,
+    "explain": "Tuy không thể viết `new Shape()`, nhưng hoàn toàn hợp lệ khi tạo MẢNG kiểu tham chiếu `Shape[]` chứa các đối tượng lớp con `new Circle()`, `new Rect()` — đây chính là minh họa đẹp nhất của Đa hình + Tính mở rộng của Trừu tượng!",
+    "ref": "Chương 8 & Note giảng · Polymorphic Array of Abstract Class"
+  },
+  {
+    "id": "t10_100",
+    "ch": 8,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Bẫy Overriding có `public` vs `protected` vs `default` khi kế thừa giữa 2 class: Trường hợp nào dưới đây HỢP LỆ (được phép mở rộng quyền truy cập)?",
+    "code": "class Parent {\n    protected void display() {}\n}\n// Trong class Child extends Parent:",
+    "options": [
+      "public void display() {} (MỞ RỘNG từ protected lên public — hoàn toàn hợp lệ!)",
+      "private void display() {} (hạ xuống private)",
+      "void display() {} (hạ xuống default)",
+      "Chỉ được giữ nguyên protected, cấm đổi sang public"
+    ],
+    "answer": 0,
+    "explain": "Luật Overriding: Lớp con KHÔNG được thu hẹp quyền truy cập, nhưng ĐƯỢC PHÉP mở rộng hơn lớp cha (`default` → `protected` → `public`).",
+    "ref": "Chương 8 · Widening Access Modifier in Overriding"
+  },
+  {
+    "id": "t10_101",
+    "ch": 8,
+    "kind": "theory",
+    "diff": "medium",
+    "tier": "10pt",
+    "prompt": "Một lớp `abstract class Vehicle` KHÔNG chứa bất kỳ phương thức `abstract` nào bên trong. Điều đó có hợp lệ không, và ta có thể gọi `new Vehicle()` không?",
+    "options": [
+      "Lỗi biên dịch — abstract class bắt buộc phải có ít nhất 1 phương thức abstract",
+      "Hoàn toàn hợp lệ (abstract class có thể có 0 phương thức abstract), và VẪN KHÔNG thể gọi `new Vehicle()` trực tiếp!",
+      "Hợp lệ và cho phép gọi `new Vehicle()` bình thường",
+      "Java tự động xóa từ khóa abstract"
+    ],
+    "answer": 1,
+    "explain": "Ngược lại mới bắt buộc: có 1 phương thức `abstract` thì lớp bắt buộc là `abstract`; còn 1 `abstract class` hoàn toàn có thể không chứa phương thức `abstract` nào (mục đích chỉ để chặn không cho `new` trực tiếp, ép phải kế thừa).",
+    "ref": "Chương 8 · Abstract Class with 0 Abstract Methods"
+  },
+  {
+    "id": "t10_102",
+    "ch": 8,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Bẫy thiết kế Interface kế thừa Interface: Nếu `interface A { void m1(); }` và `interface B extends A { void m2(); }`, một lớp thường `class Impl implements B` phải làm gì?",
+    "options": [
+      "Chỉ cần override m2()",
+      "Phải viết `class Impl extends B`",
+      "Lỗi biên dịch vì interface không được extends interface khác",
+      "Bắt buộc override CẢ `public void m1()` VÀ `public void m2()` (hoặc khai báo Impl là abstract)"
+    ],
+    "answer": 3,
+    "explain": "Interface kế thừa interface bằng từ khóa `extends` (`interface B extends A`). Do đó lớp cụ thể `Impl implements B` phải cài đặt toàn bộ phương thức trừu tượng của cả `B` lẫn `A` (với modifier `public`).",
+    "ref": "Chương 8 · Interface Extending Interface"
+  },
+  {
+    "id": "t10_103",
+    "ch": 5,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Tìm LỖI LOGIC trong đoạn code đảo ngược chuỗi dùng `charAt(i)` dưới đây — kết quả in ra bị sai như thế nào?",
+    "code": "String s = \"OOP\";\nString rev = \"\";\nfor (int i = s.length(); i >= 0; i--) {\n    rev += s.charAt(i);\n}\nSystem.out.println(rev);",
+    "options": [
+      "In ra đúng POO",
+      "In ra OOP",
+      "Ném StringIndexOutOfBoundsException ngay lượt đầu vì `i` bắt đầu từ `s.length()` (3) thay vì `s.length() - 1` (2)!",
+      "Lỗi biên dịch vì String không hỗ trợ +="
+    ],
+    "answer": 2,
+    "explain": "Lỗi biên chỉ số (off-by-one) kinh điển khi duyệt ngược chuỗi! Chỉ số hợp lệ của `\"OOP\"` là `0, 1, 2`; bắt đầu `i = s.length()` (bằng 3) khiến `s.charAt(3)` ném ngay `StringIndexOutOfBoundsException`.",
+    "ref": "Chương 5 · Lỗi logic off-by-one với charAt(i)"
+  },
+  {
+    "id": "t10_104",
+    "ch": 9,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Truy vết `try-catch` nhiều `catch` kết hợp ép kiểu `Downcasting`: Đoạn code sau in ra gì?",
+    "code": "Object obj = \"123a\";\ntry {\n    Integer num = (Integer) obj;\n    System.out.print(num);\n} catch (NumberFormatException e) {\n    System.out.print(\"NFE\");\n} catch (ClassCastException e) {\n    System.out.print(\"CCE\");\n} catch (Exception e) {\n    System.out.print(\"EX\");\n}",
+    "options": [
+      "NFE",
+      "CCE (ép trực tiếp đối tượng String sang Integer ném `ClassCastException`, KHÔNG phải `NumberFormatException`!)",
+      "EX",
+      "123"
+    ],
+    "answer": 1,
+    "explain": "`Integer.parseInt(\"123a\")` mới ném `NumberFormatException`. Còn ép kiểu trực tiếp `(Integer) obj` khi `obj` là `String` sẽ ném **`ClassCastException`** → in `CCE`!",
+    "ref": "Chương 9 · ClassCastException vs NumberFormatException"
+  },
+  {
+    "id": "t10_105",
+    "ch": 10,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Đoạn code kết hợp `Vector` + `Collections.sort` + `Comparable`: Kết quả in ra màn hình là gì?",
+    "code": "Vector<String> v = new Vector<>();\nv.add(\"Banana\"); v.add(\"apple\"); v.add(\"Cherry\");\nCollections.sort(v);\nSystem.out.println(v);",
+    "options": [
+      "[apple, Banana, Cherry]",
+      "[Cherry, Banana, apple]",
+      "[Banana, Cherry, apple] (`String.compareTo` so theo mã Unicode/ASCII: chữ HOA 'B'=66, 'C'=67 đứng TRƯỚC chữ thường 'a'=97!)",
+      "Lỗi biên dịch vì Collections.sort không nhận Vector"
+    ],
+    "answer": 2,
+    "explain": "Hai điểm hay: (1) `Vector` implements `List` nên dùng được `Collections.sort(v)`. (2) `String.compareTo` phân biệt hoa–thường theo mã ASCII: `'A'..'Z'` (65..90) luôn nhỏ hơn `'a'..'z'` (97..122) ⇒ `[Banana, Cherry, apple]`!",
+    "ref": "Chương 10 & 5 · Vector + String Comparable ASCII Trap"
+  },
+  {
+    "id": "t10_106",
+    "ch": 6,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Truy vết bộ nhớ Stack/Heap với chuỗi gọi `this(...)` và gán biến: Đoạn code sau in ra gì?",
+    "code": "class Counter {\n    int a = 1;\n    Counter() { this(5); a += 2; }\n    Counter(int a) { this.a = a * 2; }\n}\nSystem.out.println(new Counter().a);",
+    "options": [
+      "1",
+      "10",
+      "7",
+      "12 (`new Counter()` gọi `this(5)` gán `this.a = 10`, quay về chạy `a += 2` thành `12`!)"
+    ],
+    "answer": 3,
+    "explain": "`new Counter()` chạy `this(5)` trước (khởi tạo `a = 1`, rồi `this.a = 5 * 2 = 10`), sau đó quay lại chạy tiếp phần thân của `Counter()` là `a += 2` ⇒ `12`.",
+    "ref": "Chương 6 · Constructor Chaining Execution Trace"
+  },
+  {
+    "id": "t10_107",
+    "ch": 7,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Tìm LỖI LOGIC trong hàm `equals()` tự viết ở lớp `Point` dưới đây khi dùng với `ArrayList.contains()` hoặc `Hashtable`:",
+    "code": "class Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n    public boolean equals(Point o) { // Chú ý kiểu tham số!\n        return this.x == o.x && this.y == o.y;\n    }\n}\nArrayList<Point> list = new ArrayList<>();\nlist.add(new Point(1, 2));\nSystem.out.println(list.contains(new Point(1, 2)));",
+    "options": [
+      "In ra false! (Lỗi logic: `equals(Point)` là OVERLOADING chứ KHÔNG phải OVERRIDING `Object.equals(Object)`, nên `ArrayList.contains()` gọi `Object.equals(Object)` so sánh địa chỉ ⇒ false!)",
+      "In ra true",
+      "Lỗi biên dịch",
+      "Ném ClassCastException"
+    ],
+    "answer": 0,
+    "explain": "Bẫy 10 điểm đẳng cấp nhất giữa Overloading & Overriding! `ArrayList.contains()` gọi `Object.equals(Object)`. Vì viết tham số `(Point o)` thay vì `(Object o)`, bạn chỉ tạo ra 1 hàm OVERLOAD riêng chứ KHÔNG override `Object.equals` ⇒ so sánh địa chỉ trả về `false`! (Luôn gắn `@Override` để compiler bắt ngay lỗi này).",
+    "ref": "Chương 7 & 8 · Lỗi Overload equals(Point) thay vì Override equals(Object)"
+  },
+  {
+    "id": "t10_108",
+    "ch": 10,
+    "kind": "theory",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Khi sử dụng một lớp tự tạo (như `Point`) làm **KEY** trong `Hashtable<Point, String>` (hoặc `HashMap`), ta bắt buộc phải override cặp phương thức nào của `Object` để tra cứu đúng theo nội dung?",
+    "options": [
+      "toString() và clone()",
+      "hashCode() và equals(Object)",
+      "compareTo() và finalize()",
+      "Chỉ cần override toString()"
+    ],
+    "answer": 1,
+    "explain": "Bảng băm (`Hashtable`/`HashMap`) dùng `hashCode()` để tìm ngăn (bucket) và `equals(Object)` để so khớp khóa trong ngăn đó. Thiếu 1 trong 2 hàm này sẽ làm `ht.get(new Point(1, 2))` trả về `null` dù khóa cùng tọa độ đã được `put`!",
+    "ref": "Chương 10 · Hashtable Key Contract (hashCode & equals)"
+  },
+  {
+    "id": "t10_109",
+    "ch": 8,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Truy vết đa hình với `super` trong chuỗi 3 lớp `G → P → C`: Kết quả in ra là gì?",
+    "code": "class G { String msg() { return \"G\"; } }\nclass P extends G { String msg() { return super.msg() + \"P\"; } }\nclass C extends P { String msg() { return super.msg() + \"C\"; } }\nG x = new C();\nSystem.out.println(x.msg());",
+    "options": [
+      "GPC",
+      "C",
+      "G",
+      "CPG"
+    ],
+    "answer": 0,
+    "explain": "`x` trỏ tới `C` → `C.msg()` gọi `super.msg()` (`P.msg()`) → `P.msg()` gọi `super.msg()` (`G.msg()` trả `\"G\"`) → nối `\"P\"` thành `\"GP\"` → về `C` nối `\"C\"` thành `\"GPC\"`.",
+    "ref": "Chương 8 · Chained super.method() Trace"
+  },
+  {
+    "id": "t10_110",
+    "ch": 9,
+    "kind": "code",
+    "diff": "hard",
+    "tier": "10pt",
+    "prompt": "Truy vết lỗi logic cực khó: Khối `try` có `return` trong hàm `f()` và `catch` không chạy, nhưng `finally` lại sửa biến `int[] a`: Hàm trả về giá trị nào?",
+    "code": "static int f() {\n    int[] a = {5};\n    try {\n        return a[0];\n    } finally {\n        a[0] = 99;\n    }\n}",
+    "options": [
+      "5 (`return a[0]` đánh giá lấy ra giá trị NGUYÊN THỦY `5` trước khi chạy `finally`, nên gán `a[0] = 99` trong `finally` KHÔNG đổi giá trị 5 đã chụp!)",
+      "99",
+      "0",
+      "Lỗi biên dịch"
+    ],
+    "answer": 0,
+    "explain": "Đỉnh cao phân biệt kiểu trả về `int` vs `int[]`: Hàm `f()` trả về `int`, nên `return a[0]` đọc ngay con số nguyên thủy `5` cất vào slot trả về trước khi chạy `finally` → `a[0] = 99` sửa mảng trên Heap nhưng kết quả hàm vẫn trả về `5`! (Nếu hàm trả về `int[]` thì `f()[0]` mới là `99`!).",
+    "ref": "Chương 9 · return a[0] (primitive) vs return a (array ref) in try-finally"
   }
 ];

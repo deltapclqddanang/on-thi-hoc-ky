@@ -808,5 +808,185 @@ window.OOP_EN_4 = {
       "ABC651",
       "131CB"
     ]
+  },
+  "t10_91": {
+    "p": "Regarding the two categories of Java methods (`return` vs `void`), which statement is FALSE?",
+    "o": [
+      "A `void` method may contain a bare `return;` statement to exit early",
+      "A non-void method must guarantee a typed `return` statement along every execution path",
+      "Constructors declare no return type at all (not even `void`)",
+      "A `void` method can be passed directly into `System.out.println(obj.voidMethod());`"
+    ]
+  },
+  "t10_92": {
+    "p": "In `main()`, what happens when compiling `Point3D p1; System.out.println(p1);` without assigning `p1` first?",
+    "o": [
+      "Prints null",
+      "Throws NullPointerException at runtime",
+      "Automatically allocates Point3D(0,0,0) on the Heap",
+      "Compile-time error because local reference variable `p1` on the Stack is uninitialized"
+    ]
+  },
+  "t10_93": {
+    "p": "Regarding Java inheritance rules (single class inheritance vs. multiple interfaces), which class/interface declaration is VALID?",
+    "o": [
+      "class C extends A implements I1, I2 {}",
+      "class C extends A, B {}",
+      "interface I3 implements I1, I2 {}",
+      "class C implements A extends I1 {}"
+    ]
+  },
+  "t10_94": {
+    "p": "In which scenario is the enhanced `for-each` loop UNSUITABLE in Java?",
+    "o": [
+      "Reading and summing elements of an array",
+      "Printing all objects stored in a `Vector`",
+      "Traversing an array in reverse order or needing the element index to modify primitive `int[]` values in place",
+      "Iterating over `Map.Entry` items from `ht.entrySet()`"
+    ]
+  },
+  "t10_95": {
+    "p": "Comparing traversal APIs of `Vector` and `ArrayList`, which line produces a COMPILE-TIME ERROR?",
+    "o": [
+      "Line (2) only",
+      "Line (3) only — `ArrayList` has NO `elements()` method (only `Vector` supports `Enumeration`!)",
+      "Both (1) and (2)",
+      "All 3 lines compile cleanly"
+    ]
+  },
+  "t10_96": {
+    "p": "Trace this `Hashtable` dictionary snippet with a duplicate key `\"cat\"`: What is printed?",
+    "o": [
+      "3-meo",
+      "3-con meo",
+      "2-con meo (duplicate key `'cat'` overwrites `'meo'` with `'con meo'`, keeping total size at 2!)",
+      "Compile-time error for putting a duplicate key"
+    ]
+  },
+  "t10_97": {
+    "p": "What is printed when `ht.put(null, \"Java\")` executes inside this multi-catch block?",
+    "o": [
+      "OK",
+      "IAE",
+      "Compile-time error because null cannot be passed as key",
+      "NPE (`Hashtable` throws `NullPointerException` for a null key or value!)"
+    ]
+  },
+  "t10_98": {
+    "p": "Class `Book implements Comparable<Book>` must sort ascending by `price`, breaking ties alphabetically by `title`. Which `compareTo` body is CORRECT?",
+    "o": [
+      "return this.title.compareTo(o.title);",
+      "return (int)(this.price - o.price);",
+      "int c = Double.compare(this.price, o.price); return (c != 0) ? c : this.title.compareTo(o.title);",
+      "return Double.compare(o.price, this.price);"
+    ]
+  },
+  "t10_99": {
+    "p": "Trace this polymorphic `Shape[]` array (`Shape` is `abstract`): What does the loop print?",
+    "o": [
+      "Compile-time error because arrays of an abstract class type cannot be created",
+      "CRC (runtime polymorphism dispatches to each element's concrete Object Type!)",
+      "SSS",
+      "Throws InstantiationException at runtime"
+    ]
+  },
+  "t10_100": {
+    "p": "If `Parent` declares `protected void display() {}`, which overriding declaration in `Child extends Parent` is VALID?",
+    "o": [
+      "public void display() {} (widening from protected to public is completely valid!)",
+      "private void display() {} (narrowing to private)",
+      "void display() {} (narrowing to default)",
+      "Only protected is allowed; widening to public is forbidden"
+    ]
+  },
+  "t10_101": {
+    "p": "Is an `abstract class Vehicle` containing ZERO `abstract` methods legal in Java, and can it be instantiated with `new Vehicle()`?",
+    "o": [
+      "Compile-time error — an abstract class must have at least one abstract method",
+      "Completely legal (0 abstract methods allowed), and `new Vehicle()` is STILL forbidden!",
+      "Legal, and `new Vehicle()` is allowed normally",
+      "Java automatically removes the abstract modifier"
+    ]
+  },
+  "t10_102": {
+    "p": "Given `interface A { void m1(); }` and `interface B extends A { void m2(); }`, what must concrete class `class Impl implements B` implement?",
+    "o": [
+      "Only m2()",
+      "Must be written `class Impl extends B`",
+      "Compile-time error because an interface cannot extend another interface",
+      "BOTH `public void m1()` AND `public void m2()` (otherwise Impl must be declared abstract)"
+    ]
+  },
+  "t10_103": {
+    "p": "Spot the bug in this reverse-string loop starting at `int i = s.length();` (`String s = \"OOP\";`): What happens at runtime?",
+    "o": [
+      "Prints POO accurately",
+      "Prints OOP",
+      "Throws StringIndexOutOfBoundsException on the first iteration because `i` starts at `s.length()` (3) instead of `s.length() - 1` (2)!",
+      "Compile-time error because String does not support +="
+    ]
+  },
+  "t10_104": {
+    "p": "Tracing `(Integer) obj` when `Object obj = \"123a\";` inside a multi-catch block: What is printed?",
+    "o": [
+      "NFE",
+      "CCE (casting a String directly to Integer throws `ClassCastException`, NOT `NumberFormatException`!)",
+      "EX",
+      "123"
+    ]
+  },
+  "t10_105": {
+    "p": "Trace `Collections.sort(v)` on a `Vector<String>` containing `\"Banana\"`, `\"apple\"`, `\"Cherry\"`: What is printed?",
+    "o": [
+      "[apple, Banana, Cherry]",
+      "[Cherry, Banana, apple]",
+      "[Banana, Cherry, apple] (`String.compareTo` compares Unicode/ASCII codes: uppercase 'B'=66, 'C'=67 precede lowercase 'a'=97!)",
+      "Compile-time error because Collections.sort does not accept Vector"
+    ]
+  },
+  "t10_106": {
+    "p": "Trace constructor chaining (`this(5)` followed by `a += 2;`): What does `new Counter().a` print?",
+    "o": [
+      "1",
+      "10",
+      "7",
+      "12 (`this(5)` sets `this.a = 10`, then control returns to execute `a += 2` -> `12`!)"
+    ]
+  },
+  "t10_107": {
+    "p": "Spot the classic 10-point OOP LOGIC BUG in `public boolean equals(Point o)` when calling `list.contains(new Point(1, 2))`: What is printed?",
+    "o": [
+      "Prints false! (`equals(Point)` OVERLOADS rather than OVERRIDES `Object.equals(Object)`, so `contains()` falls back to reference equality!)",
+      "Prints true",
+      "Compile-time error",
+      "Throws ClassCastException"
+    ]
+  },
+  "t10_108": {
+    "p": "When using a custom class (like `Point`) as a KEY in a `Hashtable` or `HashMap`, which pair of `Object` methods MUST be overridden for value-based lookup?",
+    "o": [
+      "toString() and clone()",
+      "hashCode() and equals(Object)",
+      "compareTo() and finalize()",
+      "Only toString()"
+    ]
+  },
+  "t10_109": {
+    "p": "Trace chained `super.msg()` calls across 3 classes (`G -> P -> C`) with `G x = new C();`: What is printed?",
+    "o": [
+      "GPC",
+      "C",
+      "G",
+      "CPG"
+    ]
+  },
+  "t10_110": {
+    "p": "Subtle `try-finally` return trap: `static int f()` returns `a[0]` before `finally` sets `a[0] = 99;`. What value does `f()` return?",
+    "o": [
+      "5 (`return a[0]` evaluates and snapshots the primitive `int` value `5` before `finally` runs!)",
+      "99",
+      "0",
+      "Compile-time error"
+    ]
   }
 };

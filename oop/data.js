@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Java OOP Exam Studio — Aggregator (Note + 10 Chapters + 360 Bilingual EN/VI MCQs)
+   Java OOP Exam Studio — Aggregator (10 Chapters + Lecture Notes + 380 EN/VI MCQs)
    ========================================================================== */
 
 window.OOP_DATA = {
   chapters: window.OOP_LECTURES || [],
+  lectureNotes: window.OOP_LECTURE_NOTES || null,
   enMap: Object.assign(
     {},
     window.OOP_EN_1 || {},

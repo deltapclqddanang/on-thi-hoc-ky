@@ -515,6 +515,75 @@ pre.java-code code {
 .mock-mode-switch { display: flex; gap: 6px; flex-wrap: wrap; }
 .mock-mode-switch .chip { flex: 1; text-align: center; }
 
+/* Teacher Exam-Hot Ticks & Notes Exercises */
+.ch-btn-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
+.exam-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+  white-space: nowrap;
+}
+.exam-tick.is-hot {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.teacher-focus-box {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  font-size: 0.89rem;
+  color: var(--ink-primary);
+}
+.teacher-focus-box strong { color: var(--danger); }
+.sec-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.sec-head-row h3 { margin: 0; }
+.ex-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  background: var(--bg-canvas);
+  min-width: 0;
+  max-width: 100%;
+}
+.ex-card h4 { margin: 6px 0; font-size: 0.98rem; color: var(--ink-primary); }
+.ex-card p { margin: 0 0 8px; font-size: 0.9rem; color: var(--ink-secondary); }
+.ex-details { margin-top: 8px; }
+.ex-details summary {
+  display: inline-block;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+.ex-details summary::-webkit-details-marker { display: none; }
+.ex-answer {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-border);
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+  white-space: pre-line;
+  line-height: 1.56;
+}
+
 .q-prompt { margin: 0 0 10px; font-size: 0.96rem; font-weight: 500; max-width: 74ch; }
 .q-prompt-wrap { margin: 0 0 11px; max-width: 76ch; }
 .q-prompt-main { margin: 0; font-size: 0.97rem; font-weight: 600; color: var(--ink-primary); }
@@ -725,7 +794,7 @@ pre.java-code code {
   .lang-btn { padding: 5px 6px; font-size: 0.7rem; }
   .theme-btn { width: 34px; height: 34px; }
 
-  /* Fixed Mobile Bottom Navigation Bar */
+  /* Fixed Mobile Bottom Navigation Bar (5 Tabs) */
   .mode-nav {
     position: fixed;
     left: 0;
@@ -735,17 +804,21 @@ pre.java-code code {
     border-radius: 0;
     background: var(--bg-surface);
     border-top: 1px solid var(--border-subtle);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
   }
   .nav-tab {
     flex-direction: column;
-    gap: 3px;
-    padding: 6px 4px;
-    font-size: 0.72rem;
+    gap: 2px;
+    padding: 5px 2px;
+    font-size: 0.65rem;
     min-height: 48px;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
     justify-content: center;
   }
   .nav-tab.is-active {
