@@ -224,6 +224,115 @@ body {
 
 .view-panel { display: none; }
 .view-panel.is-active { display: block; }
+.is-hidden { display: none !important; }
+
+/* Sub-mode segmented bar inside Lecture view (Theory vs Slide Exercises) */
+.submode-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  width: fit-content;
+  max-width: 100%;
+}
+.submode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.87rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+.submode-btn:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+.submode-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* Slide Exercise Cards */
+.slide-ex-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.slide-ex-prompt {
+  margin: 8px 0 10px;
+  padding: 11px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 0.91rem;
+  color: var(--ink-primary);
+}
+.slide-ex-prompt p { margin: 0 0 5px; color: var(--ink-primary); }
+.slide-ex-prompt p:last-child { margin-bottom: 0; }
+.slide-ex-hints {
+  margin: 8px 0 10px;
+  padding: 10px 14px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+.slide-ex-hints strong { color: var(--warn); display: block; margin-bottom: 4px; }
+.slide-ex-hints ul { margin: 0; padding-left: 18px; }
+.slide-ex-hints li { margin-bottom: 4px; }
+.slide-ex-sol-body { margin-top: 10px; }
+.slide-ex-sol-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.slide-ex-sol-title { font-size: 0.86rem; font-weight: 700; color: var(--ok); }
+.slide-ex-explain {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-border);
+  font-size: 0.87rem;
+  color: var(--ink-primary);
+}
+.slide-ex-explain h5 { margin: 0 0 6px; font-size: 0.86rem; color: var(--ok); }
+.slide-ex-explain ul { margin: 0; padding-left: 18px; }
+.slide-ex-explain li { margin-bottom: 5px; }
+.slide-ex-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+.slide-ex-bonus { margin-top: 10px; }
+.slide-ex-bonus summary {
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
 
 .two-col {
   display: grid;
@@ -854,4 +963,24 @@ pre.java-code code {
   pre.java-code { font-size: 0.79rem; padding: 11px 12px; }
   .lecture-footer { flex-direction: column; align-items: stretch; }
   .lecture-footer button { width: 100%; }
+  .submode-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 5px;
+    margin-bottom: 12px;
+  }
+  .submode-btn {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 0.83rem;
+    text-align: center;
+  }
+  .slide-ex-toolbar {
+    padding: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .slide-ex-toolbar #slide-ex-toggle-all { width: 100%; }
 }

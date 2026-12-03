@@ -5,6 +5,7 @@
 window.OOP_DATA = {
   chapters: window.OOP_LECTURES || [],
   lectureNotes: window.OOP_LECTURE_NOTES || null,
+  slideExercises: window.OOP_SLIDE_EXERCISES || [],
   enMap: Object.assign(
     {},
     window.OOP_EN_1 || {},

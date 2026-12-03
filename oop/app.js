@@ -15,6 +15,9 @@
 
   const state = {
     view: "lecture",
+    lectureMode: "theory", // "theory" | "slideEx"
+    slideExChapter: "all",
+    slideExExpanded: false,
     lang: "bi", // "bi" (Song ngữ EN/VI), "en" (Đề thi EN), "vi" (Tiếng Việt)
     activeChapter: 1,
     filterChapter: "all",
@@ -189,8 +192,113 @@
       ${trapsHtml}
       <div class="lecture-footer">
         <button type="button" class="btn-ghost" id="lec-prev" ${chIdx <= 0 ? "disabled" : ""}>← Chương trước</button>
-        <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm ${chCount} câu trắc nghiệm Chương ${ch.id} →</button>
+        ${ch.id >= 1 && ch.id <= 9 ? `<button type="button" class="btn-subtle" data-jump-slide-ex="${ch.id}">BT cuối chương slide C${ch.id} →</button>` : ""}
+        <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm ${chCount} câu trắc nghiệm C${ch.id} →</button>
         <button type="button" class="btn-primary" id="lec-next" ${chIdx >= DATA.chapters.length - 1 ? "disabled" : ""}>Chương tiếp theo →</button>
+      </div>`;
+  }
+
+  /* ==================== BÀI TẬP CUỐI CHƯƠNG SLIDE THẦY THÌN (CH 1–9) ==================== */
+  function setLectureMode(mode) {
+    state.lectureMode = mode === "slideEx" ? "slideEx" : "theory";
+    document.querySelectorAll("[data-lec-mode]").forEach((btn) => {
+      const active = btn.dataset.lecMode === state.lectureMode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    const theoryWrap = document.getElementById("lecture-theory-wrap");
+    const slideWrap = document.getElementById("lecture-slide-ex-wrap");
+    if (theoryWrap) theoryWrap.classList.toggle("is-hidden", state.lectureMode !== "theory");
+    if (slideWrap) slideWrap.classList.toggle("is-hidden", state.lectureMode !== "slideEx");
+    if (state.lectureMode === "slideEx") renderSlideExercises();
+  }
+
+  function renderSlideExercises() {
+    const container = document.getElementById("slide-ex-content");
+    const all = DATA.slideExercises || [];
+    if (!container || !all.length) return;
+
+    const filtered = state.slideExChapter === "all"
+      ? all
+      : all.filter((item) => String(item.ch) === String(state.slideExChapter));
+
+    const chipsHtml = [
+      `<button type="button" class="chip ${state.slideExChapter === "all" ? "is-active" : ""}" data-slide-ch="all">Tất cả (${all.length} chương)</button>`,
+      ...all.map(
+        (item) => `<button type="button" class="chip ${String(state.slideExChapter) === String(item.ch) ? "is-active" : ""}" data-slide-ch="${item.ch}">Ch ${item.ch}</button>`
+      )
+    ].join("");
+
+    const cardsHtml = filtered
+      .map((item) => {
+        const promptHtml = item.prompt.map((line) => `<p>${escapeHtml(line)}</p>`).join("");
+        const hintsHtml = item.hints && item.hints.length
+          ? `<div class="slide-ex-hints"><strong>Gợi ý từ slide thầy Thìn:</strong><ul>${item.hints.map((h) => `<li>${h}</li>`).join("")}</ul></div>`
+          : "";
+        const explainHtml = item.explanation && item.explanation.length
+          ? `<div class="slide-ex-explain"><h5>Phân tích trọng tâm &amp; Bẫy thi cần tránh</h5><ul>${item.explanation.map((e) => `<li>${e}</li>`).join("")}</ul></div>`
+          : "";
+        const bonusHtml = item.bonus && item.bonus.length
+          ? item.bonus
+              .map(
+                (b) => `
+                <details class="ex-details slide-ex-bonus">
+                  <summary>Xem thêm bài tập nhỏ trong slide Chương ${item.ch}</summary>
+                  <div class="slide-ex-sol-body">
+                    <p class="slide-ex-sol-title" style="color:var(--accent)">${escapeHtml(b.title)}</p>
+                    <pre class="java-code"><code>${escapeHtml(b.code)}</code></pre>
+                  </div>
+                </details>`
+              )
+              .join("")
+          : "";
+
+        return `
+          <div class="ex-card" id="slide-ex-ch-${item.ch}">
+            <div class="sec-head-row" style="margin-bottom:4px;">
+              <span class="tag-ch">Chương ${item.ch}</span>
+              <span class="exam-tick is-hot">✓ ${escapeHtml(item.examTag)}</span>
+            </div>
+            <h4>${escapeHtml(item.title)}</h4>
+            <div class="slide-ex-meta">${escapeHtml(item.slideRef)}</div>
+            <div class="slide-ex-prompt">${promptHtml}</div>
+            ${hintsHtml}
+            <details class="ex-details" ${state.slideExExpanded ? "open" : ""}>
+              <summary>Xem lời giải Java hoàn chỉnh &amp; Giải thích</summary>
+              <div class="slide-ex-sol-body">
+                <div class="slide-ex-sol-head">
+                  <span class="slide-ex-sol-title">${escapeHtml(item.solutionTitle)}</span>
+                  <button type="button" class="btn-subtle" data-copy-ch="${item.ch}">Sao chép code</button>
+                </div>
+                <pre class="java-code"><code>${escapeHtml(item.code)}</code></pre>
+                ${explainHtml}
+              </div>
+            </details>
+            ${bonusHtml}
+          </div>`;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="lecture-head">
+        <div class="sec-head-row">
+          <p class="section-tag" style="margin:0">BÀI TẬP CUỐI CHƯƠNG SLIDE THẦY THÌN · CHƯƠNG 1 – CHƯƠNG 9</p>
+          <span class="exam-tick is-hot">✓ Đủ 9/9 Slide PDF NotebookLM</span>
+        </div>
+        <h1>Bài Tập Cuối Chương Slide Thầy Thìn</h1>
+        <p class="section-desc">Trích nguyên văn đề bài thực hành cuối chương từ 9 bộ slide của <strong>TS. Nguyễn Sĩ Thìn</strong> (Chương 1 đến Chương 9), kèm mã nguồn Java chạy được ngay, giải thích thuật toán và các bẫy hay gặp khi thi.</p>
+      </div>
+
+      <div class="slide-ex-toolbar">
+        <div class="chip-row chip-scroll" id="slide-ex-chips">${chipsHtml}</div>
+        <button type="button" class="btn-subtle" id="slide-ex-toggle-all">${state.slideExExpanded ? "Thu gọn tất cả lời giải" : "Mở tất cả lời giải"}</button>
+      </div>
+
+      <div id="slide-ex-list">${cardsHtml}</div>
+
+      <div class="lecture-footer">
+        <button type="button" class="btn-ghost" data-lec-mode-jump="theory">← Quay lại Lý thuyết 10 Chương</button>
+        <button type="button" class="btn-primary" data-jump-practice-all="1">Luyện 380 câu trắc nghiệm EN/VI →</button>
       </div>`;
   }
 
@@ -261,6 +369,7 @@
         <p class="section-desc">${escapeHtml(notes.subtitle)}</p>
         <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-primary" data-jump-practice="10pt">Luyện ngay ${count10pt} câu Gói 10 điểm →</button>
+          <button type="button" class="btn-subtle" data-jump-slide-ex="all">Bài tập cuối chương slide thầy Thìn (Ch 1–9) →</button>
           <a class="btn-subtle" style="text-decoration:none;" href="#notes-exercises">Tới 10 Bài tập Code có lời giải ↓</a>
         </div>
       </div>
@@ -624,6 +733,52 @@
     }, { passive: true });
     fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+    // Lecture submode bar (Lý thuyết 10 Chương vs Bài tập cuối chương slide thầy Thìn)
+    document.querySelectorAll("[data-lec-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setLectureMode(btn.dataset.lecMode);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // Slide Exercises events (filter chips, expand/collapse all, copy code, footer jumps)
+    const slideExEl = document.getElementById("slide-ex-content");
+    if (slideExEl) {
+      slideExEl.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-slide-ch]");
+        if (chip) {
+          state.slideExChapter = chip.dataset.slideCh;
+          renderSlideExercises();
+          return;
+        }
+        if (e.target.id === "slide-ex-toggle-all") {
+          state.slideExExpanded = !state.slideExExpanded;
+          renderSlideExercises();
+          return;
+        }
+        const copyBtn = e.target.closest("[data-copy-ch]");
+        if (copyBtn) {
+          const item = (DATA.slideExercises || []).find((x) => String(x.ch) === String(copyBtn.dataset.copyCh));
+          if (item && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item.code).then(() => {
+              const prev = copyBtn.textContent;
+              copyBtn.textContent = "Đã sao chép!";
+              setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+            }).catch(() => {});
+          }
+          return;
+        }
+        if (e.target.dataset.lecModeJump) {
+          setLectureMode(e.target.dataset.lecModeJump);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (e.target.dataset.jumpPracticeAll) {
+          switchView("practice");
+        }
+      });
+    }
+
     // Lecture navigation
     document.getElementById("chapter-nav").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-ch]");
@@ -645,6 +800,11 @@
         state.activeChapter = DATA.chapters[idx + 1].id;
         renderChapterNav();
         renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (e.target.dataset.jumpSlideEx) {
+        state.slideExChapter = e.target.dataset.jumpSlideEx;
+        state.slideExExpanded = true;
+        setLectureMode("slideEx");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (e.target.dataset.jumpPractice) {
         state.filterChapter = e.target.dataset.jumpPractice;
@@ -668,8 +828,13 @@
         document.querySelectorAll("#filter-kind .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.kind === "all"));
         document.querySelectorAll("#filter-diff .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.diff === "all"));
         switchView("practice");
+      } else if (e.target.dataset.jumpSlideEx) {
+        state.slideExChapter = e.target.dataset.jumpSlideEx;
+        setLectureMode("slideEx");
+        switchView("lecture");
       } else if (e.target.dataset.jumpChapter) {
         state.activeChapter = parseInt(e.target.dataset.jumpChapter, 10);
+        setLectureMode("theory");
         renderChapterNav();
         renderLecture();
         switchView("lecture");
@@ -797,6 +962,7 @@
     saveMistakes();
     renderChapterNav();
     renderLecture();
+    renderSlideExercises();
     renderNotes();
     renderChapterChips();
     generateMockExam();
