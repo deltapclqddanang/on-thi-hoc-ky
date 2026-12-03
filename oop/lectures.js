@@ -5,6 +5,59 @@
 
 window.OOP_LECTURES = [
   {
+    id: 0,
+    badge: "NOTE",
+    short: "Note buổi giảng (10đ)",
+    title: "Note Buổi Giảng Thầy Dặn & Đính Chính Bẫy Ghi Nhầm (Mục tiêu 10 điểm)",
+    source: "Chắt lọc từ OneNote buổi giảng + Đối chiếu chuẩn Oracle Java (Đề thi tiếng Anh)",
+    sections: [
+      {
+        heading: "1. ⚠️ ĐÍNH CHÍNH 6 CHỖ CỰC DỄ KHOANH NHẦM TỪ NOTE GHI TRÊN LỚP",
+        bullets: [
+          "Đọc kỹ bảng dưới đây trước tiên — chỉ cần nhớ ngược 1 trong 6 mục này khi đọc đề thi tiếng Anh là mất điểm oan ngay lập tức!"
+        ],
+        table: {
+          headers: ["Ghi nhầm / Nghe nhầm trong Note", "Chuẩn 100% Oracle Java (Đi thi tiếng Anh)", "Mẹo nhớ không bao giờ lẫn"],
+          rows: [
+            ["Nạp chồng = Overriding (khác class) / Ghi đè = Overloading (1 class)", "NGƯỢC LẠI! Nạp chồng = Overloading (cùng 1 class, khác tham số, cũ còn); Ghi đè = Overriding (khác class cha–con, cùng signature, thay hành vi)", "OVER-LOAD = chất thêm tải cùng 1 lớp; OVER-RIDE = đè lên lớp cha!"],
+            ["Dùng Entry từ lớp Math để duyệt Hashtable", "Là Map.Entry<K, V> (từ interface java.util.Map), KHÔNG phải lớp Math! (Thầy đọc 'Map' nghe giống 'Math'; còn Math là lớp hàm toán static)", "for (Map.Entry<K,V> e : ht.entrySet()) { e.getKey(); e.getValue(); }"],
+            ["Lớp cha gọi super(), lớp con gọi sup()", "Java CHỈ có super() (gọi constructor cha) và this() (gọi constructor cùng lớp). KHÔNG có từ khóa sup()!", "Subclass = tên gọi lớp con; từ khóa gọi chính mình là this()."],
+            ["Lớp con kế thừa toàn bộ thuộc tính, phương thức và hàm khởi tạo", "Lớp con kế thừa thành viên non-private; Constructor KHÔNG ĐƯỢC KẾ THỪA (chỉ được GỌI qua super(...))!", "Constructors are NOT inherited in Java."],
+            ["Interface không có thuộc tính", "Chính xác hơn: Interface KHÔNG có biến thực thể (instance field) và KHÔNG có constructor, nhưng CÓ THỂ chứa hằng số (mặc định public static final)", "int MAX = 10; trong interface là hằng public static final!"],
+            ["Chuỗi là mảng ký tự", "Bên trong String lưu mảng ký tự, nhưng String là một OBJECT bất biến: lấy ký tự bằng s.charAt(i) và độ dài s.length() — CẤM viết s[i]!", "Array: a[i], a.length | String: s.charAt(i), s.length()"]
+          ]
+        }
+      },
+      {
+        heading: "2. Tổng hợp toàn bộ trọng tâm thầy nhấn mạnh ra đề (Từ OneNote)",
+        bullets: [
+          "<strong>Cấu trúc Class &amp; Bộ nhớ Stack / Heap:</strong> Class gồm <em>attribute</em> (thuộc tính/biến của lớp), <em>constructor</em>, <em>method</em> (loại <code>return</code> và loại <code>void</code>). Dùng <code>this.width = width</code> để phân biệt biến thuộc tính (instance variable) với tham số cục bộ trùng tên. Khi khai báo <code>Point3D p1; p1 = new Point3D(2,3,4);</code> → biến tham chiếu <code>p1</code> và biến cục bộ nằm trên <strong>STACK</strong>; còn đối tượng <code>new Point3D(...)</code> và thuộc tính bên trong nằm trên <strong>HEAP</strong>.",
+          "<strong><code>Vector</code> vs <code>ArrayList</code> &amp; <code>Enumeration</code> (Thầy dặn rất khó — Bài 7 &amp; có thi):</strong> <code>Vector</code> giống <code>ArrayList</code> nhưng <strong>đồng bộ hóa (<code>synchronized</code>)</strong> nên an toàn đa luồng hơn. <code>Vector</code> duyệt được bằng cả <strong><code>Enumeration</code></strong> (<code>elements()</code>, <code>hasMoreElements()</code>, <code>nextElement()</code>) lẫn <code>Iterator</code>; còn <code>ArrayList</code> chỉ có <code>Iterator</code> / <code>ListIterator</code>.",
+          "<strong><code>Hashtable</code> (Bảng băm — cao hơn Vector):</strong> Tổ chức dữ liệu theo cặp <strong>Key – Value</strong> (như cuốn từ điển), thêm phần tử bằng <strong><code>put(key, value)</code></strong>, đồng bộ hóa (thread-safe), <strong>CẤM <code>null</code> key và <code>null</code> value</strong> (ném <code>NullPointerException</code>). Duyệt bằng <code>for-each</code> kết hợp <strong><code>Map.Entry</code></strong> qua <code>entrySet()</code>.",
+          "<strong><code>Comparable&lt;T&gt;</code> Interface:</strong> Dùng để sắp xếp đối tượng (nhỏ → lớn hoặc lớn → nhỏ) bằng cách cài đặt phương thức <code>int compareTo(T other)</code> rồi gọi <code>Collections.sort(list)</code> hoặc <code>Arrays.sort(arr)</code>.",
+          "<strong>4 Tính chất OOP (ra rất nhiều):</strong> (1) <em>Encapsulation</em> (Đóng gói: <code>private</code> + getter/setter), (2) <em>Inheritance</em> (Kế thừa đơn lớp <code>extends</code>, đa kế thừa qua <code>implements</code> nhiều interface; 1 cha có nhiều con, 1 con không thể có nhiều lớp cha), (3) <em>Polymorphism</em> (Đa hình: 1 đối tượng tồn tại dưới nhiều hình thái; phân biệt rạch ròi <strong>Kiểu tham chiếu – Reference Type</strong> trước tên biến và <strong>Kiểu đối tượng – Object Type</strong> sau chữ <code>new</code>), (4) <em>Abstraction</em> (Trừu tượng: ẩn chi tiết cài đặt, chỉ lộ hành vi; 3 chức năng: ẩn độ phức tạp, chuẩn hóa giao diện thiết kế, và <strong>khả năng mở rộng code – extensibility</strong>).",
+          "<strong><code>abstract class</code> vs <code>interface</code>:</strong> Cả hai đều <strong>không thể <code>new</code> trực tiếp</strong>. <code>abstract class</code> vẫn có thuộc tính, constructor, hàm thường lẫn hàm <code>abstract</code> (chỉ kế thừa đơn 1 lớp); <code>interface</code> không có constructor, không có instance field (chỉ có hằng <code>public static final</code>), nhưng 1 lớp có thể <code>implements</code> nhiều interface và bắt buộc override toàn bộ phương thức trừu tượng của nó.",
+          "<strong><code>try-catch</code> nhiều <code>catch</code>:</strong> Rất hay ra câu bắt lỗi nhiều nhánh <code>catch</code> (luôn đặt lớp <strong>Con trước – Cha sau</strong>), kết hợp <code>finally</code> và lỗi logic.",
+          "<strong>2 Dạng câu code ăn điểm 9–10:</strong> Thầy dặn rõ sẽ cho đoạn code yêu cầu: <strong>(1) Tìm lỗi sai (lỗi biên dịch hoặc lỗi logic ngầm)</strong> và <strong>(2) Xác định chính xác kết quả trả về / in ra</strong>."
+        ]
+      },
+      {
+        heading: "3. Lộ trình luyện nhanh để lấy trọn 10 điểm OOP",
+        bullets: [
+          "<strong>Bước 1:</strong> Đọc kỹ <strong>Chương 10</strong> (ngay cuối mục lục) để nắm chắc <code>Stack/Heap</code>, <code>Vector/Enumeration</code>, <code>Hashtable/Map.Entry</code> và <code>Comparable</code>.",
+          "<strong>Bước 2:</strong> Chuyển sang tab <strong>360 Câu</strong> → bấm chip <strong><code>Gói 10đ (90 câu mới)</code></strong> để luyện toàn bộ các câu bẫy sâu, tìm lỗi logic và đọc code nhiều tầng.",
+          "<strong>Bước 3:</strong> Bật nút <strong><code>EN</code></strong> ở góc trên bên phải và vào tab <strong><code>Thi 45p</code></strong> chọn chế độ <strong>Đề 10 điểm (40 Hard)</strong> để rèn phản xạ đọc đề tiếng Anh thật!"
+        ]
+      }
+    ],
+    traps: [
+      "Nhớ tuyệt đối: <strong>Overloading = Nạp chồng (1 class)</strong>, <strong>Overriding = Ghi đè (cha–con)</strong> — không bao giờ đảo ngược 2 từ tiếng Anh này!",
+      "Duyệt <code>Hashtable</code> dùng <strong><code>Map.Entry</code></strong> (KHÔNG phải <code>Math.Entry</code>), và <code>Hashtable.put(null, ...)</code> hoặc <code>put(..., null)</code> ném ngay <strong><code>NullPointerException</code></strong>!",
+      "Biến tham chiếu &amp; biến local nằm trên <strong>Stack</strong>; đối tượng tạo bởi <code>new</code> &amp; các instance field của nó nằm trên <strong>Heap</strong>.",
+      "Đề tiếng Anh hay bẫy <code>Reference Type</code> (kiểm tra lúc compile) vs <code>Object Type</code> (quyết định hàm override lúc runtime — Dynamic Binding)!"
+    ]
+  },
+  {
     id: 1,
     short: "Tổng quan Java",
     title: "Chương 1: Giới thiệu tổng quan, Kiểu dữ liệu & Toán tử",
@@ -232,8 +285,9 @@ a.concat(" World");                      // Không gán lại -> a vẫn là "He
         heading: "1. Object, Class & 3 cách khởi tạo dữ liệu (Slide 4–6)",
         bullets: [
           "<strong>Đối tượng (Object):</strong> Thực thể vật lý (bút chì, sách) hoặc logic (<strong>BANK</strong>). Có <strong>3 tính chất cốt lõi</strong>: <strong>State</strong> (trạng thái), <strong>Behaviour</strong> (hành vi), <strong>Identity</strong> (định danh).",
-          "<strong>Lớp (Class):</strong> Khuôn mẫu gồm <strong>5 thành phần</strong>: thuộc tính (fields), phương thức (methods), hàm dựng (constructor), khối lệnh (block), lớp lồng nhau / interface.",
-          "<strong>3 cách khởi tạo dữ liệu cho đối tượng:</strong> (1) qua biến tham chiếu (field), (2) qua phương thức (method), (3) qua hàm dựng (constructor)."
+          "<strong>Lớp (Class):</strong> Khuôn mẫu gồm <strong>5 thành phần</strong>: thuộc tính (fields/attributes), phương thức (methods: loại có <code>return</code> và loại <code>void</code>), hàm dựng (constructor), khối lệnh (block), lớp lồng nhau / interface.",
+          "<strong>Stack vs. Heap khi tạo đối tượng (Note thầy giảng):</strong> Khi viết <code>Point3D p1, p2; p1 = new Point3D(2, 3, 4);</code> → biến tham chiếu cục bộ <code>p1, p2</code> lưu trên <strong>STACK</strong> (ban đầu chưa trỏ đâu); đối tượng thực tạo bởi <code>new</code> và các thuộc tính <code>x, y, z</code> lưu trên <strong>HEAP</strong>.",
+          "<strong>3 cách khởi tạo dữ liệu cho đối tượng:</strong> (1) qua biến tham chiếu (field), (2) qua phương thức (method / setter), (3) qua hàm dựng (constructor)."
         ]
       },
       {
@@ -305,8 +359,8 @@ import java.util.Date; // Giải quyết xung đột khi cả util và sql đề
       {
         heading: "1. Kế thừa (extends, super) & Đa hình (Overloading vs Overriding)",
         bullets: [
-          "<strong>Kế thừa (IS-A):</strong> Hỗ trợ Single, Multilevel, Hierarchical; <strong>KHÔNG đa kế thừa lớp</strong>. Constructor cha luôn chạy trước constructor con; <code>super(...)</code> bắt buộc là dòng đầu tiên.",
-          "<strong>Upcasting (Slide 8–9):</strong> <code>Employee e = new Manager(\"Nam\", 600, 50);</code> → <code>e.getSalary()</code> chạy bản ghi đè của <code>Manager</code> (<code>650.0</code> — Dynamic Binding), nhưng <code>e.setBonus(100)</code> bị <strong>Lỗi biên dịch</strong> (phải Downcast <code>((Manager) e).setBonus(100)</code>)."
+          "<strong>Kế thừa (IS-A):</strong> Hỗ trợ Single, Multilevel, Hierarchical; <strong>KHÔNG đa kế thừa lớp</strong> (1 con chỉ <code>extends</code> 1 lớp cha, nhưng 1 cha có thể có nhiều lớp con). <strong>Constructor KHÔNG được kế thừa</strong> mà chỉ được gọi qua <code>super(...)</code> ở dòng đầu tiên.",
+          "<strong>Reference Type vs. Object Type (Kiểu tham chiếu vs. Kiểu đối tượng):</strong> Trong <code>Employee e = new Manager(\"Nam\", 600, 50);</code>: <strong>Reference Type</strong> là <code>Employee</code> (trước tên biến — quyết định <em>gọi được hàm nào lúc biên dịch</em>); <strong>Object Type</strong> là <code>Manager</code> (sau chữ <code>new</code> — quyết định <em>bản ghi đè nào chạy lúc runtime / Dynamic Binding</em>). Do đó <code>e.getSalary()</code> chạy của <code>Manager</code> (<code>650.0</code>), nhưng <code>e.setBonus(100)</code> gây <strong>Lỗi biên dịch</strong> (cần Downcast <code>((Manager) e).setBonus(100)</code>)."
         ],
         table: {
           headers: ["Tiêu chí", "Method Overloading", "Method Overriding"],
@@ -324,12 +378,14 @@ import java.util.Date; // Giải quyết xung đột khi cả util và sql đề
           headers: ["Tiêu chí", "abstract class", "interface"],
           rows: [
             ["Khởi tạo new", "Không thể new trực tiếp", "Không thể new trực tiếp"],
-            ["Đa kế thừa", "Không (chỉ extends 1 lớp)", "Có (implements I1, I2; interface extends I1, I2)"],
-            ["Phương thức", "Có cả abstract và hàm thường", "Mặc định là public (và abstract nếu không thân)"],
-            ["Biến / Thuộc tính", "Bất kỳ modifier nào", "Mặc định là hằng số public static final"]
+            ["Constructor", "CÓ constructor (gọi qua super() từ lớp con)", "KHÔNG có constructor"],
+            ["Đa kế thừa", "Không (1 lớp chỉ extends 1 lớp)", "Có (implements I1, I2; interface extends I1, I2)"],
+            ["Phương thức", "Có cả abstract và hàm thường (concrete)", "Mặc định public abstract (Java 8+ thêm default & static)"],
+            ["Biến / Thuộc tính", "Có instance field với mọi modifier", "KHÔNG có instance field — chỉ có hằng public static final"]
           ]
         },
         bullets: [
+          "<strong>3 chức năng chính của Tính trừu tượng (Abstraction):</strong> (1) Ẩn chi tiết cài đặt phức tạp, chỉ lộ hành vi cần thiết; (2) Tách biệt thiết kế khỏi cài đặt để giảm phụ thuộc (loose coupling); (3) <strong>Khả năng mở rộng code (Extensibility)</strong> — thêm lớp con mới không phải sửa code cũ.",
           "<strong>Đóng gói (Slide 18):</strong> Thuộc tính <code>private</code> + <code>public</code> getter/setter. Chỉ getter = <strong>Read-only</strong>; chỉ setter = <strong>Write-only</strong>.",
           "<strong>Từ khóa <code>final</code>:</strong> <code>final class</code> không thể kế thừa; <code>final method</code> không thể override; <code>final</code> biến không thể gán lại."
         ]
@@ -379,6 +435,106 @@ import java.util.Date; // Giải quyết xung đột khi cả util và sql đề
       "Khối <code>finally</code> <strong>chỉ KHÔNG chạy khi gặp <code>System.exit(0)</code></strong> (nếu có <code>return</code> trong <code>try</code>, <code>finally</code> vẫn chạy trước!).",
       "<code>50 / 0</code> (số nguyên) ném <code>ArithmeticException</code>, nhưng <code>50.0 / 0</code> (số thực) trả về <code>Infinity</code>, KHÔNG ném lỗi!",
       "Khối <code>try</code> đứng một mình (không có <code>catch</code> và không có <code>finally</code>) → <strong>Lỗi biên dịch</strong>."
+    ]
+  },
+  {
+    id: 10,
+    badge: "C10",
+    short: "Vector, Hashtable & Stack/Heap",
+    title: "Chương 10: Stack vs. Heap, Vector & Enumeration, Hashtable & Comparable",
+    source: "Trọng tâm buổi giảng trên lớp (OneNote) + Chuẩn Java Collections & JVM Memory",
+    sections: [
+      {
+        heading: "1. Bộ nhớ JVM: Stack vs. Heap vs. Method Area (Metaspace)",
+        bullets: [
+          "<strong>Stack Memory (Ngăn xếp):</strong> Lưu <strong>lời gọi phương thức (stack frames)</strong>, <strong>biến cục bộ (local variables)</strong> kiểu nguyên thủy và <strong>biến tham chiếu (reference variables)</strong> trỏ tới đối tượng. Mỗi luồng (thread) có Stack riêng; đầy Stack ném <code>StackOverflowError</code>.",
+          "<strong>Heap Memory (Vùng nhớ động):</strong> Lưu <strong>toàn bộ đối tượng được tạo bằng <code>new</code></strong> (bao gồm cả Mảng, <code>String</code> từ <code>new</code>, các <strong>thuộc tính instance</strong> nằm bên trong đối tượng). Dùng chung giữa các luồng và được Garbage Collector dọn dẹp; đầy Heap ném <code>OutOfMemoryError</code>.",
+          "<strong>Method Area / Metaspace:</strong> Lưu metadata của lớp (bytecode, danh sách phương thức) và <strong>biến <code>static</code></strong> (cùng hằng số trong runtime constant pool)."
+        ],
+        code: `public static void main(String[] args) {
+    int n = 10;                    // 'n' (primitive local) -> STACK
+    Point3D p1, p2;                // 'p1', 'p2' (reference vars) -> STACK
+    p1 = new Point3D(2, 3, 4);     // Object Point3D + fields (x,y,z) -> HEAP
+    p2 = p1;                       // p2 trên STACK trỏ cùng 1 object trên HEAP với p1!
+}`
+      },
+      {
+        heading: "2. Vector vs. ArrayList & Duyệt phần tử bằng Enumeration vs. Iterator",
+        bullets: [
+          "<strong><code>Vector&lt;E&gt;</code> (<code>java.util.Vector</code>):</strong> Mảng động tương tự <code>ArrayList</code> nhưng các phương thức chính đều có từ khóa <strong><code>synchronized</code> (thread-safe)</strong> → xử lý đa luồng an toàn hơn, đổi lại chậm hơn <code>ArrayList</code> ở môi trường đơn luồng.",
+          "<strong>Cơ chế mở rộng dung lượng (Capacity Growth):</strong> Khi đầy mảng bên trong, <code>Vector</code> tăng gấp đôi dung lượng (<strong>+100% / 2×</strong>, mặc định ban đầu là 10), còn <code>ArrayList</code> tăng khoảng <strong>+50% (1.5×)</strong>.",
+          "<strong>Duyệt phần tử (Traversal):</strong> <code>Vector</code> hỗ trợ cả <strong><code>Enumeration</code></strong> (<code>v.elements()</code>) và <code>Iterator</code> (<code>v.iterator()</code>); <code>ArrayList</code> CHỈ hỗ trợ <code>Iterator</code> và <code>ListIterator</code> (KHÔNG có <code>Enumeration</code>)."
+        ],
+        table: {
+          headers: ["Tiêu chí", "Vector", "ArrayList"],
+          rows: [
+            ["Đồng bộ hóa (Thread-safety)", "Synchronized (an toàn đa luồng)", "Non-synchronized (nhanh hơn ở đơn luồng)"],
+            ["Tăng dung lượng khi đầy", "Tăng 100% (gấp đôi: 2×)", "Tăng ~50% (1.5×)"],
+            ["Cách duyệt (Traversal)", "Hỗ trợ cả Enumeration & Iterator", "Chỉ hỗ trợ Iterator & ListIterator"],
+            ["Tốc độ thực thi", "Chậm hơn do khóa synchronized", "Nhanh hơn"]
+          ]
+        },
+        code: `Vector<String> v = new Vector<>();
+v.add("Java"); v.add("OOP"); v.add("VKU");
+
+// Cách duyệt đặc trưng của Vector bằng Enumeration (CHỈ ĐỌC, không có remove()):
+Enumeration<String> en = v.elements();
+while (en.hasMoreElements()) {
+    System.out.println(en.nextElement());
+}
+// Phân biệt: Iterator dùng hasNext(), next(), và CÓ remove() (fail-fast)!`
+      },
+      {
+        heading: "3. Hashtable vs. HashMap & Duyệt bằng Map.Entry",
+        bullets: [
+          "<strong><code>Hashtable&lt;K, V&gt;</code>:</strong> Cấu trúc bảng băm lưu các cặp <strong>Key – Value</strong> (như cuốn từ điển). Thêm/cập nhật bằng <strong><code>put(key, value)</code></strong> (nếu trùng key sẽ ghi đè value cũ và trả về value cũ!), lấy bằng <code>get(key)</code>, xóa bằng <code>remove(key)</code>.",
+          "<strong>Ràng buộc <code>null</code> cực gắt của <code>Hashtable</code>:</strong> <code>Hashtable</code> là <code>synchronized</code> và <strong>TUYỆT ĐỐI KHÔNG cho phép <code>null</code> key lẫn <code>null</code> value</strong> — gọi <code>ht.put(null, \"A\")</code> hoặc <code>ht.put(\"A\", null)</code> ném ngay <strong><code>NullPointerException</code></strong>! (Trong khi <code>HashMap</code> cho phép 1 <code>null</code> key và nhiều <code>null</code> value).",
+          "<strong>Duyệt <code>Hashtable</code> bằng <code>for-each</code> &amp; <code>Map.Entry</code>:</strong> Dùng <code>for (Map.Entry&lt;K, V&gt; entry : ht.entrySet())</code> (lưu ý: từ interface <strong><code>java.util.Map</code></strong>, KHÔNG phải <code>Math</code>!), hoặc dùng <code>Enumeration</code> qua <code>ht.keys()</code> / <code>ht.elements()</code>."
+        ],
+        table: {
+          headers: ["Tiêu chí", "Hashtable", "HashMap"],
+          rows: [
+            ["Đồng bộ hóa", "Synchronized (thread-safe)", "Non-synchronized (nhanh hơn)"],
+            ["Null Key / Null Value", "CẤM CẢ HAI (ném NullPointerException)", "Cho phép 1 null key & nhiều null value"],
+            ["Duyệt bằng Enumeration", "Có (keys() / elements())", "Không (chỉ dùng Iterator / for-each entrySet)"],
+            ["Kế thừa lớp gốc", "extends Dictionary, implements Map", "extends AbstractMap, implements Map"]
+          ]
+        },
+        code: `Hashtable<String, Integer> scores = new Hashtable<>();
+scores.put("An", 9);
+scores.put("Binh", 10);
+scores.put("An", 10); // Trùng key "An" -> ghi đè 9 thành 10!
+
+for (Map.Entry<String, Integer> entry : scores.entrySet()) {
+    System.out.println(entry.getKey() + " -> " + entry.getValue());
+}`
+      },
+      {
+        heading: "4. Interface Comparable<T> (Sắp xếp đối tượng) & Bẫy compareTo",
+        bullets: [
+          "<strong><code>Comparable&lt;T&gt;</code> (<code>java.lang.Comparable</code>):</strong> Interface định nghĩa thứ tự sắp xếp tự nhiên (<em>natural ordering</em>) cho lớp tự tạo, chỉ có 1 phương thức duy nhất: <strong><code>public int compareTo(T other)</code></strong>.",
+          "<strong>Quy ước giá trị trả về của <code>a.compareTo(b)</code>:</strong> Trả về số <strong>âm (&lt; 0)</strong> nếu <code>a &lt; b</code> (đứng trước); trả về <strong><code>0</code></strong> nếu bằng nhau; trả về số <strong>dương (&gt; 0)</strong> nếu <code>a &gt; b</code> (đứng sau).",
+          "<strong>Tăng dần vs. Giảm dần:</strong> Tăng dần dùng <code>Double.compare(this.gpa, o.gpa)</code> (hoặc <code>Integer.compare(this.age, o.age)</code>); giảm dần đảo ngược <code>Double.compare(o.gpa, this.gpa)</code>.",
+          "<strong>So sánh <code>Comparable</code> vs. <code>Comparator</code>:</strong> <code>Comparable</code> (<code>java.lang</code>, hàm <code>compareTo(o)</code>) viết trực tiếp bên trong lớp (1 tiêu chí chính); <code>Comparator</code> (<code>java.util</code>, hàm <code>compare(o1, o2)</code>) tạo ngoài lớp để sắp xếp linh hoạt theo nhiều tiêu chí khác nhau."
+        ],
+        code: `class Student implements Comparable<Student> {
+    String name;
+    double gpa;
+    Student(String n, double g) { name = n; gpa = g; }
+
+    @Override
+    public int compareTo(Student o) {
+        // CHUẨN (tăng dần): tránh bẫy (int)(this.gpa - o.gpa) vì 8.5 - 8.1 = 0.4 ép int thành 0!
+        return Double.compare(this.gpa, o.gpa);
+    }
+}`
+      }
+    ],
+    traps: [
+      "<strong>Bẫy <code>(int)(this.gpa - o.gpa)</code> trong <code>compareTo</code>:</strong> Với <code>gpa = 8.5</code> và <code>8.1</code>, hiệu <code>0.4</code> ép sang <code>int</code> bị cắt thành <code>0</code> (báo sai là bằng nhau!). Luôn dùng <code>Double.compare(...)</code> hoặc <code>Integer.compare(...)</code>!",
+      "<strong>Bẫy <code>Hashtable</code> với <code>null</code>:</strong> <code>ht.put(\"k\", null)</code> hoặc <code>ht.put(null, 1)</code> đều biên dịch qua nhưng ném <strong><code>NullPointerException</code></strong> lúc chạy!",
+      "<strong>Bẫy <code>Enumeration</code> vs <code>Iterator</code>:</strong> <code>Enumeration</code> <strong>KHÔNG có hàm <code>remove()</code></strong> và không ném <code>ConcurrentModificationException</code>; còn xóa trực tiếp trong <code>for-each</code> (vốn dùng <code>Iterator</code> ngầm) sẽ ném <strong><code>ConcurrentModificationException</code></strong>!",
+      "<strong>Bẫy <code>Vector.capacity()</code> vs <code>size()</code>:</strong> <code>new Vector&lt;&gt;()</code> ban đầu có <code>size() = 0</code> nhưng <code>capacity() = 10</code>; khi thêm phần tử thứ 11, <code>capacity()</code> nhảy gấp đôi lên <strong>20</strong>!"
     ]
   }
 ];

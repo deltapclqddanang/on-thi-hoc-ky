@@ -511,6 +511,9 @@ pre.java-code code {
 .tag-diff-easy { font-size: 0.74rem; font-weight: 600; background: var(--ok-soft); color: var(--ok); padding: 2px 8px; border-radius: 6px; }
 .tag-diff-medium { font-size: 0.74rem; font-weight: 600; background: var(--warn-soft); color: var(--warn); padding: 2px 8px; border-radius: 6px; }
 .tag-diff-hard { font-size: 0.74rem; font-weight: 600; background: var(--danger-soft); color: var(--danger); padding: 2px 8px; border-radius: 6px; }
+.tag-10pt { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; background: var(--accent); color: var(--accent-ink); padding: 2px 7px; border-radius: 6px; }
+.mock-mode-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+.mock-mode-switch .chip { flex: 1; text-align: center; }
 
 .q-prompt { margin: 0 0 10px; font-size: 0.96rem; font-weight: 500; max-width: 74ch; }
 .q-prompt-wrap { margin: 0 0 11px; max-width: 76ch; }

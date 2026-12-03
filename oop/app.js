@@ -16,7 +16,7 @@
   const state = {
     view: "lecture",
     lang: "bi", // "bi" (Song ngữ EN/VI), "en" (Đề thi EN), "vi" (Tiếng Việt)
-    activeChapter: 1,
+    activeChapter: 0, // Default open on Note Buổi Giảng (id: 0)
     filterChapter: "all",
     filterKind: "all",
     filterDiff: "all",
@@ -25,7 +25,8 @@
     practiceAnswers: {},
     mistakes: new Set(),
 
-    // Mock exam (45 balanced random questions: 5/chapter, 45 mins)
+    // Mock exam ("standard": 50 random 5/ch, "hard10": 40 hard/10pt)
+    mockMode: "standard",
     mockQuestions: [],
     mockAnswers: {},
     mockSubmitted: false,
@@ -110,7 +111,7 @@
       .map(
         (ch) => `
         <button type="button" class="ch-btn ${ch.id === state.activeChapter ? "is-active" : ""}" data-ch="${ch.id}" role="tab" aria-selected="${ch.id === state.activeChapter}">
-          <span class="ch-num">C${ch.id}</span>
+          <span class="ch-num">${escapeHtml(ch.badge || ("C" + ch.id))}</span>
           <span>${escapeHtml(ch.short)}</span>
         </button>`
       )
@@ -119,7 +120,11 @@
 
   function renderLecture() {
     const ch = DATA.chapters.find((c) => c.id === state.activeChapter) || DATA.chapters[0];
-    const chCount = DATA.questions.filter((q) => q.ch === ch.id).length;
+    const chIdx = DATA.chapters.findIndex((c) => c.id === ch.id);
+    const isNote = ch.id === 0;
+    const chCount = isNote
+      ? DATA.questions.filter((q) => q.tier === "10pt").length
+      : DATA.questions.filter((q) => q.ch === ch.id).length;
     const container = document.getElementById("lecture-content");
 
     const sectionsHtml = ch.sections
@@ -141,7 +146,7 @@
     const glossaryRows = (DATA.glossary && DATA.glossary[ch.id]) || [];
     const glossaryHtml = glossaryRows.length
       ? `<div class="glossary-box">
-           <h3>${state.lang === "en" ? `Exam Terminology Glossary — Chapter ${ch.id} (EN ↔ VI)` : `Bảng Thuật Ngữ Chuẩn Đi Thi — Chương ${ch.id} (EN ↔ VI)`}</h3>
+           <h3>${state.lang === "en" ? `Exam Terminology Glossary — ${isNote ? "Lecture Notes" : `Chapter ${ch.id}`} (EN ↔ VI)` : `Bảng Thuật Ngữ Chuẩn Đi Thi — ${isNote ? "Note Buổi Giảng" : `Chương ${ch.id}`} (EN ↔ VI)`}</h3>
            <p class="glossary-sub">Ghi nhớ chính xác thuật ngữ gốc Java OOP trong đề thi tiếng Anh để không khoanh nhầm.</p>
            <div class="table-wrap">
              <table class="compare-table">
@@ -154,22 +159,28 @@
 
     const trapsHtml = `
       <div class="trap-box">
-        <h4>Cảnh báo Bẫy thi Chương ${ch.id}</h4>
+        <h4>${isNote ? "Cảnh báo Bẫy Ghi Nhầm Quan Trọng" : `Cảnh báo Bẫy thi Chương ${ch.id}`}</h4>
         <ul>${ch.traps.map((t) => `<li>${t}</li>`).join("")}</ul>
       </div>`;
 
+    const tagPrefix = isNote ? "NOTE BUỔI GIẢNG" : `CHƯƠNG ${String(ch.id).padStart(2, "0")}`;
+    const jumpTarget = isNote ? "10pt" : ch.id;
+    const jumpLabel = isNote
+      ? `Luyện ${chCount} câu Gói 10 điểm →`
+      : `Làm ${chCount} câu trắc nghiệm Chương ${ch.id} →`;
+
     container.innerHTML = `
       <div class="lecture-head">
-        <p class="section-tag">CHƯƠNG 0${ch.id} · ${escapeHtml(ch.source)}</p>
+        <p class="section-tag">${tagPrefix} · ${escapeHtml(ch.source)}</p>
         <h1>${escapeHtml(ch.title)}</h1>
       </div>
       ${sectionsHtml}
       ${glossaryHtml}
       ${trapsHtml}
       <div class="lecture-footer">
-        <button type="button" class="btn-ghost" id="lec-prev" ${ch.id === 1 ? "disabled" : ""}>← Chương trước</button>
-        <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm ${chCount} câu trắc nghiệm Chương ${ch.id} →</button>
-        <button type="button" class="btn-primary" id="lec-next" ${ch.id === 9 ? "disabled" : ""}>Chương tiếp theo →</button>
+        <button type="button" class="btn-ghost" id="lec-prev" ${chIdx <= 0 ? "disabled" : ""}>← Mục trước</button>
+        <button type="button" class="btn-subtle" data-jump-practice="${jumpTarget}">${jumpLabel}</button>
+        <button type="button" class="btn-primary" id="lec-next" ${chIdx >= DATA.chapters.length - 1 ? "disabled" : ""}>Mục tiếp theo →</button>
       </div>`;
   }
 
@@ -240,12 +251,15 @@
       ? (state.lang === "en" ? "Code Trace" : "Đọc Code")
       : (state.lang === "en" ? "Theory" : "Lý thuyết");
 
+    const packBadge = q.tier === "10pt" ? `<span class="tag-10pt">10đ</span>` : "";
+
     return `
       <article class="q-item">
         <div class="q-badges">
           <span class="tag-ch">${state.lang === "en" ? `Q${index + 1}` : `Câu ${index + 1}`} · C${q.ch}</span>
           <span class="tag-kind">${kindText}</span>
           <span class="${d.cls}">${d.text}</span>
+          ${packBadge}
         </div>
         ${renderPromptBlock(enPrompt, q.prompt)}
         ${codeBlock}
@@ -258,21 +272,26 @@
       </article>`;
   }
 
-  /* ==================== PRACTICE VIEW (270 QUESTIONS + PAGINATION) ==================== */
+  /* ==================== PRACTICE VIEW (360 QUESTIONS + PAGINATION) ==================== */
   function renderChapterChips() {
     const wrap = document.getElementById("filter-chapter");
+    const count10pt = DATA.questions.filter((q) => q.tier === "10pt").length;
     const chips = [
       `<button type="button" class="chip ${state.filterChapter === "all" ? "is-active" : ""}" data-fch="all">Tất cả (${DATA.questions.length})</button>`,
-      ...DATA.chapters.map(
-        (c) => `<button type="button" class="chip ${String(state.filterChapter) === String(c.id) ? "is-active" : ""}" data-fch="${c.id}">C${c.id}</button>`
-      )
+      `<button type="button" class="chip ${state.filterChapter === "10pt" ? "is-active" : ""}" data-fch="10pt">Gói 10đ (${count10pt})</button>`,
+      ...DATA.chapters
+        .filter((c) => c.id > 0)
+        .map(
+          (c) => `<button type="button" class="chip ${String(state.filterChapter) === String(c.id) ? "is-active" : ""}" data-fch="${c.id}">C${c.id}</button>`
+        )
     ];
     wrap.innerHTML = chips.join("");
   }
 
   function getFilteredPractice() {
     return state.practiceOrder.filter((q) => {
-      if (state.filterChapter !== "all" && String(q.ch) !== String(state.filterChapter)) return false;
+      if (state.filterChapter === "10pt" && q.tier !== "10pt") return false;
+      else if (state.filterChapter !== "all" && state.filterChapter !== "10pt" && String(q.ch) !== String(state.filterChapter)) return false;
       if (state.filterKind !== "all" && q.kind !== state.filterKind) return false;
       if (state.filterDiff !== "all" && q.diff !== state.filterDiff) return false;
       return true;
@@ -301,7 +320,7 @@
     moreWrap.classList.toggle("is-hidden", visible.length >= filtered.length);
   }
 
-  /* ==================== MOCK EXAM (45 BALANCED QUESTIONS) ==================== */
+  /* ==================== MOCK EXAM (STANDARD 50Q OR HARD 10PT 40Q) ==================== */
   function generateMockExam() {
     clearInterval(state.mockInterval);
     state.mockRunning = false;
@@ -309,12 +328,50 @@
     state.mockAnswers = {};
     state.mockSubmitted = false;
 
-    const picked = [];
-    DATA.chapters.forEach((c) => {
-      const qs = shuffle(DATA.questions.filter((q) => q.ch === c.id));
-      picked.push(...qs.slice(0, 5));
+    const isHard = state.mockMode === "hard10";
+    if (isHard) {
+      const pool = shuffle(DATA.questions.filter((q) => q.diff === "hard" || q.tier === "10pt"));
+      state.mockQuestions = pool.slice(0, 40);
+    } else {
+      const picked = [];
+      DATA.chapters
+        .filter((c) => c.id > 0)
+        .forEach((c) => {
+          const qs = shuffle(DATA.questions.filter((q) => q.ch === c.id));
+          picked.push(...qs.slice(0, 5));
+        });
+      state.mockQuestions = shuffle(picked);
+    }
+
+    document.querySelectorAll("[data-mock-mode]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.mockMode === state.mockMode);
     });
-    state.mockQuestions = shuffle(picked);
+
+    const total = state.mockQuestions.length;
+    const railMeta = document.getElementById("mock-rail-meta");
+    const paperTag = document.getElementById("mock-paper-tag");
+    const paperTitle = document.getElementById("mock-paper-title");
+    const paperDesc = document.getElementById("mock-paper-desc");
+    if (railMeta) {
+      railMeta.textContent = isHard
+        ? "40 câu Hard / 10 điểm rút ngẫu nhiên"
+        : "50 câu ngẫu nhiên (5 câu/chương × 10 chương)";
+    }
+    if (paperTag) {
+      paperTag.textContent = isHard
+        ? "ĐỀ THỬ MỨC 10 ĐIỂM · 40 CÂU HARD · 45 PHÚT"
+        : "ĐỀ THI TỔNG HỢP · 50 CÂU · 45 PHÚT";
+    }
+    if (paperTitle) {
+      paperTitle.textContent = isHard
+        ? "Đề Thi Thử Thách Mức 10 Điểm Java OOP (40 câu Hard)"
+        : "Trắc nghiệm Tổng hợp Java OOP (5 câu/chương × 10 chương)";
+    }
+    if (paperDesc) {
+      paperDesc.innerHTML = isHard
+        ? "Đề lọc toàn câu <strong>Đánh đố &amp; Gói 10đ</strong> (Stack/Heap, Vector, Hashtable, Comparable, Đa hình, Lỗi logic &amp; try-catch). Nên bật <strong>EN</strong> để luyện như phòng thi!"
+        : `Đề được rút ngẫu nhiên 5 câu mỗi chương (C1–C10) từ ngân hàng ${DATA.questions.length} câu. Bấm <strong>Đổi đề mới</strong> để tạo đề khác hoặc chuyển sang <strong>Đề 10đ</strong>!`;
+    }
 
     document.getElementById("mock-score-summary").classList.add("is-hidden");
     renderMockTimer();
@@ -375,9 +432,8 @@
 
     let correct = 0;
     const byCh = {};
-    for (let i = 1; i <= 9; i++) byCh[i] = [0, 0];
-
     state.mockQuestions.forEach((q) => {
+      if (!byCh[q.ch]) byCh[q.ch] = [0, 0];
       byCh[q.ch][1] += 1;
       if (state.mockAnswers[q.id] === q.answer) {
         correct += 1;
@@ -396,6 +452,8 @@
     document.getElementById("mock-score-note").textContent = `Đúng ${correct} / ${state.mockQuestions.length} câu. Các câu sai đã tự lưu vào Sổ câu sai.`;
 
     document.getElementById("mock-chapter-bars").innerHTML = Object.keys(byCh)
+      .map(Number)
+      .sort((a, b) => a - b)
       .map((ch) => {
         const [ok, tot] = byCh[ch];
         const p = tot ? Math.round((ok / tot) * 100) : 0;
@@ -465,13 +523,14 @@
     });
 
     document.getElementById("lecture-content").addEventListener("click", (e) => {
-      if (e.target.id === "lec-prev" && state.activeChapter > 1) {
-        state.activeChapter -= 1;
+      const idx = DATA.chapters.findIndex((c) => c.id === state.activeChapter);
+      if (e.target.id === "lec-prev" && idx > 0) {
+        state.activeChapter = DATA.chapters[idx - 1].id;
         renderChapterNav();
         renderLecture();
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (e.target.id === "lec-next" && state.activeChapter < 9) {
-        state.activeChapter += 1;
+      } else if (e.target.id === "lec-next" && idx >= 0 && idx < DATA.chapters.length - 1) {
+        state.activeChapter = DATA.chapters[idx + 1].id;
         renderChapterNav();
         renderLecture();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -541,6 +600,13 @@
     });
 
     // Mock buttons
+    document.querySelectorAll("[data-mock-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.mockMode === btn.dataset.mockMode) return;
+        state.mockMode = btn.dataset.mockMode;
+        generateMockExam();
+      });
+    });
     document.getElementById("mock-timer-toggle").addEventListener("click", toggleMockTimer);
     document.getElementById("mock-new-btn").addEventListener("click", generateMockExam);
     document.getElementById("mock-submit-btn").addEventListener("click", gradeMockExam);

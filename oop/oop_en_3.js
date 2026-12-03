@@ -559,6 +559,13 @@ window.OOP_EN_3 = {
 };
 
 window.OOP_GLOSSARY = {
+  0: [
+    ["Method Overloading", "Nạp chồng phương thức (CÙNG 1 lớp, khác tham số)", "Tuyệt đối KHÔNG nhầm với Overriding — đề EN hay hỏi vị trí & tham số."],
+    ["Method Overriding", "Ghi đè phương thức (KHÁC lớp cha–con, cùng chữ ký)", "Cũ bị thay bởi mới lúc chạy qua Dynamic Binding."],
+    ["Reference Type vs Object Type", "Kiểu tham chiếu (trước biến) vs Kiểu đối tượng (sau new)", "Reference Type kiểm tra lúc compile; Object Type chạy hàm override lúc runtime."],
+    ["Map.Entry<K, V>", "Cặp Key–Value trong Hashtable/HashMap", "Thuộc interface java.util.Map (KHÔNG phải lớp Math!)."],
+    ["Abstraction Extensibility", "Khả năng mở rộng code của Tính trừu tượng", "Cho phép thêm lớp cài đặt mới mà không cần sửa code gọi qua abstract/interface."]
+  ],
   1: [
     ["JDK / JRE / JVM", "Bộ phát triển / Môi trường chạy / Máy ảo Java", "JDK = JRE + compiler (javac); JRE chạy được app nhưng không có javac."],
     ["Bytecode (.class)", "Mã trung gian chạy trên JVM", "Cơ sở của khẩu hiệu 'Write Once, Run Anywhere!'."],
@@ -613,5 +620,12 @@ window.OOP_GLOSSARY = {
     ["Checked vs Unchecked Exception", "Ngoại lệ kiểm tra lúc biên dịch vs lúc chạy", "Checked (IOException, SQLException) ép try-catch/throws; Unchecked kế thừa RuntimeException."],
     ["Exception Propagation", "Lan truyền ngoại lệ ngược call stack", "Unchecked tự lan truyền; Checked phải khai báo `throws` dọc chuỗi gọi."],
     ["throw vs throws", "Ném 1 đối tượng lỗi vs Khai báo tiêu đề hàm", "`throw` trong thân hàm; `throws` trên chữ ký hàm."]
+  ],
+  10: [
+    ["Stack vs. Heap Memory", "Ngăn xếp (biến cục bộ/tham chiếu) vs Bộ nhớ động (object new)", "Biến p1 nằm trên Stack; đối tượng new Point3D(...) nằm trên Heap."],
+    ["Vector & Synchronization", "Mảng động đồng bộ hóa (thread-safe)", "Các hàm chính synchronized; khi đầy tăng dung lượng gấp đôi (2×)."],
+    ["Enumeration vs. Iterator", "Bộ duyệt đọc của Vector vs Bộ duyệt fail-fast", "Enumeration (elements(), hasMoreElements(), nextElement()) KHÔNG có remove()."],
+    ["Hashtable<K, V>", "Bảng băm Key–Value đồng bộ (cấm null)", "Dùng put(k,v) và entrySet(); put(null,...) hoặc put(...,null) ném NullPointerException!"],
+    ["Comparable<T> vs Comparator<T>", "So sánh tự nhiên bên trong lớp vs Bộ so sánh ngoài lớp", "Comparable dùng compareTo(T o); tránh bẫy ép (int)(a - b) gây mất phần lẻ!"]
   ]
 };
