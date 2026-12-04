@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Cổng Ôn Thi Học Kỳ — A2.2, Java OOP &amp; Cấu Kiện Điện Tử</title>
+  <title>Cổng Ôn Thi Học Kỳ — Database, Java OOP, Cấu Kiện &amp; A2.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
@@ -16,6 +16,8 @@
       --ink: #111827;
       --muted: #526071;
       --border: #d8dee8;
+      --db: #6d28d9;
+      --db-soft: #efe9fe;
       --a2: #146c53;
       --a2-soft: #e2f3ec;
       --oop: #1d4ed8;
@@ -30,6 +32,8 @@
         --ink: #e6edf3;
         --muted: #93a1b2;
         --border: #283241;
+        --db: #a78bfa;
+        --db-soft: rgba(167, 139, 250, 0.16);
         --a2: #34b88c;
         --a2-soft: rgba(52, 184, 140, 0.14);
         --oop: #60a5fa;
@@ -83,6 +87,7 @@
       transition: transform 140ms ease-out, border-color 140ms ease-out;
     }
     a.subject:hover { transform: translateY(-2px); }
+    a.subject.is-db:hover { border-color: var(--db); }
     a.subject.is-a2:hover { border-color: var(--a2); }
     a.subject.is-oop:hover { border-color: var(--oop); }
     a.subject.is-ed:hover { border-color: var(--ed); }
@@ -93,6 +98,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+    .is-db .tag { background: var(--db-soft); color: var(--db); }
     .is-a2 .tag { background: var(--a2-soft); color: var(--a2); }
     .is-oop .tag { background: var(--oop-soft); color: var(--oop); }
     .is-ed .tag { background: var(--ed-soft); color: var(--ed); }
@@ -110,6 +116,7 @@
       flex: 1;
     }
     .cta { font-size: 0.88rem; font-weight: 700; margin-top: 6px; }
+    .is-db .cta { color: var(--db); }
     .is-a2 .cta { color: var(--a2); }
     .is-oop .cta { color: var(--oop); }
     .is-ed .cta { color: var(--ed); }
@@ -119,27 +126,34 @@
 <body>
   <main class="wrap">
     <header>
-      <p class="kicker">ÔN THI CUỐI KỲ · SONG NGỮ ANH – VIỆT · TỐI ƯU ĐIỆN THOẠI &amp; MÁY TÍNH</p>
+      <p class="kicker">ÔN THI CUỐI KỲ · ĐỀ THI EN · DỊCH VI · TỐI ƯU ĐIỆN THOẠI &amp; MÁY TÍNH</p>
       <h1>Cổng Luyện Thi Học Kỳ</h1>
-      <p class="sub">Chọn môn học bên dưới. Hai môn thi tiếng Anh (<strong>Java OOP</strong> &amp; <strong>Cấu Kiện Điện Tử</strong>) đã tích hợp nút đổi nhanh <strong>EN/VI · EN · VI</strong> với thuật ngữ chuẩn đề thi.</p>
+      <p class="sub">Chọn môn học bên dưới. Các môn thi tiếng Anh (<strong>Database</strong>, <strong>Java OOP</strong>, <strong>Cấu Kiện Điện Tử</strong>) dùng bộ nút đổi nhanh <strong>EN · VI</strong>: mặc định <strong>EN</strong> sát phòng thi, bấm <strong>VI</strong> bất cứ lúc nào để đọc bản tiếng Việt dễ hiểu.</p>
     </header>
 
     <div class="grid">
-      <a class="subject is-ed" href="./ed/?v=6">
-        <span class="tag">CẤU KIỆN ĐIỆN TỬ · CH 4–8 · 125 CÂU EN/VI</span>
+      <a class="subject is-db" href="./db/?v=7">
+        <span class="tag">DATABASE · CH 1–4 · 250 CÂU EN · VI · THI 50 CÂU / 70P</span>
+        <h2>Database Systems Studio (10đ)</h2>
+        <p>Đủ 7 chuyên đề Ch 1–4 có tick <strong>✓ Ra rất nhiều</strong> / <strong>○ Ra ít</strong> theo Note 9/10–13/11 (Keys, Mapping 9 bước, Đại số quan hệ, FD/Armstrong/Tìm khóa, 1NF–BCNF, SQL), tab <strong>Note giảng</strong> (+12 bài tập tự luận), 250 câu trắc nghiệm và đề thi thử <strong>50 câu / 70 phút</strong>.</p>
+        <span class="cta">Vào ôn Database Systems →</span>
+      </a>
+
+      <a class="subject is-ed" href="./ed/?v=7">
+        <span class="tag">CẤU KIỆN ĐIỆN TỬ · CH 4–8 · 125 CÂU EN · VI</span>
         <h2>Electronic Devices Studio</h2>
         <p>Đầy đủ lý thuyết Floyd 9th Ed &amp; Slide (BJT, FET/MOSFET/IGBT, Optoelectronics, Power Amplifiers Class A/B/AB/C, FinFET &amp; SCE), bảng thuật ngữ EN↔VI từng chương, 125 câu trắc nghiệm và đề thi thử 45 phút.</p>
         <span class="cta">Vào ôn Cấu Kiện Điện Tử →</span>
       </a>
 
-      <a class="subject is-oop" href="./oop/?v=6">
-        <span class="tag">JAVA OOP · 10 CHƯƠNG · BT SLIDE THẦY THÌN · 380 CÂU EN/VI</span>
+      <a class="subject is-oop" href="./oop/?v=7">
+        <span class="tag">JAVA OOP · 10 CHƯƠNG · BT SLIDE THẦY THÌN · 380 CÂU EN · VI</span>
         <h2>Java OOP Exam Studio (10đ)</h2>
         <p>Gồm 10 chương bài giảng có tick <strong>✓ Ra nhiều</strong>, mục <strong>Bài tập cuối chương slide thầy Thìn (Ch 1–9 kèm lời giải Java)</strong>, tab <strong>Note giảng</strong> riêng, ngân hàng 380 câu (Gói 10đ) và Đề 10đ (40 Hard).</p>
         <span class="cta">Vào ôn Java OOP →</span>
       </a>
 
-      <a class="subject is-a2" href="./a2/?v=6">
+      <a class="subject is-a2" href="./a2/?v=7">
         <span class="tag">TIẾNG ANH A2.2 · ĐỀ 80P + 120 CÂU</span>
         <h2>UDN A2.2 Exam Studio</h2>
         <p>Đề thi thử 80 phút chuẩn 4 kỹ năng ĐH Đà Nẵng + Ngân hàng 120 câu trắc nghiệm (20 câu/Unit 7–12 lọc trực tiếp từ Review, Grammar Summary &amp; Irregular Verbs trong SACHA2.pdf).</p>

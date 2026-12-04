@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Java OOP Exam Studio — Aggregator (10 Chapters + Lecture Notes + 380 EN/VI MCQs)
+   Java OOP Exam Studio — Aggregator (10 Chapters + Lecture Notes + 380 EN · VI MCQs)
    ========================================================================== */
 
 window.OOP_DATA = {

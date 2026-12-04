@@ -18,7 +18,7 @@
     lectureMode: "theory", // "theory" | "slideEx"
     slideExChapter: "all",
     slideExExpanded: false,
-    lang: "bi", // "bi" (Song ngữ EN/VI), "en" (Đề thi EN), "vi" (Tiếng Việt)
+    lang: "en", // "en" (Đề thi EN) | "vi" (Tiếng Việt)
     activeChapter: 1,
     filterChapter: "all",
     filterKind: "all",
@@ -66,8 +66,11 @@
         document.documentElement.setAttribute("data-theme", t);
       }
       const l = localStorage.getItem(LANG_KEY);
-      if (l === "bi" || l === "en" || l === "vi") {
+      if (l === "en" || l === "vi") {
         state.lang = l;
+      } else {
+        state.lang = "en";
+        if (l === "bi") localStorage.setItem(LANG_KEY, "en");
       }
     } catch (_) {}
   }
@@ -84,7 +87,7 @@
   }
 
   function setLang(nextLang) {
-    if (nextLang !== "bi" && nextLang !== "en" && nextLang !== "vi") return;
+    if (nextLang !== "en" && nextLang !== "vi") return;
     state.lang = nextLang;
     try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
     applyLangUI();
@@ -298,7 +301,7 @@
 
       <div class="lecture-footer">
         <button type="button" class="btn-ghost" data-lec-mode-jump="theory">← Quay lại Lý thuyết 10 Chương</button>
-        <button type="button" class="btn-primary" data-jump-practice-all="1">Luyện 380 câu trắc nghiệm EN/VI →</button>
+        <button type="button" class="btn-primary" data-jump-practice-all="1">Luyện 380 câu trắc nghiệm EN · VI →</button>
       </div>`;
   }
 
@@ -405,7 +408,7 @@
       </div>`;
   }
 
-  /* ==================== QUESTION RENDERER (BILINGUAL EN/VI) ==================== */
+  /* ==================== QUESTION RENDERER (EN | VI) ==================== */
   function diffLabel(d) {
     if (d === "easy") return { text: state.lang === "en" ? "Easy" : "Dễ", cls: "tag-diff-easy" };
     if (d === "medium") return { text: state.lang === "en" ? "Medium" : "Trung bình", cls: "tag-diff-medium" };
@@ -416,24 +419,14 @@
     if (state.lang === "en" && enText) {
       return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(enText)}</p></div>`;
     }
-    if (state.lang === "vi" || !enText) {
-      return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(viText)}</p></div>`;
-    }
-    return `
-      <div class="q-prompt-wrap">
-        <p class="q-prompt-main">${escapeHtml(enText)}</p>
-        <p class="q-prompt-sub">${escapeHtml(viText)}</p>
-      </div>`;
+    return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(viText)}</p></div>`;
   }
 
   function renderOptionText(enText, viText) {
     if (state.lang === "en" && enText) {
       return `<span class="opt-main">${escapeHtml(enText)}</span>`;
     }
-    if (state.lang === "vi" || !enText || enText.trim() === viText.trim()) {
-      return `<span class="opt-main">${escapeHtml(viText)}</span>`;
-    }
-    return `<span class="opt-main">${escapeHtml(enText)}</span><span class="opt-sub">${escapeHtml(viText)}</span>`;
+    return `<span class="opt-main">${escapeHtml(viText)}</span>`;
   }
 
   function renderQuestionCard(q, index, scope, instantCheck) {
@@ -456,11 +449,10 @@
           else if (saved === idx && idx !== q.answer) cls += " is-wrong";
         }
         const primaryText = (state.lang === "vi" || !enOpt) ? opt : enOpt;
-        const showSub = state.lang === "bi" && enOpt && enOpt.trim() !== opt.trim();
         return `
           <label class="${cls}">
             <input type="radio" name="${scope}_${q.id}" value="${idx}" ${saved === idx ? "checked" : ""} data-qid="${q.id}" data-scope="${scope}" />
-            <span class="opt-body"><span class="opt-main"><strong>${letter}.</strong> ${escapeHtml(primaryText)}</span>${showSub ? `<span class="opt-sub">${escapeHtml(opt)}</span>` : ""}</span>
+            <span class="opt-body"><span class="opt-main"><strong>${letter}.</strong> ${escapeHtml(primaryText)}</span></span>
           </label>`;
       })
       .join("");

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Electronic Devices Studio — Bilingual (EN/VI · EN · VI) App Logic
+   Electronic Devices Studio — Bilingual (EN · VI) App Logic
    Chapters 4–8 (BJT, FET/MOSFET/IGBT, Optoelectronics, Power Amps, FinFET)
    ========================================================================== */
 
@@ -15,7 +15,7 @@
 
   const state = {
     view: "lecture",
-    lang: "bi", // "bi" (Song ngữ EN/VI), "en" (Đề thi EN), "vi" (Tiếng Việt)
+    lang: "en", // "en" (Đề thi EN) | "vi" (Tiếng Việt)
     activeChapter: 4,
     filterChapter: "all",
     filterKind: "all",
@@ -61,8 +61,11 @@
         document.documentElement.setAttribute("data-theme", t);
       }
       const l = localStorage.getItem(LANG_KEY);
-      if (l === "bi" || l === "en" || l === "vi") {
+      if (l === "en" || l === "vi") {
         state.lang = l;
+      } else {
+        state.lang = "en";
+        if (l === "bi") localStorage.setItem(LANG_KEY, "en");
       }
     } catch (_) {}
   }
@@ -88,7 +91,7 @@
   }
 
   function setLang(nextLang) {
-    if (nextLang !== "bi" && nextLang !== "en" && nextLang !== "vi") return;
+    if (nextLang !== "en" && nextLang !== "vi") return;
     state.lang = nextLang;
     try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
     applyLangUI();
@@ -125,9 +128,9 @@
       : "";
 
     const enBriefHtml =
-      ch.enSummary && (state.lang === "en" || state.lang === "bi")
+      ch.enSummary && state.lang === "en"
         ? `<div class="en-brief-box">
-             <h4>${state.lang === "en" ? "Key Exam Concepts (English)" : "Tóm tắt cốt lõi tiếng Anh (đọc nhanh trước khi thi)"}</h4>
+             <h4>Key Exam Concepts (English)</h4>
              <ul>${ch.enSummary.map((item) => `<li>${item}</li>`).join("")}</ul>
            </div>`
         : "";
@@ -210,27 +213,14 @@
     if (state.lang === "en") {
       return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(q.promptEn)}</p></div>`;
     }
-    if (state.lang === "vi") {
-      return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(q.promptVi)}</p></div>`;
-    }
-    return `
-      <div class="q-prompt-wrap">
-        <p class="q-prompt-main">${escapeHtml(q.promptEn)}</p>
-        <p class="q-prompt-sub">${escapeHtml(q.promptVi)}</p>
-      </div>`;
+    return `<div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(q.promptVi)}</p></div>`;
   }
 
   function renderOptionText(enText, viText) {
     if (state.lang === "en") {
       return `<span class="opt-main">${escapeHtml(enText)}</span>`;
     }
-    if (state.lang === "vi") {
-      return `<span class="opt-main">${escapeHtml(viText)}</span>`;
-    }
-    if (enText.trim() === viText.trim()) {
-      return `<span class="opt-main">${escapeHtml(enText)}</span>`;
-    }
-    return `<span class="opt-main">${escapeHtml(enText)}</span><span class="opt-sub">${escapeHtml(viText)}</span>`;
+    return `<span class="opt-main">${escapeHtml(viText)}</span>`;
   }
 
   function renderQuestionCard(q, index, scope, instantCheck) {
@@ -252,7 +242,7 @@
           <label class="${cls}">
             <input type="radio" name="${scope}_${q.id}" value="${idx}" ${saved === idx ? "checked" : ""} data-qid="${q.id}" data-scope="${scope}" />
             <span class="opt-body">
-              <span class="opt-main"><strong>${letter}.</strong> ${escapeHtml(state.lang === "vi" ? viOpt : enOpt)}</span>${state.lang === "bi" && enOpt.trim() !== viOpt.trim() ? `<span class="opt-sub">${escapeHtml(viOpt)}</span>` : ""}
+              <span class="opt-main"><strong>${letter}.</strong> ${escapeHtml(state.lang === "vi" ? viOpt : enOpt)}</span>
             </span>
           </label>`;
       })
