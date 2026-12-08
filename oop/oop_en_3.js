@@ -622,6 +622,20 @@ window.OOP_GLOSSARY = {
     ["throw vs throws", "Ném 1 đối tượng lỗi vs Khai báo tiêu đề hàm", "`throw` trong thân hàm; `throws` trên chữ ký hàm."]
   ],
   10: [
+    ["AWT vs. Swing (JFC)", "Thư viện GUI phụ thuộc HĐH vs. Độc lập HĐH", "AWT ở java.awt; Swing ở javax.swing, bổ sung (KHÔNG thay thế) AWT."],
+    ["Container (Panel vs. Dialog)", "Vùng chứa thành phần giao diện", "Panel không có biên & tiêu đề; Dialog có biên & tiêu đề."],
+    ["BorderLayout / FlowLayout", "Quản lý bố cục mặc định", "BorderLayout (5 vùng) mặc định của Frame; FlowLayout (gap=5) mặc định của Panel."],
+    ["GridLayout / CardLayout", "Bố cục lưới đều / Bố cục thẻ chồng", "GridLayout() mặc định 1×1; CardLayout chuyển trang bằng next(parent)."],
+    ["Delegation Event Model", "Mô hình ủy quyền xử lý sự kiện (java.awt.event)", "Event source (1..*) → Event listener implements Listener interface; Label không tạo sự kiện."]
+  ],
+  11: [
+    ["JDBC API (java.sql)", "Giao diện kết nối CSDL chuẩn Java", "9 Interface (Connection, Statement, PreparedStatement, ResultSet...) + 4 Class (DriverManager, Blob, Clob, Types)."],
+    ["DriverManager.getConnection()", "Lớp quản lý Driver & mở kết nối Connection", "DriverManager là CLASS, còn Connection là INTERFACE (không thể new Connection())."],
+    ["Statement vs. PreparedStatement", "Truy vấn SQL tĩnh vs. SQL có tham số ?", "PreparedStatement tạo bằng conn.prepareStatement(sql), chống SQL Injection, tham số ? đếm từ 1."],
+    ["executeQuery() vs. executeUpdate()", "Thực thi SELECT vs. DML/DDL", "executeQuery() trả ResultSet; executeUpdate() trả int (số dòng / 0 cho DDL); execute() trả boolean."],
+    ["ResultSet & ResultSetMetaData", "Tập kết quả truy vấn & siêu dữ liệu cột", "Con trỏ khởi đầu ở beforeFirst (bắt buộc gọi next()); mọi chỉ số cột đều bắt đầu từ 1!"]
+  ],
+  12: [
     ["Stack vs. Heap Memory", "Ngăn xếp (biến cục bộ/tham chiếu) vs Bộ nhớ động (object new)", "Biến p1 nằm trên Stack; đối tượng new Point3D(...) nằm trên Heap."],
     ["Vector & Synchronization", "Mảng động đồng bộ hóa (thread-safe)", "Các hàm chính synchronized; khi đầy tăng dung lượng gấp đôi (2×)."],
     ["Enumeration vs. Iterator", "Bộ duyệt đọc của Vector vs Bộ duyệt fail-fast", "Enumeration (elements(), hasMoreElements(), nextElement()) KHÔNG có remove()."],

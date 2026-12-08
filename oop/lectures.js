@@ -404,10 +404,196 @@ import java.util.Date; // Giải quyết xung đột khi cả util và sql đề
   {
     id: 10,
     badge: "C10",
+    examTag: "Có thi · GUI AWT/Swing",
+    teacherFocus: "Trọng tâm Slide Chương 10 (19 slides): Phân biệt AWT (java.awt, phụ thuộc HĐH) vs Swing (javax.swing, JFC, bổ sung KHÔNG thay thế AWT, độc lập HĐH); cây kế thừa Component → Container → Window/Panel; 4 Layout Managers (BorderLayout, GridLayout, FlowLayout, CardLayout) và mô hình Event Handling (java.awt.event).",
+    short: "Lập trình Giao diện (GUI)",
+    title: "Chương 10: Lập trình Giao diện — AWT, Swing, Layout Managers & Sự kiện",
+    source: "BG_Java_Chuong10_LapTrinhGiaoDien_new.pdf (19 slides)",
+    sections: [
+      {
+        heading: "1. Tổng quan AWT vs. Swing & 6 nhóm thành phần GUI (Slide 4, 17)",
+        hot: "Phân biệt AWT vs Swing",
+        bullets: [
+          "<strong>AWT (Abstract Window Toolkit — gói <code>java.awt</code>):</strong> Tập các class (API) cho phép lập trình GUI trong Java. Các thành phần AWT <strong>phụ thuộc hệ điều hành</strong> (heavyweight: cùng <code>Button/TextField/Label</code> nhưng hiển thị khác nhau giữa Windows/macOS/Linux).",
+          "<strong>6 nhóm thành phần hỗ trợ lập trình GUI (Slide 4):</strong> <code>Containers</code>, <code>Components</code>, <code>Layout managers</code>, <code>Graphics and drawing capabilities</code>, <code>Fonts</code>, <code>Events</code>.",
+          "<strong>Swing (gói <code>javax.swing</code>):</strong> Là một phần của <strong>JFC (Java Foundation Classes)</strong> dùng xây dựng ứng dụng cửa sổ. Swing <strong>phát triển bổ sung (KHÔNG thay thế) AWT</strong>, khắc phục tính phụ thuộc bằng các thành phần <strong>độc lập nền tảng</strong> (lightweight) và phong phú hơn (<code>JButton</code>, <code>JLabel</code>, <code>JTextField</code>...)."
+        ],
+        table: {
+          headers: ["Tiêu chí", "AWT (java.awt)", "Swing (javax.swing)"],
+          rows: [
+            ["Tính phụ thuộc HĐH", "Phụ thuộc HĐH (Platform-dependent / Heavyweight)", "Độc lập HĐH (Platform-independent / Lightweight)"],
+            ["Quan hệ kế thừa", "Thư viện GUI gốc trong Java", "Thuộc JFC, phát triển bổ sung (KHÔNG thay thế AWT)"],
+            ["Tên thành phần mẫu", "Button, Label, TextField, Frame, Panel", "JButton, JLabel, JTextField, JFrame, JPanel (thêm tiền tố J)"]
+          ]
+        }
+      },
+      {
+        heading: "2. Cây phân cấp Container & Các Component AWT (Slide 5, 7–10)",
+        bullets: [
+          "<strong>Cây phân cấp AWT (Slide 5):</strong> <code>Object → Component → Container</code>. Từ <code>Container</code> chia 2 nhánh: (1) <strong><code>Window</code></strong> → <code>Frame</code> và <code>Dialog</code>; (2) <strong><code>Panel</code></strong> → <code>Applet</code>.",
+          "<strong><code>Panel</code> vs. <code>Dialog</code> (Slide 10):</strong> <code>Panel</code> là khung chứa các thành phần khác <strong>không có đường biên và tiêu đề</strong>; <code>Dialog</code> (slide gõ nhầm <code>Diaglog</code>) là cửa sổ <strong>có đường biên và tiêu đề</strong>.",
+          "<strong><code>Button</code> (Slide 7):</strong> 2 constructor: <code>Button()</code>, <code>Button(String text)</code> — tạo ra sự kiện khi nhấn.",
+          "<strong><code>Label</code> (Slide 8):</strong> 3 constructor: <code>Label()</code>, <code>Label(String text)</code>, <code>Label(String text, int alignment)</code> — <strong>chỉ đọc (read-only) và KHÔNG tạo ra sự kiện khi bị tác động!</strong>",
+          "<strong><code>TextField</code> (Slide 9):</strong> Cho phép nhập 1 dòng và chỉnh sửa được; 4 constructor: <code>TextField()</code>, <code>TextField(String text)</code>, <code>TextField(int columns)</code>, <code>TextField(String text, int columns)</code>.",
+          "<strong>Các Component khác (Slide 10):</strong> <code>Checkbox</code>, <code>Choice</code> (danh sách thả xuống có sẵn), <code>List</code> (danh sách chọn), <code>Scrollbar</code> (thanh trượt ngang/dọc)."
+        ]
+      },
+      {
+        heading: "3. 4 Layout Managers trong java.awt (Slide 11–15)",
+        hot: "Ra nhiều · Mặc định & Constructor",
+        table: {
+          headers: ["Layout Manager", "Cơ chế sắp xếp & Mặc định", "Constructors trên Slide"],
+          rows: [
+            ["BorderLayout (Slide 12)", "Chia 5 vùng: NORTH, SOUTH, EAST, WEST, CENTER. Mặc định của Frame/Window. Mỗi vùng CHỈ chứa 1 đối tượng!", "BorderLayout(); BorderLayout(int hgap, int vgap)"],
+            ["GridLayout (Slide 13)", "Lưới hàng × cột đều nhau, chèn từ trái → phải, trên → dưới. Mỗi ô chứa 1 đối tượng.", "GridLayout() (1×1); GridLayout(rows, cols); GridLayout(rows, cols, hgap, vgap)"],
+            ["FlowLayout (Slide 14)", "Xếp liên tiếp theo dòng từ trái → phải. Mặc định của Panel! Mặc định căn giữa, hgap = 5, vgap = 5.", "FlowLayout(); FlowLayout(int align); FlowLayout(int align, int hgap, int vgap)"],
+            ["CardLayout (Slide 15)", "Chồng lên nhau, mỗi lúc chỉ hiện 1 thành phần (vào trước hiện trước). Chuyển trang bằng next(Container parent).", "CardLayout() (gap = 0); CardLayout(int hgap, int vgap)"]
+          ]
+        }
+      },
+      {
+        heading: "4. Xử lý Sự kiện — Event Handling (Slide 16–17)",
+        hot: "Event Source & Listener",
+        bullets: [
+          "<strong>Khái niệm:</strong> Thay đổi trạng thái của một đối tượng GUI (click chuột, rê chuột, gõ phím...) gọi là một <strong>Sự kiện (Event)</strong>.",
+          "<strong>Gói sự kiện:</strong> <code>java.awt.event</code> (chứa các lớp Event Object và các Listener Interface như <code>ActionListener</code>, <code>MouseListener</code>, <code>KeyListener</code>...).",
+          "<strong>Mô hình ủy quyền (Delegation Event Model — Slide 16):</strong> <code>Event source</code> liên kết kết tập <code>1..*</code> với các <code>Event listener</code>; mỗi <code>Event listener</code> cài đặt (<code>implements</code>) một <code>Listener interface</code> tương ứng."
+        ],
+        code: `import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+// Ví dụ Slide 17: Bấm JButton tăng giá trị JTextField từ 0 lên +1
+public class CounterSwing extends JFrame implements ActionListener {
+    private JTextField txtCount = new JTextField("0", 10);
+    private JButton btnInc = new JButton("Tang +1");
+
+    public CounterSwing() {
+        setTitle("Demo Swing Counter");
+        setLayout(new FlowLayout()); // Xếp ngang, mặc định căn giữa gap = 5
+        txtCount.setEditable(false); // Không cho gõ tay
+        btnInc.addActionListener(this); // Đăng ký ống nghe cho nút bấm
+        add(txtCount);
+        add(btnInc);
+        setSize(280, 120);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setVisible(true);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        int val = Integer.parseInt(txtCount.getText());
+        txtCount.setText(String.valueOf(val + 1));
+    }
+}`
+      }
+    ],
+    traps: [
+      "<strong>Bẫy Swing vs AWT:</strong> Swing phát triển <strong>bổ sung (KHÔNG thay thế hoàn toàn)</strong> AWT và dùng chung gói sự kiện <code>java.awt.event</code> cùng các Layout của <code>java.awt</code>!",
+      "<strong>Bẫy <code>Label</code>:</strong> <code>Label</code> là thành phần <strong>chỉ đọc</strong> và <strong>KHÔNG phát sinh sự kiện</strong> khi tương tác (cảnh báo Slide 9 in nhầm 2 dòng lưu ý này sang <code>TextField</code>!).",
+      "<strong>Bẫy Layout mặc định:</strong> <code>BorderLayout</code> là mặc định của <strong>Frame / JFrame</strong> (5 vùng, thêm component thứ 2 vào cùng 1 vùng sẽ ghi đè component trước!); còn <code>FlowLayout</code> là mặc định của <strong>Panel / JPanel</strong> (khoảng cách mặc định = <strong>5</strong>, còn <code>CardLayout</code> mặc định = <strong>0</strong>).",
+      "<strong>Bẫy chính tả trên slide:</strong> Slide có vài lỗi gõ nhỏ (<code>Jbutton</code>, <code>Diaglog</code>, <code>alignement</code>); khi viết code thật luôn dùng đúng <code>JButton</code>, <code>Dialog</code>."
+    ]
+  },
+  {
+    id: 11,
+    badge: "C11",
+    examTag: "Ra nhiều · Khó (JDBC)",
+    teacherFocus: "PHẦN DATABASE TRONG JAVA OOP (KHÓ & RẤT NHIỀU BẪY CODE!): Nắm chắc 9 Interface vs 4 Class trong java.sql, 4 bước kết nối JDBC, phân biệt Statement vs PreparedStatement (bẫy slide createPreparedStatement() vs hàm thật prepareStatement(sql), tham số ? tính từ 1), kiểu trả về executeQuery/executeUpdate/execute/executeBatch, con trỏ ResultSet (beforeFirst, scrollable vs forward-only) và ResultSetMetaData!",
+    short: "Database JDBC (Khó)",
+    title: "Chương 11: Lập trình CSDL trong Java với JDBC (Database OOP)",
+    source: "BG_Java_Chuong11_Lap_trinh_JDBC_new.pdf (15 slides)",
+    sections: [
+      {
+        heading: "1. Kiến trúc JDBC, Gói java.sql (9 Interface & 4 Class) & SQLException (Slide 4–6)",
+        hot: "Rất hay bẫy Interface vs Class!",
+        bullets: [
+          "<strong>JDBC (Java Database Connectivity):</strong> API chuẩn của Java dùng kết nối và thao tác với nhiều Hệ quản trị CSDL khác nhau (MySQL, SQL Server, Oracle, PostgreSQL, Derby, SQLite, MS Access...).",
+          "<strong>Kiến trúc phân tầng (Slide 5):</strong> <code>Java Application → JDBC API → JDBC Driver Manager → JDBC Driver → Database</code>.",
+          "<strong>Gói <code>java.sql</code> (Slide 4 — PHẢI THUỘC PHÂN LOẠI!):</strong>",
+          "• <strong>9 Interface:</strong> <code>Driver</code>, <code>Connection</code>, <code>Statement</code>, <code>PreparedStatement</code>, <code>CallableStatement</code>, <code>ResultSet</code>, <code>ResultSetMetaData</code>, <code>DatabaseMetaData</code>, <code>RowSet</code>.",
+          "• <strong>4 Class:</strong> <code>DriverManager</code>, <code>Blob</code>, <code>Clob</code>, <code>Types</code>.",
+          "<strong><code>SQLException</code> (Slide 6):</strong> Là <strong>Checked Exception</strong> (bắt buộc <code>try-catch</code> hoặc <code>throws</code>). Một <code>SQLException</code> có thể nối chuỗi tới nhiều lỗi khác qua <strong><code>getNextException()</code></strong>; từ <strong>Java SE6</strong> triển khai <code>Iterable&lt;Throwable&gt;</code> nên duyệt được bằng <code>for (Throwable t : sqlException)</code>."
+        ],
+        table: {
+          headers: ["DBMS", "Nhà cung cấp Driver", "Tên tệp JAR (Slide 8)"],
+          rows: [
+            ["MySQL", "Oracle Corporation", "mysql-connector-java-VERSION.jar"],
+            ["SQL Server", "Microsoft Corporation", "sqljdbc41.jar, sqljdbc42.jar"],
+            ["Oracle", "Oracle Corporation", "ojdbc6.jar, ojdbc7.jar, ojdbc8.jar"],
+            ["PostgreSQL", "PostgreSQL Global Dev Group", "postgresql-VERSION.jar"],
+            ["Apache Derby", "Apache Software Foundation", "derby.jar, derbyclient.jar"],
+            ["SQLite", "Xerial.org", "sqlite-jdbc-VERSION.jar"],
+            ["Microsoft Access", "UCanAccess.com", "ucanaccess-VERSION.jar"]
+          ]
+        }
+      },
+      {
+        heading: "2. Quy trình 4 Bước kết nối & Statement vs. PreparedStatement (Slide 7–11)",
+        hot: "Ra nhiều · Bẫy executeQuery vs executeUpdate",
+        bullets: [
+          "<strong>Bước 1 — Nạp Driver (Slide 8):</strong> <code>Class.forName(\"com.mysql.jdbc.Driver\");</code> (MySQL 8+ chuẩn là <code>com.mysql.cj.jdbc.Driver</code>; nếu thiếu JAR ném <code>ClassNotFoundException</code>).",
+          "<strong>Bước 2 — Thiết lập kết nối (Slide 9):</strong> <code>Connection conn = DriverManager.getConnection(\"jdbc:mysql://localhost:3306/DB_Name\", \"root\", \"*****\");</code>",
+          "<strong>Bước 3 — Tạo và thực thi truy vấn (Slide 10–11):</strong>",
+          "• <strong><code>Statement</code></strong> (<code>conn.createStatement()</code>): thực thi câu SQL tĩnh không tham số.",
+          "• <strong><code>PreparedStatement</code></strong> (<strong>Lưu ý lỗi Slide 11:</strong> slide ghi <code>conn.createPreparedStatement()</code> nhưng tên hàm THẬT trong Java là <strong><code>conn.prepareStatement(sql)</code></strong>!): dùng cho SQL <strong>có dấu <code>?</code> tham số</strong>, biên dịch sẵn (nhanh hơn khi chạy lặp) và <strong>chống SQL Injection</strong>!",
+          "• Các hàm gán tham số <code>setInt(paramIndex, val)</code>, <code>setString</code>, <code>setFloat</code>, <code>setDouble</code> đánh số <strong><code>paramIndex</code> bắt đầu từ <code>1</code></strong> (KHÔNG phải <code>0</code>!). Khi gọi <code>pst.executeQuery()</code> / <code>pst.executeUpdate()</code> thì <strong>KHÔNG truyền chuỗi SQL</strong> vào nữa!"
+        ],
+        table: {
+          headers: ["Phương thức thực thi (Slide 10–11)", "Kiểu trả về", "Dùng cho lệnh SQL nào?"],
+          rows: [
+            ["executeQuery(sql) / pst.executeQuery()", "ResultSet", "CHỈ dùng cho lệnh truy vấn dữ liệu SELECT"],
+            ["executeUpdate(sql) / pst.executeUpdate()", "int", "INSERT, UPDATE, DELETE (trả về số dòng bị ảnh hưởng) & CREATE, DROP (trả về 0)"],
+            ["execute(sql)", "boolean", "Lệnh SQL tổng quát / trả về nhiều kết quả (true nếu kết quả đầu là ResultSet)"],
+            ["executeBatch()", "int[]", "Thực thi đồng loạt một lô (batch) nhiều câu lệnh SQL"]
+          ]
+        }
+      },
+      {
+        heading: "3. Xử lý ResultSet (Con trỏ & Scrollable) & ResultSetMetaData (Slide 12–13)",
+        hot: "Rất hay bẫy con trỏ & chỉ số cột 1-based",
+        bullets: [
+          "<strong><code>ResultSet</code> (Slide 12):</strong> Chứa toàn bộ các dòng kết quả do <code>SELECT</code> trả về. Ban đầu con trỏ đứng <strong>TRƯỚC dòng đầu tiên (beforeFirst)</strong> → BẮT BUỘC gọi <code>rs.next()</code> trước khi đọc dữ liệu (quên gọi ném <code>SQLException</code>!).",
+          "<strong>6 hàm di chuyển con trỏ trên Slide 12 (đều trả về <code>boolean</code>):</strong> <code>next()</code> (tiến 1 dòng), <code>previous()</code> (lùi 1 dòng), <code>first()</code> (về dòng đầu), <code>last()</code> (tới dòng cuối), <code>absolute(int row)</code> (nhảy tới dòng thứ <code>row</code>; số âm tính từ cuối lên), <code>relative(int row)</code> (dịch tương đối <code>+row</code> tiến / <code>-row</code> lùi).",
+          "<strong>Scrollable vs. Forward-Only (Slide 12):</strong> Mặc định <code>conn.createStatement()</code> là <code>TYPE_FORWARD_ONLY</code> (CHỈ đi tới bằng <code>next()</code>; gọi <code>previous()/first()/last()</code> sẽ ném <code>SQLException</code>!). Muốn cuộn 2 chiều phải truyền hằng số: <code>conn.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)</code> (hoặc <code>TYPE_SCROLL_SENSITIVE</code>).",
+          "<strong><code>ResultSetMetaData</code> (Slide 13):</strong> Lấy bằng <code>ResultSetMetaData rsmd = rs.getMetaData();</code> để đọc cấu trúc cột kết quả: <code>getColumnCount()</code> (tổng số cột), <code>getColumnName(int index)</code>, <code>getColumnTypeName(int index)</code>, <code>getTableName(int index)</code> — <strong>tất cả chỉ số cột đều bắt đầu từ <code>1</code>!</strong>"
+        ],
+        code: `String url = "jdbc:mysql://localhost:3306/student_db";
+String sql = "SELECT ID, Name, Java FROM students WHERE Java >= ?";
+
+// try-with-resources tự động đóng Connection, PreparedStatement, ResultSet!
+try (Connection conn = DriverManager.getConnection(url, "root", "");
+     PreparedStatement pst = conn.prepareStatement(sql)) {
+
+    pst.setDouble(1, 8.0); // BẮT ĐẦU TỪ 1 (viết 0 -> SQLException!)
+    try (ResultSet rs = pst.executeQuery()) { // KHÔNG truyền lại biến sql!
+        ResultSetMetaData rsmd = rs.getMetaData();
+        System.out.println("So cot: " + rsmd.getColumnCount());
+        while (rs.next()) { // Bắt buộc gọi next() trước khi đọc cột!
+            System.out.println(rs.getInt(1) + " - " + rs.getString("Name")
+                + " - " + rs.getDouble("Java"));
+        }
+    }
+} catch (SQLException e) {
+    for (Throwable t : e) t.printStackTrace(); // Iterable<Throwable> từ Java SE6
+}`
+      }
+    ],
+    traps: [
+      "<strong>Bẫy Interface vs. Class trong <code>java.sql</code>:</strong> <code>Connection</code>, <code>Statement</code>, <code>PreparedStatement</code>, <code>ResultSet</code>, <code>Driver</code> đều là <strong>Interface</strong> (KHÔNG thể dùng <code>new Connection()</code>!); còn <strong><code>DriverManager</code> là Class</strong> (gọi static <code>DriverManager.getConnection(...)</code>)!",
+      "<strong>Bẫy Slide 11 <code>createPreparedStatement()</code>:</strong> Slide ghi nhầm <code>conn.createPreparedStatement()</code> — trong đề code Java chuẩn tên phương thức là <strong><code>conn.prepareStatement(String sql)</code></strong>!",
+      "<strong>Bẫy chỉ số bắt đầu từ <code>1</code>:</strong> Cả tham số <code>?</code> trong <code>pst.setString(1, ...)</code>, cột trong <code>rs.getString(1)</code> lẫn <code>rsmd.getColumnName(1)</code> đều tính từ <strong><code>1</code></strong> — viết <code>0</code> sẽ ném <code>SQLException</code> lúc chạy!",
+      "<strong>Bẫy <code>executeQuery()</code> vs. <code>executeUpdate()</code>:</strong> Dùng <code>executeQuery()</code> để chạy <code>INSERT/UPDATE/DELETE</code> hoặc dùng <code>executeUpdate()</code> để chạy <code>SELECT</code> đều ném <code>SQLException</code>!",
+      "<strong>Bẫy quên <code>rs.next()</code> & <code>TYPE_FORWARD_ONLY</code>:</strong> Đọc <code>rs.getString(1)</code> ngay trước khi gọi <code>rs.next()</code>, hoặc gọi <code>rs.previous()</code> / <code>rs.last()</code> trên <code>Statement</code> tạo mặc định đều ném <code>SQLException</code>!"
+    ]
+  },
+  {
+    id: 12,
+    badge: "C12",
     examTag: "Ra nhiều · Khó",
-    teacherFocus: "CHƯƠNG ĂN ĐIỂM 9–10 — Thầy nhấn mạnh riêng trên lớp: Stack vs Heap (biến lưu ở đâu?), Vector (synchronized) & Enumeration (Bài 7 rất khó), Hashtable (Key–Value, put, duyệt bằng for-each + Map.Entry), và Comparable (sắp xếp nhỏ → lớn).",
+    teacherFocus: "CHUYÊN ĐỀ MỞ RỘNG ĂN ĐIỂM 9–10 — Thầy nhấn mạnh riêng trên lớp: Stack vs Heap (biến lưu ở đâu?), Vector (synchronized) & Enumeration (Bài 7 rất khó), Hashtable (Key–Value, put, duyệt bằng for-each + Map.Entry), và Comparable (sắp xếp nhỏ → lớn).",
     short: "Vector, Hashtable & Stack/Heap",
-    title: "Chương 10: Stack vs. Heap, Vector & Enumeration, Hashtable & Comparable",
+    title: "Chuyên đề 12 (Note giảng): Stack vs. Heap, Vector & Enumeration, Hashtable & Comparable",
     source: "Trọng tâm buổi giảng trên lớp (OneNote) + Chuẩn Java Collections & JVM Memory",
     sections: [
       {

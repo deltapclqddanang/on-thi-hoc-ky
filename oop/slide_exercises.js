@@ -766,5 +766,295 @@ public class UserRegistrationCh9 {
       "<strong>Thứ tự nhiều khối <code>catch</code>:</strong> Trong 1 khối <code>try</code> có nhiều <code>catch</code>, bắt buộc đặt <strong>lớp con trước (<code>InformationException</code>), lớp cha sau (<code>Exception</code>)</strong> — đặt ngược lại bị lỗi biên dịch <code>unreachable catch block</code>!"
     ],
     bonus: []
+  },
+  {
+    ch: 10,
+    slideRef: "BG_Java_Chuong10_LapTrinhGiaoDien_new.pdf · Slide 18/19",
+    title: "Bài thực hành cuối Chương 10 — Máy tính điện tử đơn giản (+, −, ×, ÷) bằng Swing",
+    examTag: "GUI Swing · Layout & ActionListener",
+    prompt: [
+      "Đề bài: Viết chương trình tạo một máy tính điện tử đơn giản gồm 4 phép toán cộng, trừ, nhân, chia."
+    ],
+    hints: [
+      "Sử dụng các button đại diện cho các nút số từ 1 đến 9 (và 0, C, =).",
+      "Sử dụng các button đại diện cho 4 phép toán (+, -, *, /).",
+      "Sử dụng một <code>JTextField</code> để hiển thị kết quả và <strong>không cho phép chỉnh sửa</strong> (<code>setEditable(false)</code>).",
+      "Gắn ống nghe (<code>ActionListener</code>) cho tất cả các nút."
+    ],
+    solutionTitle: "Lời giải Java Swing chuẩn (BorderLayout + GridLayout + ActionListener)",
+    code: `import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class SimpleCalculatorCh10 extends JFrame implements ActionListener {
+    private final JTextField txtDisplay = new JTextField();
+    private double firstNum = 0;
+    private String operator = "";
+    private boolean startNew = true;
+
+    public SimpleCalculatorCh10() {
+        setTitle("May tinh don gian - Chuong 10");
+        setLayout(new BorderLayout(6, 6));
+
+        // 1. Ô hiển thị kết quả: không cho chỉnh sửa bằng bàn phím
+        txtDisplay.setEditable(false);
+        txtDisplay.setHorizontalAlignment(JTextField.RIGHT);
+        txtDisplay.setFont(new Font("SansSerif", Font.BOLD, 22));
+        add(txtDisplay, BorderLayout.NORTH);
+
+        // 2. Lưới 4x4 chứa các nút số 0-9, 4 phép toán, C và =
+        JPanel panel = new JPanel(new GridLayout(4, 4, 5, 5));
+        String[] keys = {
+            "7", "8", "9", "/",
+            "4", "5", "6", "*",
+            "1", "2", "3", "-",
+            "C", "0", "=", "+"
+        };
+        for (String k : keys) {
+            JButton btn = new JButton(k);
+            btn.setFont(new Font("SansSerif", Font.BOLD, 16));
+            btn.addActionListener(this); // Gắn ống nghe cho tất cả các nút
+            panel.add(btn);
+        }
+        add(panel, BorderLayout.CENTER);
+
+        setSize(300, 340);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String cmd = e.getActionCommand();
+        if (cmd.matches("[0-9]")) {
+            if (startNew) {
+                txtDisplay.setText(cmd);
+                startNew = false;
+            } else {
+                txtDisplay.setText(txtDisplay.getText() + cmd);
+            }
+        } else if (cmd.equals("C")) {
+            txtDisplay.setText("");
+            firstNum = 0;
+            operator = "";
+            startNew = true;
+        } else if (cmd.equals("=")) {
+            if (operator.isEmpty() || txtDisplay.getText().isEmpty()) return;
+            double secondNum = Double.parseDouble(txtDisplay.getText());
+            double result = 0;
+            switch (operator) {
+                case "+": result = firstNum + secondNum; break;
+                case "-": result = firstNum - secondNum; break;
+                case "*": result = firstNum * secondNum; break;
+                case "/":
+                    if (secondNum == 0) {
+                        txtDisplay.setText("Loi chia 0");
+                        operator = "";
+                        startNew = true;
+                        return;
+                    }
+                    result = firstNum / secondNum;
+                    break;
+            }
+            txtDisplay.setText(String.valueOf(result));
+            operator = "";
+            startNew = true;
+        } else { // Phép toán +, -, *, /
+            if (!txtDisplay.getText().isEmpty()) {
+                firstNum = Double.parseDouble(txtDisplay.getText());
+                operator = cmd;
+                startNew = true;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(SimpleCalculatorCh10::new);
+    }
+}`,
+    explanation: [
+      "<strong>Phối hợp Layout Managers chuẩn:</strong> Dùng <code>BorderLayout</code> cho <code>JFrame</code> (đặt <code>txtDisplay</code> ở <code>NORTH</code>, lưới phím ở <code>CENTER</code>) và <code>GridLayout(4, 4, 5, 5)</code> cho <code>JPanel</code> chứa 16 nút đều nhau.",
+      "<strong>Khóa chỉnh sửa ô kết quả:</strong> <code>txtDisplay.setEditable(false)</code> đáp ứng đúng gợi ý 'không cho phép chỉnh sửa' trên slide mà vẫn giữ chữ rõ nét (khác <code>setEnabled(false)</code> bị mờ xám).",
+      "<strong>Gắn chung 1 <code>ActionListener</code>:</strong> Dùng <code>e.getActionCommand()</code> để biết người dùng vừa bấm nút số hay phép toán nào, gọn hơn nhiều so với tạo 16 lớp listener rời."
+    ],
+    bonus: [
+      {
+        title: "Ví dụ Slide 17 (Swing Counter: bấm JButton tăng JTextField từ 0 lên +1)",
+        code: `JTextField txt = new JTextField("0", 8);
+JButton btn = new JButton("Click +1");
+btn.addActionListener(e -> {
+    int n = Integer.parseInt(txt.getText());
+    txt.setText(String.valueOf(n + 1));
+});`
+      }
+    ]
+  },
+  {
+    ch: 11,
+    slideRef: "BG_Java_Chuong11_Lap_trinh_JDBC_new.pdf · Slide 14/15",
+    title: "Bài thực hành cuối Chương 11 — Quản lý bảng students bằng GUI Swing + JDBC (INSERT, EDIT, DELETE)",
+    examTag: "Ra nhiều · Khó (JDBC CRUD)",
+    prompt: [
+      "Tạo cơ sở dữ liệu trên HQTCSDL (MySQL hoặc SQL Server...) chứa bảng 'students' gồm các cột: ID, Name, Java, GhiChu và tạo sẵn 3 dòng thông tin.",
+      "Viết chương trình quản lý sinh viên sử dụng GUI (kết nối CSDL trên) gồm các chức năng cơ bản:",
+      "- Xem danh sách sinh viên.",
+      "- Thêm, sửa, xóa sinh viên khỏi danh sách thông qua các nút: 'INSERT', 'EDIT', 'DELETE' tương ứng."
+    ],
+    hints: [
+      "Thêm tệp JAR Driver (VD: <code>mysql-connector-j-8.4.0.jar</code>) vào Libraries của project trước khi chạy.",
+      "Dùng <code>PreparedStatement</code> (<code>conn.prepareStatement(sql)</code> — lưu ý Slide 11 gõ nhầm là <code>createPreparedStatement()</code>!) với <code>executeQuery()</code> cho SELECT và <code>executeUpdate()</code> cho INSERT/UPDATE/DELETE.",
+      "Nhớ đánh chỉ số tham số <code>?</code> bắt đầu từ <code>1</code> và luôn bọc trong <code>try-with-resources</code> để đóng <code>Connection</code>, <code>PreparedStatement</code>, <code>ResultSet</code> an toàn."
+    ],
+    solutionTitle: "Script SQL tạo bảng + Ứng dụng Swing JTable & JDBC CRUD hoàn chỉnh",
+    code: `/* --- PHẦN 1: TẠO BẢNG & 3 DÒNG MẪU TRÊN MYSQL (XAMPP) ---
+CREATE DATABASE IF NOT EXISTS student_db;
+USE student_db;
+CREATE TABLE students (
+    ID VARCHAR(10) PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Java DOUBLE,
+    GhiChu VARCHAR(255)
+);
+INSERT INTO students VALUES
+('SV01', 'Tran Tan Triet', 9.5, 'Gioi'),
+('SV02', 'Nguyen Van An', 8.0, 'Kha'),
+('SV03', 'Le Thi Binh', 7.5, 'Dat');
+*/
+
+// --- PHẦN 2: CHƯƠNG TRÌNH JAVA SWING + JDBC (StudentJdbcGuiCh11.java) ---
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.sql.*;
+
+public class StudentJdbcGuiCh11 extends JFrame {
+    private static final String URL  = "jdbc:mysql://localhost:3306/student_db";
+    private static final String USER = "root";
+    private static final String PASS = "";
+
+    private final JTextField txtId = new JTextField(10);
+    private final JTextField txtName = new JTextField(15);
+    private final JTextField txtJava = new JTextField(8);
+    private final JTextField txtNote = new JTextField(15);
+    private final DefaultTableModel model = new DefaultTableModel(
+            new String[]{"ID", "Name", "Java", "GhiChu"}, 0);
+    private final JTable table = new JTable(model);
+
+    public StudentJdbcGuiCh11() {
+        setTitle("Quan ly Sinh vien - JDBC Chuong 11");
+        setLayout(new BorderLayout(8, 8));
+
+        // Form nhập liệu phía trên
+        JPanel form = new JPanel(new GridLayout(2, 4, 6, 6));
+        form.add(new JLabel("ID:"));      form.add(txtId);
+        form.add(new JLabel("Name:"));    form.add(txtName);
+        form.add(new JLabel("Java:"));    form.add(txtJava);
+        form.add(new JLabel("GhiChu:"));  form.add(txtNote);
+        add(form, BorderLayout.NORTH);
+
+        // Bảng danh sách ở giữa
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        table.getSelectionModel().addListSelectionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row >= 0) {
+                txtId.setText(model.getValueAt(row, 0).toString());
+                txtName.setText(model.getValueAt(row, 1).toString());
+                txtJava.setText(model.getValueAt(row, 2).toString());
+                txtNote.setText(String.valueOf(model.getValueAt(row, 3)));
+            }
+        });
+
+        // 3 nút CRUD phía dưới
+        JPanel actions = new JPanel(new FlowLayout());
+        JButton btnInsert = new JButton("INSERT");
+        JButton btnEdit   = new JButton("EDIT");
+        JButton btnDelete = new JButton("DELETE");
+        btnInsert.addActionListener(e -> insertStudent());
+        btnEdit.addActionListener(e -> editStudent());
+        btnDelete.addActionListener(e -> deleteStudent());
+        actions.add(btnInsert); actions.add(btnEdit); actions.add(btnDelete);
+        add(actions, BorderLayout.SOUTH);
+
+        loadStudents(); // Xem danh sách ngay khi mở form
+        setSize(680, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    private Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASS);
+    }
+
+    private void loadStudents() {
+        model.setRowCount(0);
+        String sql = "SELECT ID, Name, Java, GhiChu FROM students";
+        try (Connection conn = getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getString(1), rs.getString(2), rs.getDouble(3), rs.getString(4)
+                });
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Loi tai du lieu: " + ex.getMessage());
+        }
+    }
+
+    private void insertStudent() {
+        String sql = "INSERT INTO students(ID, Name, Java, GhiChu) VALUES (?, ?, ?, ?)";
+        try (Connection conn = getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+            pst.setString(1, txtId.getText().trim());
+            pst.setString(2, txtName.getText().trim());
+            pst.setDouble(3, Double.parseDouble(txtJava.getText().trim()));
+            pst.setString(4, txtNote.getText().trim());
+            pst.executeUpdate();
+            loadStudents();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Loi INSERT: " + ex.getMessage());
+        }
+    }
+
+    private void editStudent() {
+        String sql = "UPDATE students SET Name = ?, Java = ?, GhiChu = ? WHERE ID = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+            pst.setString(1, txtName.getText().trim());
+            pst.setDouble(2, Double.parseDouble(txtJava.getText().trim()));
+            pst.setString(3, txtNote.getText().trim());
+            pst.setString(4, txtId.getText().trim());
+            int rows = pst.executeUpdate();
+            if (rows == 0) JOptionPane.showMessageDialog(this, "Khong tim thay ID de sua!");
+            loadStudents();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Loi EDIT: " + ex.getMessage());
+        }
+    }
+
+    private void deleteStudent() {
+        String sql = "DELETE FROM students WHERE ID = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+            pst.setString(1, txtId.getText().trim());
+            pst.executeUpdate();
+            loadStudents();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Loi DELETE: " + ex.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(StudentJdbcGuiCh11::new);
+    }
+}`,
+    explanation: [
+      "<strong>Cảnh báo lỗi Slide 11:</strong> Slide ghi <code>conn.createPreparedStatement()</code> là <strong>lỗi gõ trên slide</strong>; tên phương thức thật trong <code>java.sql.Connection</code> là <code>conn.prepareStatement(sql)</code>!",
+      "<strong>Chống SQL Injection & Đúng hàm thực thi:</strong> Dùng <code>PreparedStatement</code> với <code>?</code> (đánh số từ <code>1</code>) cho <code>INSERT/UPDATE/DELETE</code> và gọi <code>pst.executeUpdate()</code> (trả về số dòng bị tác động <code>int</code>), còn <code>SELECT</code> gọi <code>executeQuery()</code> (trả về <code>ResultSet</code>).",
+      "<strong>Tự động đóng tài nguyên:</strong> Khối <code>try (Connection ...; PreparedStatement ...)</code> đảm bảo tự gọi <code>close()</code> theo đúng thứ tự ngược lại dù có ném <code>SQLException</code> hay không."
+    ],
+    bonus: []
   }
 ];

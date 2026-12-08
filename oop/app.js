@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Java OOP Exam Studio — Application Logic (Mobile-First + 270 Questions)
-   9-Chapter Lecture Reader, Paginated 270-Question Quiz, 45-Min Mock Exam
+   Java OOP Exam Studio — Application Logic (Mobile-First + 460 Questions)
+   12-Chapter Lecture Reader (Ch 10 GUI + Ch 11 JDBC), Slide Exercises Ch 1–11, 45-Min Mock Exam
    ========================================================================== */
 
 (function () {
@@ -195,7 +195,7 @@
       ${trapsHtml}
       <div class="lecture-footer">
         <button type="button" class="btn-ghost" id="lec-prev" ${chIdx <= 0 ? "disabled" : ""}>← Chương trước</button>
-        ${ch.id >= 1 && ch.id <= 9 ? `<button type="button" class="btn-subtle" data-jump-slide-ex="${ch.id}">BT cuối chương slide C${ch.id} →</button>` : ""}
+        ${ch.id >= 1 && ch.id <= 11 ? `<button type="button" class="btn-subtle" data-jump-slide-ex="${ch.id}">BT cuối chương slide C${ch.id} →</button>` : ""}
         <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm ${chCount} câu trắc nghiệm C${ch.id} →</button>
         <button type="button" class="btn-primary" id="lec-next" ${chIdx >= DATA.chapters.length - 1 ? "disabled" : ""}>Chương tiếp theo →</button>
       </div>`;
@@ -285,11 +285,11 @@
     container.innerHTML = `
       <div class="lecture-head">
         <div class="sec-head-row">
-          <p class="section-tag" style="margin:0">BÀI TẬP CUỐI CHƯƠNG SLIDE THẦY THÌN · CHƯƠNG 1 – CHƯƠNG 9</p>
-          <span class="exam-tick is-hot">✓ Đủ 9/9 Slide PDF NotebookLM</span>
+          <p class="section-tag" style="margin:0">BÀI TẬP CUỐI CHƯƠNG SLIDE THẦY THÌN · CHƯƠNG 1 – CHƯƠNG 11</p>
+          <span class="exam-tick is-hot">✓ Đủ 11/11 Slide PDF NotebookLM</span>
         </div>
         <h1>Bài Tập Cuối Chương Slide Thầy Thìn</h1>
-        <p class="section-desc">Trích nguyên văn đề bài thực hành cuối chương từ 9 bộ slide của <strong>TS. Nguyễn Sĩ Thìn</strong> (Chương 1 đến Chương 9), kèm mã nguồn Java chạy được ngay, giải thích thuật toán và các bẫy hay gặp khi thi.</p>
+        <p class="section-desc">Trích nguyên văn đề bài thực hành cuối chương từ 11 bộ slide của <strong>TS. Nguyễn Sĩ Thìn</strong> (Chương 1 đến Chương 11, gồm Máy tính GUI &amp; Quản lý students bằng JDBC), kèm mã nguồn Java chạy được ngay, giải thích thuật toán và các bẫy hay gặp khi thi.</p>
       </div>
 
       <div class="slide-ex-toolbar">
@@ -300,8 +300,8 @@
       <div id="slide-ex-list">${cardsHtml}</div>
 
       <div class="lecture-footer">
-        <button type="button" class="btn-ghost" data-lec-mode-jump="theory">← Quay lại Lý thuyết 10 Chương</button>
-        <button type="button" class="btn-primary" data-jump-practice-all="1">Luyện 380 câu trắc nghiệm EN · VI →</button>
+        <button type="button" class="btn-ghost" data-lec-mode-jump="theory">← Quay lại Lý thuyết 12 Chương</button>
+        <button type="button" class="btn-primary" data-jump-practice-all="1">Luyện ${DATA.questions.length} câu trắc nghiệm EN · VI →</button>
       </div>`;
   }
 
@@ -372,7 +372,7 @@
         <p class="section-desc">${escapeHtml(notes.subtitle)}</p>
         <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-primary" data-jump-practice="10pt">Luyện ngay ${count10pt} câu Gói 10 điểm →</button>
-          <button type="button" class="btn-subtle" data-jump-slide-ex="all">Bài tập cuối chương slide thầy Thìn (Ch 1–9) →</button>
+          <button type="button" class="btn-subtle" data-jump-slide-ex="all">Bài tập cuối chương slide thầy Thìn (Ch 1–11) →</button>
           <a class="btn-subtle" style="text-decoration:none;" href="#notes-exercises">Tới 10 Bài tập Code có lời giải ↓</a>
         </div>
       </div>
@@ -404,7 +404,7 @@
 
       <div class="lecture-footer">
         <button type="button" class="btn-subtle" data-jump-practice="10pt">Làm ${count10pt} câu trắc nghiệm Gói 10 điểm →</button>
-        <button type="button" class="btn-primary" data-jump-chapter="10">Đọc Chương 10 (Vector / Hashtable / Comparable) →</button>
+        <button type="button" class="btn-primary" data-jump-chapter="12">Đọc Chuyên đề 12 (Vector / Hashtable / Comparable) →</button>
       </div>`;
   }
 
@@ -546,12 +546,14 @@
       const pool = shuffle(DATA.questions.filter((q) => q.diff === "hard" || q.tier === "10pt"));
       state.mockQuestions = pool.slice(0, 40);
     } else {
+      const MOCK_WEIGHTS = { 1: 3, 2: 3, 3: 3, 4: 4, 5: 4, 6: 4, 7: 4, 8: 6, 9: 5, 10: 4, 11: 6, 12: 4 };
       const picked = [];
       DATA.chapters
         .filter((c) => c.id > 0)
         .forEach((c) => {
+          const take = MOCK_WEIGHTS[c.id] || 4;
           const qs = shuffle(DATA.questions.filter((q) => q.ch === c.id));
-          picked.push(...qs.slice(0, 5));
+          picked.push(...qs.slice(0, take));
         });
       state.mockQuestions = shuffle(picked);
     }
@@ -560,15 +562,14 @@
       b.classList.toggle("is-active", b.dataset.mockMode === state.mockMode);
     });
 
-    const total = state.mockQuestions.length;
     const railMeta = document.getElementById("mock-rail-meta");
     const paperTag = document.getElementById("mock-paper-tag");
     const paperTitle = document.getElementById("mock-paper-title");
     const paperDesc = document.getElementById("mock-paper-desc");
     if (railMeta) {
       railMeta.textContent = isHard
-        ? "40 câu Hard / 10 điểm rút ngẫu nhiên"
-        : "50 câu ngẫu nhiên (5 câu/chương × 10 chương)";
+        ? "40 câu Hard / 10 điểm (gồm cả bẫy JDBC & OOP)"
+        : "50 câu phân bổ 12 chương (ưu tiên C8 OOP, C9 Ngoại lệ & C11 JDBC)";
     }
     if (paperTag) {
       paperTag.textContent = isHard
@@ -578,12 +579,12 @@
     if (paperTitle) {
       paperTitle.textContent = isHard
         ? "Đề Thi Thử Thách Mức 10 Điểm Java OOP (40 câu Hard)"
-        : "Trắc nghiệm Tổng hợp Java OOP (5 câu/chương × 10 chương)";
+        : "Trắc nghiệm Tổng hợp Java OOP (50 câu / 12 chương, có GUI & JDBC)";
     }
     if (paperDesc) {
       paperDesc.innerHTML = isHard
-        ? "Đề lọc toàn câu <strong>Đánh đố &amp; Gói 10đ</strong> (Stack/Heap, Vector, Hashtable, Comparable, Đa hình, Lỗi logic &amp; try-catch). Nên bật <strong>EN</strong> để luyện như phòng thi!"
-        : `Đề được rút ngẫu nhiên 5 câu mỗi chương (C1–C10) từ ngân hàng ${DATA.questions.length} câu. Bấm <strong>Đổi đề mới</strong> để tạo đề khác hoặc chuyển sang <strong>Đề 10đ</strong>!`;
+        ? "Đề lọc toàn câu <strong>Đánh đố &amp; Gói 10đ</strong> (Stack/Heap, Vector, Hashtable, Comparable, Đa hình, Lỗi logic, try-catch &amp; JDBC). Nên bật <strong>EN</strong> để luyện như phòng thi!"
+        : `Đề rút ngẫu nhiên 50 câu có trọng số phủ đủ 12 chương (ưu tiên C8 OOP, C9 Ngoại lệ &amp; C11 JDBC) từ ngân hàng ${DATA.questions.length} câu. Bấm <strong>Đổi đề mới</strong> hoặc chuyển sang <strong>Đề 10đ</strong>!`;
     }
 
     document.getElementById("mock-score-summary").classList.add("is-hidden");

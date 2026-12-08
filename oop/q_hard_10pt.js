@@ -2,7 +2,7 @@
 window.OOP_Q_HARD_10PT = [
   {
     "id": "t10_01",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -16,11 +16,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 2,
     "explain": "Biến tham chiếu cục bộ p1 nằm trên Stack (chứa địa chỉ trỏ tới vùng nhớ); đối tượng được tạo bởi new Point3D(...) cùng toàn bộ các thuộc tính instance (x, y, z) bên trong nó nằm trên Heap.",
-    "ref": "Chương 10 · Stack vs. Heap (Note buổi giảng)"
+    "ref": "Chuyên đề 12 · Stack vs. Heap (Note buổi giảng)"
   },
   {
     "id": "t10_02",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -34,11 +34,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Ở dòng (4), p1 chép địa chỉ của p2 nên cả p1 và p2 trên Stack đều trỏ vào đối tượng (3, 7, 8). Đối tượng đầu tiên (2, 3, 4) trên Heap không còn bất kỳ tham chiếu nào trỏ tới nên trở thành rác chờ GC thu hồi.",
-    "ref": "Chương 10 · Stack/Heap & Garbage Collection"
+    "ref": "Chuyên đề 12 · Stack/Heap & Garbage Collection"
   },
   {
     "id": "t10_03",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -51,11 +51,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Đầy ngăn xếp lời gọi hàm (Stack frames) gây StackOverflowError; cấp phát new liên tục không giải phóng làm cạn kiệt Heap gây OutOfMemoryError (cả hai đều thuộc nhánh Error).",
-    "ref": "Chương 10 · JVM Memory Errors"
+    "ref": "Chuyên đề 12 · JVM Memory Errors"
   },
   {
     "id": "t10_04",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -68,11 +68,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Biến static thuộc về bản thân Class (nạp 1 lần khi JVM load lớp) nên được lưu ở Method Area/Metaspace (cùng hằng số lớp), dùng chung cho mọi luồng và mọi đối tượng.",
-    "ref": "Chương 10 · Stack, Heap & Method Area"
+    "ref": "Chuyên đề 12 · Stack, Heap & Method Area"
   },
   {
     "id": "t10_05",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -86,11 +86,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 2,
     "explain": "a và b là hai biến tham chiếu khác nhau trên Stack nhưng chứa CÙNG một địa chỉ trỏ tới 1 đối tượng Box duy nhất trên Heap. Sửa b.w = 50 chính là sửa vùng Heap chung đó ⇒ in ra 50-50.",
-    "ref": "Chương 10 · Reference Aliasing trên Heap"
+    "ref": "Chuyên đề 12 · Reference Aliasing trên Heap"
   },
   {
     "id": "t10_06",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -103,11 +103,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Vector đồng bộ hóa (synchronized) các phương thức chính như add(), get(), remove() nên an toàn khi nhiều luồng truy cập đồng thời (nhưng chậm hơn ArrayList khi chạy 1 luồng).",
-    "ref": "Chương 10 · Vector vs. ArrayList (Note buổi giảng)"
+    "ref": "Chuyên đề 12 · Vector vs. ArrayList (Note buổi giảng)"
   },
   {
     "id": "t10_07",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "hard",
     "tier": "10pt",
@@ -120,11 +120,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Vector mặc định nhân đôi dung lượng (+100%, ví dụ 10 → 20 → 40) nếu không truyền capacityIncrement; ArrayList mở rộng theo công thức old + (old >> 1) tức tăng 50% (10 → 15 → 22).",
-    "ref": "Chương 10 · Vector vs. ArrayList Capacity"
+    "ref": "Chuyên đề 12 · Vector vs. ArrayList Capacity"
   },
   {
     "id": "t10_08",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -138,11 +138,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "new Vector<>() có capacity ban đầu là 10. Khi thêm phần tử thứ 11 vượt quá 10, Vector nhân đôi dung lượng từ 10 lên 20, còn size() là 11 ⇒ in ra 11-20.",
-    "ref": "Chương 10 · Vector size() vs. capacity()"
+    "ref": "Chuyên đề 12 · Vector size() vs. capacity()"
   },
   {
     "id": "t10_09",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -156,11 +156,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Vector hỗ trợ phương thức elements() trả về Enumeration<E>. Vòng lặp dùng hasMoreElements() và nextElement() in lần lượt từ đầu đến cuối: ABC.",
-    "ref": "Chương 10 · Vector & Enumeration"
+    "ref": "Chuyên đề 12 · Vector & Enumeration"
   },
   {
     "id": "t10_10",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "hard",
     "tier": "10pt",
@@ -173,11 +173,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Enumeration là bộ duyệt cũ (chỉ dùng cho Vector/Hashtable) với hasMoreElements() & nextElement(), KHÔNG hỗ trợ xóa phần tử. Iterator dùng hasNext(), next(), CÓ remove() và fail-fast. ArrayList KHÔNG có Enumeration.",
-    "ref": "Chương 10 · Enumeration vs. Iterator"
+    "ref": "Chuyên đề 12 · Enumeration vs. Iterator"
   },
   {
     "id": "t10_11",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -191,11 +191,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Lỗi logic cực hay gặp trong đề 10 điểm! Vòng lặp for-each sử dụng ngầm một Iterator fail-fast: nếu gọi trực tiếp collection.remove(...) trong khi đang duyệt, phần tử tiếp theo kiểm tra sẽ ném ngay ConcurrentModificationException (phải dùng Iterator.remove()).",
-    "ref": "Chương 10 · Lỗi ConcurrentModificationException trong for-each"
+    "ref": "Chuyên đề 12 · Lỗi ConcurrentModificationException trong for-each"
   },
   {
     "id": "t10_12",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "medium",
     "tier": "10pt",
@@ -208,11 +208,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Muốn xóa phần tử an toàn khi đang duyệt danh sách, cách chuẩn là gọi it.remove() qua Iterator (hoặc duyệt ngược bằng chỉ số, hoặc dùng removeIf từ Java 8).",
-    "ref": "Chương 10 · Xóa phần tử an toàn với Iterator"
+    "ref": "Chuyên đề 12 · Xóa phần tử an toàn với Iterator"
   },
   {
     "id": "t10_13",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -225,11 +225,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Khi có tham số thứ hai capacityIncrement = 3, Vector sẽ tăng đúng 3 ô nhớ thay vì nhân đôi: 5 + 3 = 8.",
-    "ref": "Chương 10 · Vector capacityIncrement"
+    "ref": "Chuyên đề 12 · Vector capacityIncrement"
   },
   {
     "id": "t10_14",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -243,11 +243,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Số 1 có kiểu nguyên thủy int nên Java chọn overload remove(int index) — xóa phần tử ở VỊ TRÍ index 1 (là số 0), chứ KHÔNG phải xóa giá trị 1! Danh sách còn [2, 1].",
-    "ref": "Chương 10 · Vector.remove(int) vs remove(Object)"
+    "ref": "Chuyên đề 12 · Vector.remove(int) vs remove(Object)"
   },
   {
     "id": "t10_15",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "hard",
     "tier": "10pt",
@@ -264,7 +264,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_16",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -278,11 +278,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Khác với HashMap (cho phép 1 null key và nhiều null value), Hashtable TUYỆT ĐỐI CẤM cả null key lẫn null value — đưa null vào put() ném ngay NullPointerException lúc runtime!",
-    "ref": "Chương 10 · Hashtable cấm null key & null value"
+    "ref": "Chuyên đề 12 · Hashtable cấm null key & null value"
   },
   {
     "id": "t10_17",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -296,11 +296,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Lần put(\"Java\", 9) đầu tiên key chưa có nên trả về null. Lần put(\"Java\", 10) thứ hai ghi đè giá trị 9 bằng 10 và TRẢ VỀ giá trị CŨ là 9! Cuối cùng ht.get(\"Java\") là 10 ⇒ in ra: null 9 10.",
-    "ref": "Chương 10 · Hashtable.put() return value"
+    "ref": "Chuyên đề 12 · Hashtable.put() return value"
   },
   {
     "id": "t10_18",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "medium",
     "tier": "10pt",
@@ -313,11 +313,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Hashtable cấm LƯU null value, nhưng nếu gọi get(key) mà key không tồn tại trong bảng (và key != null), get() vẫn trả về null bình thường (cần cẩn thận nếu tự động unbox về int!).",
-    "ref": "Chương 10 · Hashtable.get() với key không tồn tại"
+    "ref": "Chuyên đề 12 · Hashtable.get() với key không tồn tại"
   },
   {
     "id": "t10_19",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -331,11 +331,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "ht.get(\"A2\") trả về đối tượng Integer là null (vì chưa có key \"A2\"). Gán Integer null đó sang biến nguyên thủy int x buộc Java gọi ngầm ((Integer) null).intValue() → nổ NullPointerException!",
-    "ref": "Chương 10 · Hashtable.get() + Auto-Unboxing trap"
+    "ref": "Chuyên đề 12 · Hashtable.get() + Auto-Unboxing trap"
   },
   {
     "id": "t10_20",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -348,11 +348,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Hashtable là lớp cũ từ JDK 1.0 (extends Dictionary, synchronized, cấm null); HashMap (JDK 1.2, extends AbstractMap, non-synchronized, cho phép 1 null key và nhiều null value). Cả hai đều không đảm bảo thứ tự chèn.",
-    "ref": "Chương 10 · Hashtable vs. HashMap"
+    "ref": "Chuyên đề 12 · Hashtable vs. HashMap"
   },
   {
     "id": "t10_21",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "medium",
     "tier": "10pt",
@@ -365,11 +365,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 2,
     "explain": "Cả Vector và Hashtable đều là các collection cổ điển hỗ trợ Enumeration: ht.keys() trả về Enumeration của các Key, ht.elements() trả về Enumeration của các Value.",
-    "ref": "Chương 10 · Hashtable.keys() & elements()"
+    "ref": "Chuyên đề 12 · Hashtable.keys() & elements()"
   },
   {
     "id": "t10_22",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -383,11 +383,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Lỗi code cực hay ra đề! `Hashtable` (cũng như `HashMap`) KHÔNG implements interface `Iterable`, nên không thể viết `for (... : ht)` trực tiếp — bắt buộc viết `for (Map.Entry<String, Integer> e : ht.entrySet())`.",
-    "ref": "Chương 10 · Lỗi biên dịch for-each thiếu entrySet()"
+    "ref": "Chuyên đề 12 · Lỗi biên dịch for-each thiếu entrySet()"
   },
   {
     "id": "t10_23",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -400,11 +400,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Comparable<T> nằm trong gói java.lang (tự động import), chỉ có 1 phương thức là `int compareTo(T other)` để định nghĩa thứ tự sắp xếp tự nhiên.",
-    "ref": "Chương 10 · Comparable<T> Interface"
+    "ref": "Chuyên đề 12 · Comparable<T> Interface"
   },
   {
     "id": "t10_24",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -418,11 +418,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Bẫy logic 10 điểm kinh điển! Ép (int)(8.9 - 8.2) = (int)0.7 = 0 khiến hai sinh viên điểm khác nhau bị coi là bằng nhau. Cách đúng 100% là: `return Double.compare(this.gpa, o.gpa);`.",
-    "ref": "Chương 10 · Lỗi logic trong Comparable.compareTo"
+    "ref": "Chuyên đề 12 · Lỗi logic trong Comparable.compareTo"
   },
   {
     "id": "t10_25",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -435,11 +435,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Collections.sort(List<T>) kiểm tra giới hạn generic `<T extends Comparable<? super T>>` ngay lúc BIÊN DỊCH → báo Compile Error. Còn Arrays.sort(Object[]) nhận mọi Object[] nên biên dịch qua nhưng khi chạy ép kiểu sang Comparable sẽ ném ClassCastException!",
-    "ref": "Chương 10 · Thiếu Comparable trong sort()"
+    "ref": "Chuyên đề 12 · Thiếu Comparable trong sort()"
   },
   {
     "id": "t10_26",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -453,11 +453,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Chú ý kỹ: `Integer.compare(o.age, this.age)` đảo ngược `o` đứng trước `this` ⇒ sắp xếp GIẢM DẦN theo tuổi (22 → 20 → 19), tức in ra: `Binh An Chi `.",
-    "ref": "Chương 10 · Comparable sắp xếp tăng vs giảm"
+    "ref": "Chuyên đề 12 · Comparable sắp xếp tăng vs giảm"
   },
   {
     "id": "t10_27",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "medium",
     "tier": "10pt",
@@ -470,11 +470,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Comparable định nghĩa 1 thứ tự tự nhiên duy nhất ngay bên trong lớp; còn Comparator (gói java.util, phương thức compare(T o1, T o2)) cho phép tạo nhiều bộ so sánh độc lập bên ngoài lớp.",
-    "ref": "Chương 10 · Comparable vs. Comparator"
+    "ref": "Chuyên đề 12 · Comparable vs. Comparator"
   },
   {
     "id": "t10_28",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -487,11 +487,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 3,
     "explain": "Lấy hiệu 2 số int cực lớn/cực nhỏ gây tràn bit dấu (overflow): `-2e9 - 2e9 = -4e9` vượt quá `Integer.MIN_VALUE` và vòng sang số DƯƠNG! Do đó luôn phải dùng `Integer.compare(this.id, o.id)` thay cho phép trừ.",
-    "ref": "Chương 10 · Bẫy tràn số trong compareTo"
+    "ref": "Chuyên đề 12 · Bẫy tràn số trong compareTo"
   },
   {
     "id": "t10_29",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -505,11 +505,11 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 0,
     "explain": "Phiên bản `Collections.sort(list, comparator)` (2 tham số) luôn sử dụng Comparator được truyền vào thay cho compareTo() mặc định.",
-    "ref": "Chương 10 · Độ ưu tiên của Comparator"
+    "ref": "Chuyên đề 12 · Độ ưu tiên của Comparator"
   },
   {
     "id": "t10_30",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -523,7 +523,7 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Hợp đồng Comparable bắt buộc `sgn(x.compareTo(y)) == -sgn(y.compareTo(x))` và trả về 0 khi bằng nhau. Dùng `>=` trả về 1 cho trường hợp bằng nhau làm TimSort của `Collections.sort` vi phạm hợp đồng và có thể ném `IllegalArgumentException: Comparison method violates its general contract`!",
-    "ref": "Chương 10 · Hợp đồng compareTo & Lỗi logic TimSort"
+    "ref": "Chuyên đề 12 · Hợp đồng compareTo & Lỗi logic TimSort"
   },
   {
     "id": "t10_31",
@@ -1667,7 +1667,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_95",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -1685,7 +1685,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_96",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -1703,7 +1703,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_97",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -1721,7 +1721,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_98",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -1734,7 +1734,7 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 2,
     "explain": "So sánh tiêu chí chính `price` bằng `Double.compare` trước; chỉ khi kết quả `c == 0` (bằng giá) mới so sánh tiếp tiêu chí phụ `this.title.compareTo(o.title)`!",
-    "ref": "Chương 10 · Multi-field Comparable.compareTo"
+    "ref": "Chuyên đề 12 · Multi-field Comparable.compareTo"
   },
   {
     "id": "t10_99",
@@ -1844,7 +1844,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_105",
-    "ch": 10,
+    "ch": 12,
     "kind": "code",
     "diff": "hard",
     "tier": "10pt",
@@ -1898,7 +1898,7 @@ window.OOP_Q_HARD_10PT = [
   },
   {
     "id": "t10_108",
-    "ch": 10,
+    "ch": 12,
     "kind": "theory",
     "diff": "hard",
     "tier": "10pt",
@@ -1911,7 +1911,7 @@ window.OOP_Q_HARD_10PT = [
     ],
     "answer": 1,
     "explain": "Bảng băm (`Hashtable`/`HashMap`) dùng `hashCode()` để tìm ngăn (bucket) và `equals(Object)` để so khớp khóa trong ngăn đó. Thiếu 1 trong 2 hàm này sẽ làm `ht.get(new Point(1, 2))` trả về `null` dù khóa cùng tọa độ đã được `put`!",
-    "ref": "Chương 10 · Hashtable Key Contract (hashCode & equals)"
+    "ref": "Chuyên đề 12 · Hashtable Key Contract (hashCode & equals)"
   },
   {
     "id": "t10_109",
