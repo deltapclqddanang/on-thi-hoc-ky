@@ -622,7 +622,8 @@ pre.java-code code {
 .tag-diff-hard { font-size: 0.74rem; font-weight: 600; background: var(--danger-soft); color: var(--danger); padding: 2px 8px; border-radius: 6px; }
 .tag-10pt { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; background: var(--accent); color: var(--accent-ink); padding: 2px 7px; border-radius: 6px; }
 .mock-mode-switch { display: flex; gap: 6px; flex-wrap: wrap; }
-.mock-mode-switch .chip { flex: 1; text-align: center; }
+.mock-mode-switch .chip { flex: 1 1 130px; text-align: center; }
+.mock-mode-switch .chip.is-full { flex: 1 1 100%; }
 
 /* Teacher Exam-Hot Ticks & Notes Exercises */
 .ch-btn-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }

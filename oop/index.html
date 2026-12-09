@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Ôn Tập Java OOP (12 Chương GUI &amp; JDBC · BT Slide Ch 1–11 · Note Giảng · 460 Câu EN · VI)</title>
+  <title>Ôn Tập Java OOP (12 Chương · Đề Lý Thuyết 60 Câu Ch 1–11 · 520 Câu EN · VI)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261208-8" />
+  <link rel="stylesheet" href="styles.css?v=20261209-9" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Vào nội dung chính</a>
@@ -16,7 +16,7 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand">
-        <a class="home-back" href="../?v=8" title="Về cổng chọn môn" aria-label="Về cổng chọn môn">
+        <a class="home-back" href="../?v=9" title="Về cổng chọn môn" aria-label="Về cổng chọn môn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           <span>Cổng</span>
         </a>
@@ -28,7 +28,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">Java OOP · 10đ</span>
-          <span class="brand-sub">12 Chương (GUI &amp; JDBC) · BT Slide (Ch 1–11) · Note Giảng · 460 câu</span>
+          <span class="brand-sub">12 Chương · BT Slide (Ch 1–11) · Đề Lý thuyết 60 câu · 520 câu</span>
         </div>
       </div>
 
@@ -43,7 +43,7 @@
         </button>
         <button type="button" class="nav-tab" data-view="practice">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span data-i18n-vi="460 Câu" data-i18n-en="460 MCQs">460 Câu</span>
+          <span data-i18n-vi="520 Câu" data-i18n-en="520 MCQs">520 Câu</span>
         </button>
         <button type="button" class="nav-tab" data-view="mock">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -107,17 +107,17 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 2: PRACTICE QUIZ (460 QUESTIONS) ================= -->
-    <section id="view-practice" class="view-panel" aria-label="Luyện trắc nghiệm 460 câu">
+    <!-- ================= VIEW 2: PRACTICE QUIZ (520 QUESTIONS) ================= -->
+    <section id="view-practice" class="view-panel" aria-label="Luyện trắc nghiệm 520 câu">
       <div class="centered-wrap">
         <div class="page-head">
           <div>
-            <p class="section-tag">NGÂN HÀNG 460 CÂU (CÓ CH 10 GUI + 50 CÂU CH 11 JDBC KHÓ) · ĐỀ EN · DỊCH VI</p>
+            <p class="section-tag">NGÂN HÀNG 520 CÂU (CÓ 60 CÂU THUẦN LÝ THUYẾT CH 1–11 + 50 CÂU JDBC KHÓ) · ĐỀ EN · DỊCH VI</p>
             <h1>Trắc Nghiệm Lý Thuyết, Đọc Code, GUI &amp; JDBC OOP</h1>
-            <p class="section-desc">Bấm chip <strong>C11</strong> để luyện 50 câu JDBC chuyên sâu (DriverManager, PreparedStatement, ResultSet 1-based, SQLException) hoặc <strong>Gói 10đ</strong> để luyện toàn bộ câu bẫy khó lấy điểm 10.</p>
+            <p class="section-desc">Bấm chip <strong>Lý thuyết 11Ch (60)</strong> để cày thuộc lòng toàn bộ lý thuyết Slide Ch 1–11, <strong>C11</strong> cho 50 câu JDBC khó, hoặc <strong>Gói 10đ</strong> để luyện câu bẫy sâu.</p>
           </div>
           <div class="head-actions">
-            <div class="stat-pill mono" id="practice-stats">Đang hiển thị: 460 câu</div>
+            <div class="stat-pill mono" id="practice-stats">Đang hiển thị: 520 câu</div>
             <button type="button" class="btn-subtle" id="shuffle-practice-btn">Trộn câu hỏi</button>
             <button type="button" class="btn-subtle" id="reset-practice-btn">Xóa chọn</button>
           </div>
@@ -168,6 +168,7 @@
           <div class="mock-mode-switch" role="group" aria-label="Chọn chế độ đề thi thử">
             <button type="button" class="chip is-active" data-mock-mode="standard">Đề chuẩn (50 câu)</button>
             <button type="button" class="chip" data-mock-mode="hard10">Đề 10đ (40 Hard)</button>
+            <button type="button" class="chip is-full" data-mock-mode="theory60">Đề Lý thuyết 11Ch (60 câu)</button>
           </div>
 
           <div class="timer-box" id="mock-timer-box">
@@ -234,21 +235,23 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
   </button>
 
-  <script src="lectures.js?v=20261208-8"></script>
-  <script src="lecture_notes.js?v=20261208-8"></script>
-  <script src="slide_exercises.js?v=20261208-8"></script>
-  <script src="q_ch1_3.js?v=20261208-8"></script>
-  <script src="q_ch4_6.js?v=20261208-8"></script>
-  <script src="q_ch7_9.js?v=20261208-8"></script>
-  <script src="q_extra_90.js?v=20261208-8"></script>
-  <script src="q_hard_10pt.js?v=20261208-8"></script>
-  <script src="q_ch10_11.js?v=20261208-8"></script>
-  <script src="oop_en_1.js?v=20261208-8"></script>
-  <script src="oop_en_2.js?v=20261208-8"></script>
-  <script src="oop_en_3.js?v=20261208-8"></script>
-  <script src="oop_en_4.js?v=20261208-8"></script>
-  <script src="oop_en_5.js?v=20261208-8"></script>
-  <script src="data.js?v=20261208-8"></script>
-  <script src="app.js?v=20261208-8"></script>
+  <script src="lectures.js?v=20261209-9"></script>
+  <script src="lecture_notes.js?v=20261209-9"></script>
+  <script src="slide_exercises.js?v=20261209-9"></script>
+  <script src="q_ch1_3.js?v=20261209-9"></script>
+  <script src="q_ch4_6.js?v=20261209-9"></script>
+  <script src="q_ch7_9.js?v=20261209-9"></script>
+  <script src="q_extra_90.js?v=20261209-9"></script>
+  <script src="q_hard_10pt.js?v=20261209-9"></script>
+  <script src="q_ch10_11.js?v=20261209-9"></script>
+  <script src="q_theory_60.js?v=20261209-9"></script>
+  <script src="oop_en_1.js?v=20261209-9"></script>
+  <script src="oop_en_2.js?v=20261209-9"></script>
+  <script src="oop_en_3.js?v=20261209-9"></script>
+  <script src="oop_en_4.js?v=20261209-9"></script>
+  <script src="oop_en_5.js?v=20261209-9"></script>
+  <script src="oop_en_6.js?v=20261209-9"></script>
+  <script src="data.js?v=20261209-9"></script>
+  <script src="app.js?v=20261209-9"></script>
 </body>
 </html>

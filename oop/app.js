@@ -485,12 +485,14 @@
       </article>`;
   }
 
-  /* ==================== PRACTICE VIEW (360 QUESTIONS + PAGINATION) ==================== */
+  /* ==================== PRACTICE VIEW (520 QUESTIONS + PAGINATION) ==================== */
   function renderChapterChips() {
     const wrap = document.getElementById("filter-chapter");
     const count10pt = DATA.questions.filter((q) => q.tier === "10pt").length;
+    const countTheory60 = DATA.questions.filter((q) => q.pack === "theory60").length;
     const chips = [
       `<button type="button" class="chip ${state.filterChapter === "all" ? "is-active" : ""}" data-fch="all">Tất cả (${DATA.questions.length})</button>`,
+      `<button type="button" class="chip ${state.filterChapter === "theory60" ? "is-active" : ""}" data-fch="theory60">Lý thuyết 11Ch (${countTheory60})</button>`,
       `<button type="button" class="chip ${state.filterChapter === "10pt" ? "is-active" : ""}" data-fch="10pt">Gói 10đ (${count10pt})</button>`,
       ...DATA.chapters
         .filter((c) => c.id > 0)
@@ -504,7 +506,8 @@
   function getFilteredPractice() {
     return state.practiceOrder.filter((q) => {
       if (state.filterChapter === "10pt" && q.tier !== "10pt") return false;
-      else if (state.filterChapter !== "all" && state.filterChapter !== "10pt" && String(q.ch) !== String(state.filterChapter)) return false;
+      else if (state.filterChapter === "theory60" && q.pack !== "theory60") return false;
+      else if (state.filterChapter !== "all" && state.filterChapter !== "10pt" && state.filterChapter !== "theory60" && String(q.ch) !== String(state.filterChapter)) return false;
       if (state.filterKind !== "all" && q.kind !== state.filterKind) return false;
       if (state.filterDiff !== "all" && q.diff !== state.filterDiff) return false;
       return true;
@@ -533,16 +536,20 @@
     moreWrap.classList.toggle("is-hidden", visible.length >= filtered.length);
   }
 
-  /* ==================== MOCK EXAM (STANDARD 50Q OR HARD 10PT 40Q) ==================== */
-  function generateMockExam() {
+  /* ==================== MOCK EXAM (STANDARD 50Q, HARD 10PT 40Q, ALL-THEORY 60Q) ==================== */
+  function generateMockExam(forceShuffle) {
     clearInterval(state.mockInterval);
     state.mockRunning = false;
-    state.mockSeconds = 45 * 60;
+    state.mockSeconds = state.mockMode === "theory60" ? 50 * 60 : 45 * 60;
     state.mockAnswers = {};
     state.mockSubmitted = false;
 
     const isHard = state.mockMode === "hard10";
-    if (isHard) {
+    const isTheory60 = state.mockMode === "theory60";
+    if (isTheory60) {
+      const theoryPool = DATA.questions.filter((q) => q.pack === "theory60");
+      state.mockQuestions = forceShuffle ? shuffle(theoryPool) : theoryPool.slice();
+    } else if (isHard) {
       const pool = shuffle(DATA.questions.filter((q) => q.diff === "hard" || q.tier === "10pt"));
       state.mockQuestions = pool.slice(0, 40);
     } else {
@@ -567,24 +574,32 @@
     const paperTitle = document.getElementById("mock-paper-title");
     const paperDesc = document.getElementById("mock-paper-desc");
     if (railMeta) {
-      railMeta.textContent = isHard
-        ? "40 câu Hard / 10 điểm (gồm cả bẫy JDBC & OOP)"
-        : "50 câu phân bổ 12 chương (ưu tiên C8 OOP, C9 Ngoại lệ & C11 JDBC)";
+      railMeta.textContent = isTheory60
+        ? "60 câu thuần lý thuyết tổng hợp 100% slide Chương 1 → Chương 11"
+        : isHard
+          ? "40 câu Hard / 10 điểm (gồm cả bẫy JDBC & OOP)"
+          : "50 câu phân bổ 12 chương (ưu tiên C8 OOP, C9 Ngoại lệ & C11 JDBC)";
     }
     if (paperTag) {
-      paperTag.textContent = isHard
-        ? "ĐỀ THỬ MỨC 10 ĐIỂM · 40 CÂU HARD · 45 PHÚT"
-        : "ĐỀ THI TỔNG HỢP · 50 CÂU · 45 PHÚT";
+      paperTag.textContent = isTheory60
+        ? "ĐỀ TỔNG ÔN THUẦN LÝ THUYẾT · 60 CÂU CH 1–11 · 50 PHÚT"
+        : isHard
+          ? "ĐỀ THỬ MỨC 10 ĐIỂM · 40 CÂU HARD · 45 PHÚT"
+          : "ĐỀ THI TỔNG HỢP · 50 CÂU · 45 PHÚT";
     }
     if (paperTitle) {
-      paperTitle.textContent = isHard
-        ? "Đề Thi Thử Thách Mức 10 Điểm Java OOP (40 câu Hard)"
-        : "Trắc nghiệm Tổng hợp Java OOP (50 câu / 12 chương, có GUI & JDBC)";
+      paperTitle.textContent = isTheory60
+        ? "Đề Tổng Hợp Thuần Lý Thuyết 11 Chương Slide Java OOP (60 câu)"
+        : isHard
+          ? "Đề Thi Thử Thách Mức 10 Điểm Java OOP (40 câu Hard)"
+          : "Trắc nghiệm Tổng hợp Java OOP (50 câu / 12 chương, có GUI & JDBC)";
     }
     if (paperDesc) {
-      paperDesc.innerHTML = isHard
-        ? "Đề lọc toàn câu <strong>Đánh đố &amp; Gói 10đ</strong> (Stack/Heap, Vector, Hashtable, Comparable, Đa hình, Lỗi logic, try-catch &amp; JDBC). Nên bật <strong>EN</strong> để luyện như phòng thi!"
-        : `Đề rút ngẫu nhiên 50 câu có trọng số phủ đủ 12 chương (ưu tiên C8 OOP, C9 Ngoại lệ &amp; C11 JDBC) từ ngân hàng ${DATA.questions.length} câu. Bấm <strong>Đổi đề mới</strong> hoặc chuyển sang <strong>Đề 10đ</strong>!`;
+      paperDesc.innerHTML = isTheory60
+        ? "Bộ <strong>60 câu thuần lý thuyết</strong> chắt lọc toàn bộ định nghĩa, bảng so sánh, quy tắc và chi tiết dễ sót từ 11 slide của TS. Nguyễn Sĩ Thìn (Ch 1 → Ch 11). Mặc định xếp theo thứ tự Ch 1 → 11 để bạn học thuộc lòng; bấm <strong>Đổi đề mới</strong> để xáo trộn như đi thi!"
+        : isHard
+          ? "Đề lọc toàn câu <strong>Đánh đố &amp; Gói 10đ</strong> (Stack/Heap, Vector, Hashtable, Comparable, Đa hình, Lỗi logic, try-catch &amp; JDBC). Nên bật <strong>EN</strong> để luyện như phòng thi!"
+          : `Đề rút ngẫu nhiên 50 câu có trọng số phủ đủ 12 chương (ưu tiên C8 OOP, C9 Ngoại lệ &amp; C11 JDBC) từ ngân hàng ${DATA.questions.length} câu. Bấm <strong>Đề Lý thuyết 11Ch (60 câu)</strong> để ôn trọn bộ lý thuyết 11 slide!`;
     }
 
     document.getElementById("mock-score-summary").classList.add("is-hidden");
@@ -610,7 +625,7 @@
       clearInterval(state.mockInterval);
       state.mockRunning = false;
     } else {
-      if (state.mockSeconds === 0) state.mockSeconds = 45 * 60;
+      if (state.mockSeconds === 0) state.mockSeconds = state.mockMode === "theory60" ? 50 * 60 : 45 * 60;
       state.mockRunning = true;
       state.mockInterval = setInterval(() => {
         if (state.mockSeconds > 0) {
@@ -892,11 +907,11 @@
       btn.addEventListener("click", () => {
         if (state.mockMode === btn.dataset.mockMode) return;
         state.mockMode = btn.dataset.mockMode;
-        generateMockExam();
+        generateMockExam(false);
       });
     });
     document.getElementById("mock-timer-toggle").addEventListener("click", toggleMockTimer);
-    document.getElementById("mock-new-btn").addEventListener("click", generateMockExam);
+    document.getElementById("mock-new-btn").addEventListener("click", () => generateMockExam(true));
     document.getElementById("mock-submit-btn").addEventListener("click", gradeMockExam);
 
     document.getElementById("clear-mistakes-btn").addEventListener("click", () => {

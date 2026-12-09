@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Java OOP Exam Studio — Aggregator (12 Chapters + Lecture Notes + 460 EN · VI MCQs)
+   Java OOP Exam Studio — Aggregator (12 Chapters + 60 All-Theory + 520 EN · VI MCQs)
    ========================================================================== */
 
 window.OOP_DATA = {
@@ -12,7 +12,8 @@ window.OOP_DATA = {
     window.OOP_EN_2 || {},
     window.OOP_EN_3 || {},
     window.OOP_EN_4 || {},
-    window.OOP_EN_5 || {}
+    window.OOP_EN_5 || {},
+    window.OOP_EN_6 || {}
   ),
   glossary: window.OOP_GLOSSARY || {},
   questions: [
@@ -21,6 +22,7 @@ window.OOP_DATA = {
     ...(window.OOP_Q_CH7_9 || []),
     ...(window.OOP_Q_EXTRA_90 || []),
     ...(window.OOP_Q_HARD_10PT || []),
-    ...(window.OOP_Q_CH10_11 || [])
+    ...(window.OOP_Q_CH10_11 || []),
+    ...(window.OOP_Q_THEORY_60 || [])
   ]
 };
