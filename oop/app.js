@@ -644,12 +644,16 @@
 
   function renderMockList() {
     const list = document.getElementById("mock-list");
-    list.innerHTML = state.mockQuestions.map((q, i) => renderQuestionCard(q, i, "mock", false)).join("");
+    list.innerHTML = state.mockQuestions.map((q, i) => renderQuestionCard(q, i, "mock", true)).join("");
   }
 
   function updateMockProgress() {
     const answered = state.mockQuestions.filter((q) => state.mockAnswers[q.id] !== undefined).length;
-    document.getElementById("mock-progress-text").textContent = `${answered} / ${state.mockQuestions.length}`;
+    const correct = state.mockQuestions.filter((q) => state.mockAnswers[q.id] === q.answer).length;
+    document.getElementById("mock-progress-text").textContent =
+      answered > 0
+        ? `${answered} / ${state.mockQuestions.length} (Đúng ${correct})`
+        : `0 / ${state.mockQuestions.length}`;
     document.getElementById("mock-progress-fill").style.width = `${Math.round((answered / state.mockQuestions.length) * 100)}%`;
   }
 
@@ -667,7 +671,7 @@
       if (state.mockAnswers[q.id] === q.answer) {
         correct += 1;
         byCh[q.ch][0] += 1;
-      } else {
+      } else if (state.mockAnswers[q.id] !== undefined) {
         state.mistakes.add(q.id);
       }
     });
@@ -678,7 +682,7 @@
     const score10 = (correct / state.mockQuestions.length) * 10;
     document.getElementById("mock-score-summary").classList.remove("is-hidden");
     document.getElementById("mock-score-total").textContent = `${score10.toFixed(2)} / 10`;
-    document.getElementById("mock-score-note").textContent = `Đúng ${correct} / ${state.mockQuestions.length} câu. Các câu sai đã tự lưu vào Sổ câu sai.`;
+    document.getElementById("mock-score-note").textContent = `Đúng ${correct} / ${state.mockQuestions.length} câu. Các câu chọn sai đã tự lưu vào Sổ câu sai.`;
 
     document.getElementById("mock-chapter-bars").innerHTML = Object.keys(byCh)
       .map(Number)
@@ -930,10 +934,20 @@
 
       if (scope === "mock") {
         state.mockAnswers[qid] = val;
-        const grid = radio.closest(".options-grid");
-        if (grid) {
-          grid.querySelectorAll(".opt-label").forEach((l) => l.classList.remove("is-selected"));
-          radio.closest(".opt-label").classList.add("is-selected");
+        const q = state.mockQuestions.find((x) => x.id === qid) || DATA.questions.find((x) => x.id === qid);
+        if (q) {
+          if (val !== q.answer) {
+            state.mistakes.add(qid);
+            saveMistakes();
+          }
+          const card = radio.closest(".q-item");
+          if (card) {
+            const allCards = [...document.querySelectorAll("#mock-list .q-item")];
+            const idx = allCards.indexOf(card);
+            card.outerHTML = renderQuestionCard(q, idx >= 0 ? idx : 0, "mock", true);
+          } else {
+            renderMockList();
+          }
         }
         updateMockProgress();
       } else {
