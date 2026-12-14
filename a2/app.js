@@ -1,6 +1,7 @@
 /* ==========================================================================
-   UDN A2.2 Exam Studio — Core Application Logic
-   Timer, Web Speech API Listening, Auto-Grading, Drill, Mistake Notebook
+   UDN A2.2 Exam Studio — Core Application Logic (Ma trận 65 phút · 3 Đề)
+   Timer 65m, Web Speech API Listening (MCQ/Gap/TF/Matching), Instant Check,
+   Exact 10-pt Weighted Grading (1.5 + 6.0 + 1.0 + 1.5), 120 Drill & Mistake Bank
    ========================================================================== */
 
 (function () {
@@ -8,21 +9,25 @@
 
   const DATA = window.EXAM_DATA;
   const DRILL_BANK = window.A2_DRILL_BANK || [];
-  const STORAGE_KEY = "udn_a22_state_v1";
+  const STORAGE_KEY = "udn_a22_state_v2";
   const MISTAKES_KEY = "udn_a22_mistakes_v1";
   const THEME_KEY = "udn_a22_theme_v1";
   const SECTIONS = ["listening", "grammar", "reading", "writing"];
   const DRILL_PAGE_SIZE = 20;
+  const EXAM_SECONDS = 65 * 60;
 
   const state = {
     currentView: "exam",
     currentSection: "listening",
-    submitted: false,
+    activeExamId: (DATA.exams && DATA.exams[0] && DATA.exams[0].id) || "exam1",
+    instantCheck: true,
+    submittedByExam: {},
+    checkedGaps: {},
     answers: {},
-    essayChoice: "essay_a",
-    essays: { essay_a: "", essay_b: "" },
-    playCounts: { L1: 0, L2: 0, L3: 0 },
-    timerSeconds: 80 * 60,
+    essayChoice: (DATA.writingPart2 && DATA.writingPart2[0] && DATA.writingPart2[0].id) || "essay_dest",
+    essays: {},
+    playCounts: {},
+    timerSeconds: EXAM_SECONDS,
     timerRunning: false,
     timerInterval: null,
     drillFilter: "all",
@@ -34,19 +39,30 @@
     voices: []
   };
 
+  function getActiveExam() {
+    return (DATA.exams || []).find((e) => e.id === state.activeExamId) || DATA.exams[0];
+  }
+
+  function isExamSubmitted() {
+    return Boolean(state.submittedByExam[state.activeExamId]);
+  }
+
   /* -------------------- HELPERS -------------------- */
   function normalizeText(str) {
     return (str || "")
       .toLowerCase()
-      .replace(/[’‘`]/g, "'")
+      .replace(/[’‘\u0060]/g, "'")
       .replace(/don't/g, "do not")
       .replace(/doesn't/g, "does not")
+      .replace(/didn't/g, "did not")
       .replace(/can't/g, "cannot")
       .replace(/won't/g, "will not")
       .replace(/isn't/g, "is not")
       .replace(/aren't/g, "are not")
       .replace(/there's/g, "there is")
       .replace(/what's/g, "what is")
+      .replace(/i'm/g, "i am")
+      .replace(/it's/g, "it is")
       .replace(/[.,?!;:"()]/g, "")
       .replace(/\s+/g, " ")
       .trim();
@@ -55,7 +71,7 @@
   function isGapCorrect(userVal, acceptedList) {
     const norm = normalizeText(userVal);
     if (!norm) return false;
-    return acceptedList.some((acc) => normalizeText(acc) === norm);
+    return (acceptedList || []).some((acc) => normalizeText(acc) === norm);
   }
 
   function countWords(text) {
@@ -83,23 +99,27 @@
 
   function getAllMcqQuestions() {
     const list = [];
-    DATA.listening.forEach((p) => {
-      if (p.type !== "gap") p.questions.forEach((q) => list.push(q));
-    });
-    DATA.grammar.forEach((q) => list.push(q));
-    DATA.reading.forEach((p) => {
-      if (p.type !== "gap") p.questions.forEach((q) => list.push(q));
+    (DATA.exams || []).forEach((ex) => {
+      ex.listening.forEach((p) => {
+        if (p.type === "mcq" || p.type === "tf") p.questions.forEach((q) => list.push(q));
+      });
+      ex.grammar.forEach((q) => list.push(q));
+      ex.reading.forEach((p) => {
+        if (p.type === "mcq" || p.type === "tf") p.questions.forEach((q) => list.push(q));
+      });
     });
     DRILL_BANK.forEach((q) => list.push(q));
     return list;
   }
 
-  function getAllGradableQuestions() {
+  function getActiveGradableQuestions() {
+    const ex = getActiveExam();
     const list = [];
-    DATA.listening.forEach((p) => p.questions.forEach((q) => list.push({ ...q, section: "listening", qType: p.type })));
-    DATA.grammar.forEach((q) => list.push({ ...q, section: "grammar", qType: "mcq" }));
-    DATA.reading.forEach((p) => p.questions.forEach((q) => list.push({ ...q, section: "reading", qType: p.type })));
-    DATA.writingPart1.forEach((q) => list.push({ ...q, section: "writing", qType: "gap" }));
+    if (!ex) return list;
+    ex.listening.forEach((p) => p.questions.forEach((q) => list.push({ ...q, section: "listening", qType: p.type })));
+    ex.grammar.forEach((q) => list.push({ ...q, section: "grammar", qType: "mcq" }));
+    ex.reading.forEach((p) => p.questions.forEach((q) => list.push({ ...q, section: "reading", qType: p.type })));
+    ex.writingPart1.forEach((q) => list.push({ ...q, section: "writing", qType: "gap" }));
     return list;
   }
 
@@ -109,8 +129,16 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved) {
         state.answers = saved.answers || {};
-        state.essays = saved.essays || { essay_a: "", essay_b: "" };
-        state.essayChoice = saved.essayChoice || "essay_a";
+        state.essays = saved.essays || {};
+        if (saved.essayChoice && (DATA.writingPart2 || []).some((w) => w.id === saved.essayChoice)) {
+          state.essayChoice = saved.essayChoice;
+        }
+        if (saved.activeExamId && (DATA.exams || []).some((e) => e.id === saved.activeExamId)) {
+          state.activeExamId = saved.activeExamId;
+        }
+        if (typeof saved.instantCheck === "boolean") {
+          state.instantCheck = saved.instantCheck;
+        }
       }
       const savedMistakes = JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
       state.mistakes = new Set(savedMistakes);
@@ -119,9 +147,7 @@
       if (savedTheme === "dark" || savedTheme === "light") {
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
-    } catch (_) {
-      // Ignore storage errors in restricted contexts
-    }
+    } catch (_) {}
   }
 
   function saveState() {
@@ -129,6 +155,8 @@
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          activeExamId: state.activeExamId,
+          instantCheck: state.instantCheck,
           answers: state.answers,
           essays: state.essays,
           essayChoice: state.essayChoice
@@ -138,7 +166,7 @@
     } catch (_) {}
   }
 
-  /* -------------------- TIMER -------------------- */
+  /* -------------------- TIMER (65 MINUTES) -------------------- */
   function formatTime(sec) {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -165,7 +193,7 @@
       clearInterval(state.timerInterval);
       state.timerRunning = false;
     } else {
-      if (state.timerSeconds === 0) state.timerSeconds = 80 * 60;
+      if (state.timerSeconds === 0) state.timerSeconds = EXAM_SECONDS;
       state.timerRunning = true;
       state.timerInterval = setInterval(() => {
         if (state.timerSeconds > 0) {
@@ -185,7 +213,7 @@
   function resetTimer() {
     clearInterval(state.timerInterval);
     state.timerRunning = false;
-    state.timerSeconds = 80 * 60;
+    state.timerSeconds = EXAM_SECONDS;
     renderTimer();
   }
 
@@ -229,20 +257,21 @@
   function playListeningPart(partId, scriptText) {
     const strict = document.getElementById("strict-listening-toggle").checked;
     const statusEl = document.getElementById(`audio-status-${partId}`);
+    const submitted = isExamSubmitted();
 
-    if (strict && !state.submitted && state.playCounts[partId] >= 2) {
-      statusEl.textContent = "Đã hết 2 lượt nghe chuẩn phòng thi (tắt giới hạn ở cột trái nếu muốn nghe thêm).";
+    if (strict && !submitted && (state.playCounts[partId] || 0) >= 2) {
+      statusEl.textContent = "Đã hết 2 lượt nghe chuẩn phòng thi (bỏ tích giới hạn ở cột trái nếu muốn nghe thêm).";
       return;
     }
     if (!("speechSynthesis" in window)) {
-      statusEl.textContent = "Trình duyệt không hỗ trợ phát giọng nói. Hãy nộp bài hoặc bấm hiện Transcript.";
+      statusEl.textContent = "Trình duyệt không hỗ trợ phát giọng nói. Hãy mở Transcript để luyện đọc.";
       return;
     }
 
     stopAudio();
     state.playCounts[partId] = (state.playCounts[partId] || 0) + 1;
     const countEl = document.getElementById(`play-count-${partId}`);
-    if (countEl) countEl.textContent = `Lượt nghe: ${state.playCounts[partId]}${strict && !state.submitted ? "/2" : ""}`;
+    if (countEl) countEl.textContent = `Lượt nghe: ${state.playCounts[partId]}${strict && !submitted ? "/2" : ""}`;
 
     const utter = new SpeechSynthesisUtterance(scriptText);
     const voiceIdx = parseInt(document.getElementById("tts-voice-select").value, 10);
@@ -268,10 +297,25 @@
     window.speechSynthesis.speak(utter);
   }
 
-  /* -------------------- RENDERING EXAM SECTIONS -------------------- */
+  /* -------------------- EXAM SWITCHER & QUESTION RENDERERS -------------------- */
+  function renderExamSwitcher() {
+    const wrap = document.getElementById("exam-switcher");
+    if (!wrap) return;
+    wrap.innerHTML = (DATA.exams || [])
+      .map(
+        (ex) => `
+        <button type="button" class="exam-pill ${ex.id === state.activeExamId ? "is-active" : ""}" data-switch-exam="${ex.id}" role="tab" aria-selected="${ex.id === state.activeExamId}">
+          ${escapeHtml(ex.shortLabel)}
+        </button>`
+      )
+      .join("");
+  }
+
   function renderMcqItem(q, scopePrefix, instantCheck) {
     const inputName = `${scopePrefix}_${q.id}`;
     const savedVal = scopePrefix === "exam" ? state.answers[q.id] : state.drillAnswers[q.id];
+    const submitted = scopePrefix === "exam" && isExamSubmitted();
+    const reveal = submitted || (instantCheck && savedVal !== undefined);
 
     const optsHtml = q.options
       .map((opt, idx) => {
@@ -279,7 +323,7 @@
         const checked = savedVal === idx ? "checked" : "";
         let cls = "opt-label";
         if (savedVal === idx) cls += " is-selected";
-        if ((scopePrefix === "exam" && state.submitted) || (instantCheck && savedVal !== undefined)) {
+        if (reveal) {
           if (idx === q.answer) cls += " is-correct";
           else if (savedVal === idx && idx !== q.answer) cls += " is-wrong";
         }
@@ -291,9 +335,8 @@
       })
       .join("");
 
-    const showExplain = (scopePrefix === "exam" && state.submitted) || (instantCheck && savedVal !== undefined);
     const isCorrect = savedVal === q.answer;
-    const explainCls = showExplain ? `explain-box is-visible ${isCorrect ? "is-ok" : "is-err"}` : "explain-box";
+    const explainCls = reveal ? `explain-box is-visible ${isCorrect ? "is-ok" : "is-err"}` : "explain-box";
 
     return `
       <article class="q-item" data-qid="${q.id}">
@@ -315,9 +358,13 @@
 
   function renderGapItem(q) {
     const val = state.answers[q.id] || "";
-    const ok = state.submitted ? isGapCorrect(val, q.accepted) : false;
-    const inputCls = state.submitted ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
-    const explainCls = state.submitted ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+    const reveal = isExamSubmitted() || Boolean(state.checkedGaps[q.id]);
+    const ok = reveal ? isGapCorrect(val, q.accepted) : false;
+    const inputCls = reveal ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
+    const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+    const checkBtnHtml = state.instantCheck
+      ? `<button type="button" class="check-one-btn" data-check-gap="${q.id}">Kiểm tra</button>`
+      : "";
 
     return `
       <article class="q-item" data-qid="${q.id}">
@@ -329,7 +376,8 @@
         </div>
         <p class="q-prompt">${escapeHtml(q.prompt)}</p>
         <div class="gap-row">
-          <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Nhập đáp án..." data-gap-qid="${q.id}" aria-label="${escapeHtml(q.prompt)}" />
+          <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Nhập đáp án (≤ 3 từ / 1 số)..." data-gap-qid="${q.id}" aria-label="${escapeHtml(q.prompt)}" />
+          ${checkBtnHtml}
         </div>
         <div class="${explainCls}">
           <strong>${ok ? "Chính xác!" : `Đáp án chấp nhận: ${escapeHtml(q.displayAnswer)}`}</strong>
@@ -339,16 +387,82 @@
       </article>`;
   }
 
+  function renderMatchingPart(part) {
+    const poolHtml = (part.matchOptions || [])
+      .map((opt) => `<div class="match-pool-item"><strong>${escapeHtml(opt.code)}.</strong> ${escapeHtml(opt.label)}</div>`)
+      .join("");
+
+    const submitted = isExamSubmitted();
+
+    const qsHtml = part.questions
+      .map((q) => {
+        const val = state.answers[q.id] || "";
+        const reveal = submitted || (state.instantCheck && Boolean(val));
+        const ok = val === q.answerCode;
+        const selCls = reveal ? `match-select ${ok ? "is-correct" : "is-wrong"}` : "match-select";
+        const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+        const matchLabel = (part.matchOptions || []).find((m) => m.code === q.answerCode);
+        const ansText = matchLabel ? `${q.answerCode}. ${matchLabel.label}` : q.answerCode;
+
+        const opts = [
+          `<option value="">-- Chọn hoạt động phù hợp (A–G) --</option>`,
+          ...(part.matchOptions || []).map(
+            (opt) => `<option value="${opt.code}" ${val === opt.code ? "selected" : ""}>${opt.code}. ${escapeHtml(opt.label)}</option>`
+          )
+        ].join("");
+
+        return `
+          <article class="q-item" data-qid="${q.id}">
+            <div class="q-top">
+              <div class="q-badges">
+                <span class="q-unit">Unit ${q.unit}</span>
+                ${q.trap ? '<span class="q-trap-badge">Bẫy sâu</span>' : ""}
+              </div>
+            </div>
+            <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+            <div class="match-row">
+              <select class="${selCls}" data-match-qid="${q.id}" aria-label="${escapeHtml(q.prompt)}">${opts}</select>
+            </div>
+            <div class="${explainCls}">
+              <strong>${ok ? "Chính xác!" : `Đáp án đúng: ${escapeHtml(ansText)}`}</strong>
+              <div>${escapeHtml(q.explain)}</div>
+              <span class="explain-ref">${escapeHtml(q.ref)}</span>
+            </div>
+          </article>`;
+      })
+      .join("");
+
+    return `
+      <div class="match-box">
+        <p class="match-box-title">Bảng lựa chọn nối thông tin (A–G — có 2 phương án thừa):</p>
+        <div class="match-pool">${poolHtml}</div>
+      </div>
+      <div class="question-list">${qsHtml}</div>`;
+  }
+
   function renderListening() {
+    const ex = getActiveExam();
     const container = document.getElementById("listening-container");
     const strict = document.getElementById("strict-listening-toggle").checked;
+    const submitted = isExamSubmitted();
 
-    container.innerHTML = DATA.listening
+    const titleEl = document.getElementById("listening-exam-title");
+    const subEl = document.getElementById("listening-exam-subtitle");
+    if (titleEl && ex) titleEl.textContent = ex.title;
+    if (subEl && ex) subEl.textContent = ex.subtitle;
+
+    container.innerHTML = ex.listening
       .map((part) => {
-        const qsHtml = part.questions
-          .map((q) => (part.type === "gap" ? renderGapItem(q) : renderMcqItem(q, "exam", false)))
-          .join("");
-        const countText = `Lượt nghe: ${state.playCounts[part.id] || 0}${strict && !state.submitted ? "/2" : ""}`;
+        let bodyHtml = "";
+        if (part.type === "matching") {
+          bodyHtml = renderMatchingPart(part);
+        } else {
+          const qsHtml = part.questions
+            .map((q) => (part.type === "gap" ? renderGapItem(q) : renderMcqItem(q, "exam", state.instantCheck)))
+            .join("");
+          bodyHtml = `<div class="question-list">${qsHtml}</div>`;
+        }
+        const countText = `Lượt nghe: ${state.playCounts[part.id] || 0}${strict && !submitted ? "/2" : ""}`;
         return `
           <div class="part-block">
             <div class="part-header">
@@ -364,7 +478,7 @@
               <div class="audio-left">
                 <span class="audio-status" id="audio-status-${part.id}">Sẵn sàng phát</span>
                 <button type="button" class="btn-subtle" data-toggle-transcript="${part.id}">
-                  ${state.submitted ? "Hiện / Ẩn Transcript" : "Transcript (khóa khi chưa nộp)"}
+                  ${submitted || !strict ? "Hiện / Ẩn Transcript" : "Transcript (tắt giới hạn để xem trước)"}
                 </button>
               </div>
             </div>
@@ -372,24 +486,26 @@
               <strong>Lời thoại (Transcript):</strong>
               <p>${escapeHtml(part.script)}</p>
             </div>
-            <div class="question-list">${qsHtml}</div>
+            ${bodyHtml}
           </div>`;
       })
       .join("");
   }
 
   function renderGrammar() {
+    const ex = getActiveExam();
     const container = document.getElementById("grammar-container");
-    container.innerHTML = DATA.grammar.map((q) => renderMcqItem(q, "exam", false)).join("");
+    container.innerHTML = ex.grammar.map((q) => renderMcqItem(q, "exam", state.instantCheck)).join("");
   }
 
   function renderReading() {
+    const ex = getActiveExam();
     const container = document.getElementById("reading-container");
-    container.innerHTML = DATA.reading
+    container.innerHTML = ex.reading
       .map((part) => {
         const paras = part.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
         const qsHtml = part.questions
-          .map((q) => (part.type === "gap" ? renderGapItem(q) : renderMcqItem(q, "exam", false)))
+          .map((q) => (part.type === "gap" ? renderGapItem(q) : renderMcqItem(q, "exam", state.instantCheck)))
           .join("");
         return `
           <div class="part-block">
@@ -408,25 +524,34 @@
   }
 
   function renderWriting() {
+    const ex = getActiveExam();
     const container = document.getElementById("writing-container");
+    const submitted = isExamSubmitted();
 
-    const p1Html = DATA.writingPart1
+    const p1Html = ex.writingPart1
       .map((q, idx) => {
         const val = state.answers[q.id] || "";
-        const ok = state.submitted ? isGapCorrect(val, q.accepted) : false;
-        const inputCls = state.submitted ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
-        const explainCls = state.submitted ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+        const reveal = submitted || Boolean(state.checkedGaps[q.id]);
+        const ok = reveal ? isGapCorrect(val, q.accepted) : false;
+        const inputCls = reveal ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
+        const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+        const checkBtnHtml = state.instantCheck
+          ? `<button type="button" class="check-one-btn" data-check-gap="${q.id}">Kiểm tra</button>`
+          : "";
         return `
-          <article class="q-item">
+          <article class="q-item" data-qid="${q.id}">
             <div class="q-top">
               <div class="q-badges">
-                <span class="q-num">Câu ${49 + idx}</span>
+                <span class="q-num">Câu ${46 + idx}</span>
                 <span class="q-unit">Unit ${q.unit}</span>
                 <span class="q-trap-badge">${escapeHtml(q.kind)}</span>
               </div>
             </div>
             <div class="cue-box">${escapeHtml(q.cue).replace(/\n/g, "<br>")}</div>
-            <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Viết câu hoàn chỉnh vào đây..." data-gap-qid="${q.id}" aria-label="Câu viết ${49 + idx}" />
+            <div class="gap-row">
+              <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Viết câu hoàn chỉnh vào đây..." data-gap-qid="${q.id}" aria-label="Câu viết ${46 + idx}" />
+              ${checkBtnHtml}
+            </div>
             <div class="${explainCls}">
               <strong>${ok ? "Chính xác!" : `Đáp án chuẩn: ${escapeHtml(q.displayAnswer)}`}</strong>
               <div>${escapeHtml(q.explain)}</div>
@@ -457,27 +582,27 @@
     container.innerHTML = `
       <div class="part-block">
         <div class="part-header">
-          <h3>Part 1: Hoàn thành câu &amp; Viết lại câu (8 câu · 1.0 điểm)</h3>
-          <span class="part-rule">Chấm tự động linh hoạt cả dạng viết tắt (don't / do not)</span>
+          <h3>${escapeHtml(ex.writingPart1Title || "Phần 1: Viết 5 câu hoàn chỉnh (5 × 0.2 = 1.0 điểm)")}</h3>
+          <span class="part-rule">${escapeHtml(ex.writingPart1Rule || "Chấm tự động linh hoạt cả dạng viết tắt (don't / do not)")}</span>
         </div>
         <div class="question-list">${p1Html}</div>
       </div>
 
       <div class="part-block">
         <div class="part-header">
-          <h3>Part 2: Viết Email / Blog Review (Chọn 1 trong 2 đề · Tối thiểu 80 từ · 1.5 điểm)</h3>
-          <span class="part-rule">Tự động quét cấu trúc ăn điểm A2.2</span>
+          <h3>Phần 2: Viết Email / Đoạn văn ngắn (5 Chủ đề ma trận · Ít nhất 50 từ · 1.5 điểm)</h3>
+          <span class="part-rule">Tự động đếm từ (≥ 50 từ) &amp; kiểm tra tiêu chí ăn điểm Unit 7–12</span>
         </div>
-        <div class="prompt-tabs">${tabsHtml}</div>
+        <div class="prompt-tabs chip-scroll">${tabsHtml}</div>
         <div class="essay-prompt-box"><strong>Yêu cầu đề bài:</strong> ${escapeHtml(activePrompt.instruction)}</div>
-        <textarea class="essay-area" id="essay-textarea" placeholder="Bắt đầu viết bài tiếng Anh của bạn tại đây (tối thiểu 80 từ)...">${escapeHtml(essayText)}</textarea>
+        <textarea class="essay-area" id="essay-textarea" placeholder="Viết email hoặc đoạn văn tiếng Anh tại đây (ít nhất 50 từ, khuyên viết 65–85 từ)...">${escapeHtml(essayText)}</textarea>
         <div class="essay-toolbar">
-          <span class="word-counter ${wc >= 80 ? "is-ok" : ""}" id="essay-word-counter">Số từ: ${wc} / 80+</span>
-          <button type="button" class="btn-subtle" id="toggle-sample-btn">Xem / Ẩn Bài mẫu Band 9.5–10</button>
+          <span class="word-counter ${wc >= 50 ? "is-ok" : ""}" id="essay-word-counter">Số từ: ${wc} / 50+</span>
+          <button type="button" class="btn-subtle" id="toggle-sample-btn">Xem / Ẩn Bài mẫu Band 10</button>
         </div>
         <div class="rubric-list" id="essay-rubric">${rubricHtml}</div>
         <div class="sample-box is-hidden" id="essay-sample-box">
-          <strong>Bài mẫu tham khảo (Band 9.5–10):</strong>
+          <strong>Bài mẫu tham khảo (Band 10):</strong>
           <p style="white-space:pre-line;margin:8px 0">${escapeHtml(activePrompt.sample)}</p>
           <div style="color:var(--ink-secondary);font-size:0.85rem;border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:10px">
             <strong>Phân tích cấu trúc ăn điểm:</strong> ${escapeHtml(activePrompt.sampleNotes)}
@@ -486,15 +611,17 @@
       </div>`;
   }
 
-  /* -------------------- PROGRESS & SCORING -------------------- */
+  /* -------------------- PROGRESS & MATRIX SCORING (1.5 + 6.0 + 1.0 + 1.5 = 10) -------------------- */
   function updateProgress() {
-    const all = getAllGradableQuestions();
-    const bySec = { listening: [0, 15], grammar: [0, 18], reading: [0, 15], writing: [0, 8] };
+    const all = getActiveGradableQuestions();
+    const bySec = { listening: [0, 15], grammar: [0, 12], reading: [0, 18], writing: [0, 5] };
     let totalAnswered = 0;
 
     all.forEach((q) => {
       const val = state.answers[q.id];
-      const answered = q.qType === "gap" ? Boolean((val || "").trim()) : val !== undefined;
+      const answered = q.qType === "gap" || q.qType === "matching"
+        ? Boolean((val || "").trim())
+        : val !== undefined;
       if (answered) {
         totalAnswered += 1;
         bySec[q.section][0] += 1;
@@ -502,9 +629,10 @@
     });
 
     document.getElementById("progress-text").textContent = `${totalAnswered} / ${all.length}`;
-    const pct = Math.round((totalAnswered / all.length) * 100);
+    const pct = all.length ? Math.round((totalAnswered / all.length) * 100) : 0;
     document.getElementById("progress-fill").style.width = `${pct}%`;
     document.getElementById("progress-bar-wrap").setAttribute("aria-valuenow", String(totalAnswered));
+    document.getElementById("progress-bar-wrap").setAttribute("aria-valuemax", String(all.length));
 
     SECTIONS.forEach((sec) => {
       const el = document.getElementById(`sec-count-${sec}`);
@@ -515,39 +643,42 @@
   }
 
   function gradeExam() {
-    state.submitted = true;
+    state.submittedByExam[state.activeExamId] = true;
     stopAudio();
 
-    const all = getAllGradableQuestions();
-    const secScore = { listening: [0, 15], grammar: [0, 18], reading: [0, 15], writing: [0, 8] };
+    const all = getActiveGradableQuestions();
+    const secScore = { listening: [0, 15], grammar: [0, 12], reading: [0, 18], writing: [0, 5] };
     const unitStats = { 7: [0, 0], 8: [0, 0], 9: [0, 0], 10: [0, 0], 11: [0, 0], 12: [0, 0] };
 
     all.forEach((q) => {
       const val = state.answers[q.id];
-      const correct = q.qType === "gap" ? isGapCorrect(val, q.accepted) : val === q.answer;
-      unitStats[q.unit][1] += 1;
+      let correct = false;
+      if (q.qType === "gap") correct = isGapCorrect(val, q.accepted);
+      else if (q.qType === "matching") correct = val === q.answerCode;
+      else correct = val === q.answer;
+
+      if (unitStats[q.unit]) unitStats[q.unit][1] += 1;
       if (correct) {
         secScore[q.section][0] += 1;
-        unitStats[q.unit][0] += 1;
-      } else if (q.qType !== "gap") {
+        if (unitStats[q.unit]) unitStats[q.unit][0] += 1;
+      } else if (q.qType === "mcq" || q.qType === "tf") {
         state.mistakes.add(q.id);
       }
     });
 
-    // UDN 10-point weighted calculation:
-    // Listening: 2.5, Grammar: 2.5, Reading: 2.5, Writing P1: 1.0, Writing P2 rubric estimate: 1.5
+    // Exact Matrix Weights (Total 10.00):
+    // Listening: 15 * 0.1 = 1.50 | TV-NP + Reading: (12 + 18) * 0.2 = 6.00
+    // Writing P1: 5 * 0.2 = 1.00 | Writing P2 (>= 50w): 1.50
     const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice) || DATA.writingPart2[0];
     const essayText = state.essays[activePrompt.id] || "";
     const wc = countWords(essayText);
     const rubricMet = activePrompt.rubric.filter((r) => r.check(essayText, wc)).length;
-    const essayPoints = (rubricMet / activePrompt.rubric.length) * 1.5;
 
-    const totalScore =
-      (secScore.listening[0] / 15) * 2.5 +
-      (secScore.grammar[0] / 18) * 2.5 +
-      (secScore.reading[0] / 15) * 2.5 +
-      (secScore.writing[0] / 8) * 1.0 +
-      essayPoints;
+    const listeningPts = secScore.listening[0] * 0.1;
+    const vocabReadingPts = (secScore.grammar[0] + secScore.reading[0]) * 0.2;
+    const writingP1Pts = secScore.writing[0] * 0.2;
+    const writingP2Pts = (rubricMet / activePrompt.rubric.length) * 1.5;
+    const totalScore = listeningPts + vocabReadingPts + writingP1Pts + writingP2Pts;
 
     saveState();
     renderAllExamSections();
@@ -557,7 +688,7 @@
     summary.classList.remove("is-hidden");
     document.getElementById("score-total").textContent = `${totalScore.toFixed(2)} / 10`;
     document.getElementById("score-note").textContent =
-      `Listening ${secScore.listening[0]}/15 · Grammar ${secScore.grammar[0]}/18 · Reading ${secScore.reading[0]}/15 · Writing P1 ${secScore.writing[0]}/8 · Essay rubric ${rubricMet}/${activePrompt.rubric.length}.`;
+      `Nghe ${secScore.listening[0]}/15 (${listeningPts.toFixed(2)}đ) · TV-NP + Đọc ${secScore.grammar[0] + secScore.reading[0]}/30 (${vocabReadingPts.toFixed(2)}đ) · Viết P1 ${secScore.writing[0]}/5 (${writingP1Pts.toFixed(2)}đ) · Viết P2 ${writingP2Pts.toFixed(2)}/1.5đ.`;
 
     const breakdown = document.getElementById("unit-breakdown");
     breakdown.innerHTML = [7, 8, 9, 10, 11, 12]
@@ -615,7 +746,7 @@
       container.innerHTML = `
         <div class="empty-state">
           <h3>Sổ câu sai đang trống</h3>
-          <p>Bạn chưa có câu trắc nghiệm nào bị sai. Hãy làm đề thi thử hoặc luyện bẫy Unit để hệ thống tự ghi nhận các lỗ hổng cần ôn lại.</p>
+          <p>Bạn chưa có câu trắc nghiệm nào bị sai. Hãy làm 3 bộ đề thi thử hoặc ngân hàng 120 câu để hệ thống tự lưu các lỗ hổng cần ôn lại.</p>
         </div>`;
       return;
     }
@@ -625,7 +756,57 @@
       .join("")}</div>`;
   }
 
+  function renderMatrixGuide() {
+    const el = document.getElementById("matrix-guide-container");
+    const mg = DATA.matrixGuide;
+    if (!el || !mg) return;
+
+    const rowsHtml = mg.summary
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.skill)}</strong></td>
+          <td class="mono">${escapeHtml(r.time)}</td>
+          <td>${escapeHtml(r.parts)}</td>
+          <td class="mono"><strong>${escapeHtml(r.weight)}</strong></td>
+          <td>${escapeHtml(r.strategy)}</td>
+        </tr>`
+      )
+      .join("");
+
+    const roadHtml = mg.roadmap
+      .map(
+        (item) => `
+        <div class="roadmap-item">
+          <strong>${escapeHtml(item.step)}</strong>
+          <p>${escapeHtml(item.detail)}</p>
+        </div>`
+      )
+      .join("");
+
+    el.innerHTML = `
+      <div class="matrix-card">
+        <h2>Ma trận đề thi A2.2 chính thức (65 phút · 10 điểm) &amp; Chiến thuật đạt 10/10</h2>
+        <div class="matrix-table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Kỹ năng</th>
+                <th>Thời gian</th>
+                <th>Cấu trúc phần thi</th>
+                <th>Điểm số</th>
+                <th>Mẹo làm bài không mất điểm</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="roadmap-grid">${roadHtml}</div>
+      </div>`;
+  }
+
   function renderGuide() {
+    renderMatrixGuide();
     const container = document.getElementById("guide-container");
     container.innerHTML = DATA.guideUnits
       .map(
@@ -689,12 +870,10 @@
 
   /* -------------------- EVENT DELEGATION -------------------- */
   function bindEvents() {
-    // Top nav views
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    // Section tabs
     document.querySelectorAll(".step-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchSection(btn.dataset.section));
     });
@@ -709,7 +888,36 @@
       if (i < SECTIONS.length - 1) switchSection(SECTIONS[i + 1]);
     });
 
-    // Timer & Theme
+    // Exam switcher
+    const switcher = document.getElementById("exam-switcher");
+    if (switcher) {
+      switcher.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-switch-exam]");
+        if (!pill) return;
+        const nextId = pill.dataset.switchExam;
+        if (nextId === state.activeExamId) return;
+        state.activeExamId = nextId;
+        stopAudio();
+        saveState();
+        renderExamSwitcher();
+        document.getElementById("score-summary").classList.add("is-hidden");
+        renderAllExamSections();
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // Instant check toggle
+    const instantToggle = document.getElementById("instant-check-toggle");
+    if (instantToggle) {
+      instantToggle.checked = state.instantCheck;
+      instantToggle.addEventListener("change", () => {
+        state.instantCheck = instantToggle.checked;
+        saveState();
+        renderAllExamSections();
+      });
+    }
+
     document.getElementById("timer-toggle").addEventListener("click", toggleTimer);
     document.getElementById("timer-reset").addEventListener("click", resetTimer);
     document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -721,12 +929,15 @@
       } catch (_) {}
     });
 
-    // Submit & Reset Exam
     document.getElementById("submit-exam-btn").addEventListener("click", gradeExam);
     document.getElementById("reset-exam-btn").addEventListener("click", () => {
-      state.submitted = false;
-      state.answers = {};
-      state.playCounts = { L1: 0, L2: 0, L3: 0 };
+      const ex = getActiveExam();
+      state.submittedByExam[state.activeExamId] = false;
+      getActiveGradableQuestions().forEach((q) => {
+        delete state.answers[q.id];
+        delete state.checkedGaps[q.id];
+      });
+      if (ex) ex.listening.forEach((p) => { state.playCounts[p.id] = 0; });
       document.getElementById("score-summary").classList.add("is-hidden");
       saveState();
       renderAllExamSections();
@@ -736,7 +947,7 @@
 
     document.getElementById("strict-listening-toggle").addEventListener("change", renderListening);
 
-    // Drill filters, skill filters, shuffle & pagination
+    // Drill filters & pagination
     document.querySelectorAll('.filter-bar [data-unit]').forEach((chip) => {
       chip.addEventListener("click", () => {
         state.drillFilter = chip.dataset.unit;
@@ -795,7 +1006,7 @@
       renderMistakes();
     });
 
-    // Delegated clicks & inputs inside main
+    // Delegated change events (MCQ radios & Matching selects)
     document.getElementById("main-content").addEventListener("change", (e) => {
       const radio = e.target.closest('input[type="radio"]');
       if (radio) {
@@ -805,12 +1016,20 @@
 
         if (scope === "exam") {
           state.answers[qid] = val;
+          const qObj = getActiveGradableQuestions().find((x) => x.id === qid);
+          if (qObj && state.instantCheck && val !== qObj.answer) {
+            state.mistakes.add(qid);
+          }
           saveState();
-          // Update selected visual
-          const grid = radio.closest(".options-grid");
-          if (grid) {
-            grid.querySelectorAll(".opt-label").forEach((l) => l.classList.remove("is-selected"));
-            radio.closest(".opt-label").classList.add("is-selected");
+          const card = radio.closest(".q-item");
+          if (card && qObj && state.instantCheck) {
+            card.outerHTML = renderMcqItem(qObj, "exam", true);
+          } else {
+            const grid = radio.closest(".options-grid");
+            if (grid) {
+              grid.querySelectorAll(".opt-label").forEach((l) => l.classList.remove("is-selected"));
+              radio.closest(".opt-label").classList.add("is-selected");
+            }
           }
           updateProgress();
         } else {
@@ -828,13 +1047,26 @@
             if (scope === "mistake") renderMistakes();
           }
         }
+        return;
+      }
+
+      const matchSelect = e.target.closest("select[data-match-qid]");
+      if (matchSelect) {
+        const qid = matchSelect.dataset.matchQid;
+        state.answers[qid] = matchSelect.value;
+        saveState();
+        renderListening();
+        updateProgress();
       }
     });
 
+    // Delegated input events (Gap-fill & Essay)
     document.getElementById("main-content").addEventListener("input", (e) => {
       const gapInput = e.target.closest("input[data-gap-qid]");
       if (gapInput) {
-        state.answers[gapInput.dataset.gapQid] = gapInput.value;
+        const qid = gapInput.dataset.gapQid;
+        state.answers[qid] = gapInput.value;
+        if (state.checkedGaps[qid]) delete state.checkedGaps[qid];
         saveState();
         updateProgress();
         return;
@@ -846,8 +1078,8 @@
         saveState();
         const wc = countWords(text);
         const counter = document.getElementById("essay-word-counter");
-        counter.textContent = `Số từ: ${wc} / 80+`;
-        counter.classList.toggle("is-ok", wc >= 80);
+        counter.textContent = `Số từ: ${wc} / 50+`;
+        counter.classList.toggle("is-ok", wc >= 50);
 
         const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice);
         if (activePrompt) {
@@ -863,11 +1095,23 @@
       }
     });
 
+    // Delegated clicks (Play audio, transcript, check single gap, essay tabs, sample toggle)
     document.getElementById("main-content").addEventListener("click", (e) => {
+      const checkBtn = e.target.closest("[data-check-gap]");
+      if (checkBtn) {
+        const qid = checkBtn.dataset.checkGap;
+        state.checkedGaps[qid] = true;
+        if (state.currentSection === "listening") renderListening();
+        else if (state.currentSection === "reading") renderReading();
+        else if (state.currentSection === "writing") renderWriting();
+        return;
+      }
+
       const playBtn = e.target.closest("[data-play-part]");
       if (playBtn) {
         const pid = playBtn.dataset.playPart;
-        const part = DATA.listening.find((p) => p.id === pid);
+        const ex = getActiveExam();
+        const part = ex && ex.listening.find((p) => p.id === pid);
         if (part) playListeningPart(pid, part.script);
         return;
       }
@@ -881,9 +1125,9 @@
       if (transBtn) {
         const pid = transBtn.dataset.toggleTranscript;
         const strict = document.getElementById("strict-listening-toggle").checked;
-        if (strict && !state.submitted) {
+        if (strict && !isExamSubmitted()) {
           const st = document.getElementById(`audio-status-${pid}`);
-          if (st) st.textContent = "Transcript sẽ mở sau khi nộp bài (hoặc tắt giới hạn phòng thi ở cột trái).";
+          if (st) st.textContent = "Hãy bỏ tích 'Giới hạn nghe 2 lần' ở cột trái hoặc bấm Tổng kết để xem Transcript.";
           return;
         }
         const box = document.getElementById(`transcript-${pid}`);
@@ -912,6 +1156,7 @@
     loadState();
     initVoices();
     renderTimer();
+    renderExamSwitcher();
     renderAllExamSections();
     renderGuide();
     updateProgress();
