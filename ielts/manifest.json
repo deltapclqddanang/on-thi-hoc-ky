@@ -1,0 +1,18 @@
+{
+  "name": "IELTS 6.0 Coach Studio",
+  "short_name": "IELTS 6.0",
+  "description": "Lộ trình IELTS 4.0 lên 5.5–6.0+ trong 26 tuần (10:00–11:30 mỗi ngày) với AI Speaking Studio, Listening Lab và 60 thẻ từ vựng phân tầng.",
+  "start_url": "./?v=2",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f0",
+  "theme_color": "#c2410c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

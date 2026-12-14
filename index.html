@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Cổng Ôn Thi Học Kỳ — Database, Java OOP, Cấu Kiện &amp; A2.2</title>
+  <title>Cổng Học Tập &amp; Ôn Thi — IELTS 6.0, Database, Java OOP, Cấu Kiện &amp; A2.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
@@ -24,6 +24,8 @@
       --oop-soft: #e7effd;
       --ed: #0e7490;
       --ed-soft: #e0f2f7;
+      --ielts: #c2410c;
+      --ielts-soft: #ffedd5;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -40,6 +42,8 @@
         --oop-soft: rgba(96, 165, 250, 0.15);
         --ed: #22d3ee;
         --ed-soft: rgba(34, 211, 238, 0.15);
+        --ielts: #fb923c;
+        --ielts-soft: rgba(251, 146, 60, 0.16);
       }
     }
     * { box-sizing: border-box; }
@@ -91,6 +95,7 @@
     a.subject.is-a2:hover { border-color: var(--a2); }
     a.subject.is-oop:hover { border-color: var(--oop); }
     a.subject.is-ed:hover { border-color: var(--ed); }
+    a.subject.is-ielts:hover { border-color: var(--ielts); }
     .tag {
       align-self: flex-start;
       font-size: 0.74rem;
@@ -102,6 +107,7 @@
     .is-a2 .tag { background: var(--a2-soft); color: var(--a2); }
     .is-oop .tag { background: var(--oop-soft); color: var(--oop); }
     .is-ed .tag { background: var(--ed-soft); color: var(--ed); }
+    .is-ielts .tag { background: var(--ielts-soft); color: var(--ielts); }
     .subject h2 {
       margin: 0;
       font-family: "Newsreader", Georgia, serif;
@@ -120,6 +126,7 @@
     .is-a2 .cta { color: var(--a2); }
     .is-oop .cta { color: var(--oop); }
     .is-ed .cta { color: var(--ed); }
+    .is-ielts .cta { color: var(--ielts); }
     footer { margin-top: 22px; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
@@ -132,6 +139,13 @@
     </header>
 
     <div class="grid">
+      <a class="subject is-ielts" href="./ielts/?v=2">
+        <span class="tag">IELTS 6.0 · 26 TUẦN · 10:00–11:30 · AI SPEAKING + NGHE LAB + 60 THẺ</span>
+        <h2>IELTS 6.0 Coach Studio</h2>
+        <p>Lộ trình 6 tháng (<strong>4.0 → 5.5–6.0+</strong>) học mỗi ngày <strong>10:00–11:30</strong>: đồng hồ 90p, AI Speaking Studio (sóng âm, đo WPM, kiểm âm Xanh/Đỏ), 4 bài Nghe Cam 2 giọng, 60 thẻ từ vựng có giọng người thật (đã nạp vào Anki) &amp; lịch nhắc 09:55 (.ics).</p>
+        <span class="cta">Vào học IELTS 6.0 Studio →</span>
+      </a>
+
       <a class="subject is-db" href="./db/?v=13">
         <span class="tag">DATABASE · CH 1–4 · 250 CÂU EN · VI · THI 50 CÂU / 70P</span>
         <h2>Database Systems Studio (10đ)</h2>
