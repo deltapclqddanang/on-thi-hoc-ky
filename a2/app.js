@@ -35,9 +35,34 @@
     drillOrder: [],
     drillLimit: DRILL_PAGE_SIZE,
     drillAnswers: {},
+    activePart: "g1",
+    w1FormatFilter: "all",
+    partAnswers: {},
+    partCheckedGaps: {},
+    partPlayCounts: {},
     mistakes: new Set(),
     voices: []
   };
+
+  function getVocabGrammarPool() {
+    const extra = [];
+    (DATA.exams || []).forEach((ex) => {
+      (ex.grammar || []).forEach((q) => {
+        extra.push({ ...q, skill: q.skill || "grammar" });
+      });
+    });
+    return DRILL_BANK.concat(extra);
+  }
+
+  function getWritingPart1Pool() {
+    const list = [];
+    (DATA.exams || []).forEach((ex) => {
+      const fmt = ex.id === "exam1" ? "building" : ex.id === "exam2" ? "reordering" : "transformation";
+      (ex.writingPart1 || []).forEach((q) => list.push({ ...q, format: q.format || fmt }));
+    });
+    (DATA.writingExtra || []).forEach((q) => list.push(q));
+    return list;
+  }
 
   function getActiveExam() {
     return (DATA.exams || []).find((e) => e.id === state.activeExamId) || DATA.exams[0];
@@ -254,24 +279,27 @@
     });
   }
 
-  function playListeningPart(partId, scriptText) {
-    const strict = document.getElementById("strict-listening-toggle").checked;
-    const statusEl = document.getElementById(`audio-status-${partId}`);
+  function playListeningPart(partId, scriptText, freeMode) {
+    const strict = !freeMode && document.getElementById("strict-listening-toggle").checked;
+    const statusId = freeMode ? `part-audio-status-${partId}` : `audio-status-${partId}`;
+    const countId = freeMode ? `part-play-count-${partId}` : `play-count-${partId}`;
+    const countStore = freeMode ? state.partPlayCounts : state.playCounts;
+    const statusEl = document.getElementById(statusId);
     const submitted = isExamSubmitted();
 
-    if (strict && !submitted && (state.playCounts[partId] || 0) >= 2) {
-      statusEl.textContent = "Đã hết 2 lượt nghe chuẩn phòng thi (bỏ tích giới hạn ở cột trái nếu muốn nghe thêm).";
+    if (strict && !submitted && (countStore[partId] || 0) >= 2) {
+      if (statusEl) statusEl.textContent = "Đã hết 2 lượt nghe chuẩn phòng thi (bỏ tích giới hạn ở cột trái nếu muốn nghe thêm).";
       return;
     }
     if (!("speechSynthesis" in window)) {
-      statusEl.textContent = "Trình duyệt không hỗ trợ phát giọng nói. Hãy mở Transcript để luyện đọc.";
+      if (statusEl) statusEl.textContent = "Trình duyệt không hỗ trợ phát giọng nói. Hãy mở Transcript để luyện đọc.";
       return;
     }
 
     stopAudio();
-    state.playCounts[partId] = (state.playCounts[partId] || 0) + 1;
-    const countEl = document.getElementById(`play-count-${partId}`);
-    if (countEl) countEl.textContent = `Lượt nghe: ${state.playCounts[partId]}${strict && !submitted ? "/2" : ""}`;
+    countStore[partId] = (countStore[partId] || 0) + 1;
+    const countEl = document.getElementById(countId);
+    if (countEl) countEl.textContent = `Lượt nghe: ${countStore[partId]}${strict && !submitted ? "/2" : ""}`;
 
     const utter = new SpeechSynthesisUtterance(scriptText);
     const voiceIdx = parseInt(document.getElementById("tts-voice-select").value, 10);
@@ -283,16 +311,22 @@
     }
     utter.rate = parseFloat(document.getElementById("tts-rate-select").value) || 0.95;
 
-    statusEl.dataset.playing = "true";
-    statusEl.textContent = "Đang đọc bài nghe...";
+    if (statusEl) {
+      statusEl.dataset.playing = "true";
+      statusEl.textContent = "Đang đọc bài nghe...";
+    }
 
     utter.onend = () => {
-      statusEl.dataset.playing = "false";
-      statusEl.textContent = "Đã đọc xong đoạn nghe.";
+      if (statusEl) {
+        statusEl.dataset.playing = "false";
+        statusEl.textContent = "Đã đọc xong đoạn nghe.";
+      }
     };
     utter.onerror = () => {
-      statusEl.dataset.playing = "false";
-      statusEl.textContent = "Không thể phát giọng nói trên trình duyệt này.";
+      if (statusEl) {
+        statusEl.dataset.playing = "false";
+        statusEl.textContent = "Không thể phát giọng nói trên trình duyệt này.";
+      }
     };
     window.speechSynthesis.speak(utter);
   }
@@ -313,7 +347,12 @@
 
   function renderMcqItem(q, scopePrefix, instantCheck) {
     const inputName = `${scopePrefix}_${q.id}`;
-    const savedVal = scopePrefix === "exam" ? state.answers[q.id] : state.drillAnswers[q.id];
+    const savedVal =
+      scopePrefix === "exam"
+        ? state.answers[q.id]
+        : scopePrefix === "part"
+          ? state.partAnswers[q.id]
+          : state.drillAnswers[q.id];
     const submitted = scopePrefix === "exam" && isExamSubmitted();
     const reveal = submitted || (instantCheck && savedVal !== undefined);
 
@@ -705,10 +744,308 @@
       .join("");
   }
 
-  /* -------------------- DRILL (120 QUESTIONS + PAGINATION), MISTAKES, GUIDE -------------------- */
+  /* -------------------- 9-PART MATRIX PRACTICE HUB -------------------- */
+  function renderPartTip() {
+    const tipBox = document.getElementById("part-tip-box");
+    const info = DATA.partTips && DATA.partTips[state.activePart];
+    if (!tipBox || !info) return;
+    tipBox.innerHTML = `
+      <div class="part-tip-head">
+        <h3>${escapeHtml(info.title)}</h3>
+        <span class="ph-tag is-hot">${escapeHtml(info.badge)}</span>
+        <span class="ph-tag">${escapeHtml(info.weight)}</span>
+      </div>
+      <p>${escapeHtml(info.tip)}</p>`;
+  }
+
+  function renderPartGapItem(q) {
+    const val = state.partAnswers[q.id] || "";
+    const reveal = Boolean(state.partCheckedGaps[q.id]);
+    const ok = reveal ? isGapCorrect(val, q.accepted) : false;
+    const inputCls = reveal ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
+    const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+    return `
+      <article class="q-item" data-qid="${q.id}">
+        <div class="q-top">
+          <div class="q-badges">
+            <span class="q-unit">Unit ${q.unit}</span>
+            ${q.trap ? '<span class="q-trap-badge">Bẫy sâu</span>' : ""}
+          </div>
+        </div>
+        <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+        <div class="gap-row">
+          <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Nhập đáp án (≤ 3 từ / 1 số)..." data-part-gap-qid="${q.id}" aria-label="${escapeHtml(q.prompt)}" />
+          <button type="button" class="check-one-btn" data-check-part-gap="${q.id}">Kiểm tra</button>
+        </div>
+        <div class="${explainCls}">
+          <strong>${ok ? "Chính xác!" : `Đáp án chấp nhận: ${escapeHtml(q.displayAnswer)}`}</strong>
+          <div>${escapeHtml(q.explain)}</div>
+          <span class="explain-ref">${escapeHtml(q.ref)}</span>
+        </div>
+      </article>`;
+  }
+
+  function renderPartMatchingBlock(part) {
+    const poolHtml = (part.matchOptions || [])
+      .map((opt) => `<div class="match-pool-item"><strong>${escapeHtml(opt.code)}.</strong> ${escapeHtml(opt.label)}</div>`)
+      .join("");
+    const qsHtml = part.questions
+      .map((q) => {
+        const val = state.partAnswers[q.id] || "";
+        const reveal = Boolean(val);
+        const ok = val === q.answerCode;
+        const selCls = reveal ? `match-select ${ok ? "is-correct" : "is-wrong"}` : "match-select";
+        const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+        const matchLabel = (part.matchOptions || []).find((m) => m.code === q.answerCode);
+        const ansText = matchLabel ? `${q.answerCode}. ${matchLabel.label}` : q.answerCode;
+        const opts = [
+          `<option value="">-- Chọn hoạt động phù hợp (A–G) --</option>`,
+          ...(part.matchOptions || []).map(
+            (opt) => `<option value="${opt.code}" ${val === opt.code ? "selected" : ""}>${opt.code}. ${escapeHtml(opt.label)}</option>`
+          )
+        ].join("");
+        return `
+          <article class="q-item" data-qid="${q.id}">
+            <div class="q-top">
+              <div class="q-badges">
+                <span class="q-unit">Unit ${q.unit}</span>
+                ${q.trap ? '<span class="q-trap-badge">Bẫy sâu</span>' : ""}
+              </div>
+            </div>
+            <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+            <div class="match-row">
+              <select class="${selCls}" data-part-match-qid="${q.id}" aria-label="${escapeHtml(q.prompt)}">${opts}</select>
+            </div>
+            <div class="${explainCls}">
+              <strong>${ok ? "Chính xác!" : `Đáp án đúng: ${escapeHtml(ansText)}`}</strong>
+              <div>${escapeHtml(q.explain)}</div>
+              <span class="explain-ref">${escapeHtml(q.ref)}</span>
+            </div>
+          </article>`;
+      })
+      .join("");
+    return `
+      <div class="match-box">
+        <p class="match-box-title">Bảng lựa chọn nối thông tin (A–G — có 2 phương án thừa):</p>
+        <div class="match-pool">${poolHtml}</div>
+      </div>
+      <div class="question-list">${qsHtml}</div>`;
+  }
+
+  function renderPartPractice() {
+    document.querySelectorAll("#part-hub-nav .part-hub-btn").forEach((b) => {
+      const active = b.dataset.part === state.activePart;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+
+    renderPartTip();
+
+    const g1Controls = document.getElementById("drill-g1-controls");
+    const drillCont = document.getElementById("drill-container");
+    const moreWrap = document.getElementById("drill-more-wrap");
+    const shuffleBtn = document.getElementById("shuffle-drill-btn");
+    const statsEl = document.getElementById("drill-stats");
+    const stage = document.getElementById("part-stage");
+
+    const isG1 = state.activePart === "g1";
+    if (g1Controls) g1Controls.classList.toggle("is-hidden", !isG1);
+    if (drillCont) drillCont.classList.toggle("is-hidden", !isG1);
+    if (moreWrap && !isG1) moreWrap.classList.add("is-hidden");
+    if (shuffleBtn) shuffleBtn.classList.toggle("is-hidden", !isG1);
+    if (stage) stage.classList.toggle("is-hidden", isG1);
+
+    if (isG1) {
+      renderDrill();
+      return;
+    }
+
+    const exams = DATA.exams || [];
+
+    if (state.activePart === "l1" || state.activePart === "l2" || state.activePart === "l3") {
+      const idx = state.activePart === "l1" ? 0 : state.activePart === "l2" ? 1 : 2;
+      if (statsEl) statsEl.textContent = `Tổng hợp: ${exams.length} bài Nghe (15 câu)`;
+      stage.innerHTML = exams
+        .map((ex, eIdx) => {
+          const part = ex.listening[idx];
+          if (!part) return "";
+          const bodyHtml =
+            part.type === "matching"
+              ? renderPartMatchingBlock(part)
+              : `<div class="question-list">${part.questions
+                  .map((q) => (part.type === "gap" ? renderPartGapItem(q) : renderMcqItem(q, "part", true)))
+                  .join("")}</div>`;
+          return `
+            <div class="part-exam-group">
+              <span class="part-group-badge">Trích từ Đề ${eIdx + 1}: ${escapeHtml(ex.shortLabel)}</span>
+              <div class="part-header">
+                <h3>${escapeHtml(part.title)}</h3>
+                <span class="part-rule">${escapeHtml(part.rule)}</span>
+              </div>
+              <div class="audio-bar">
+                <div class="audio-left">
+                  <button type="button" class="btn-primary" data-play-part-practice="${part.id}">▶ Phát bài nghe</button>
+                  <button type="button" class="btn-subtle" data-stop-audio>■ Dừng</button>
+                  <span class="mono" id="part-play-count-${part.id}" style="font-size:0.8rem;color:var(--ink-muted)">Lượt nghe: ${state.partPlayCounts[part.id] || 0}</span>
+                </div>
+                <div class="audio-left">
+                  <span class="audio-status" id="part-audio-status-${part.id}">Chế độ tự ôn (nghe &amp; xem Transcript tự do)</span>
+                  <button type="button" class="btn-subtle" data-toggle-part-transcript="${part.id}">Hiện / Ẩn Transcript</button>
+                </div>
+              </div>
+              <div class="transcript-box is-hidden" id="part-transcript-${part.id}">
+                <strong>Lời thoại (Transcript):</strong>
+                <p>${escapeHtml(part.script)}</p>
+              </div>
+              ${bodyHtml}
+            </div>`;
+        })
+        .join("");
+      return;
+    }
+
+    if (state.activePart === "r2" || state.activePart === "r3" || state.activePart === "r4") {
+      const idx = state.activePart === "r2" ? 0 : state.activePart === "r3" ? 1 : 2;
+      const totalQ = exams.reduce((s, ex) => s + ((ex.reading[idx] && ex.reading[idx].questions.length) || 0), 0);
+      if (statsEl) statsEl.textContent = `Tổng hợp: ${exams.length} bài Đọc (${totalQ} câu)`;
+      stage.innerHTML = exams
+        .map((ex, eIdx) => {
+          const part = ex.reading[idx];
+          if (!part) return "";
+          const paras = part.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+          const qsHtml = part.questions
+            .map((q) => (part.type === "gap" ? renderPartGapItem(q) : renderMcqItem(q, "part", true)))
+            .join("");
+          return `
+            <div class="part-exam-group">
+              <span class="part-group-badge">Trích từ Đề ${eIdx + 1}: ${escapeHtml(ex.shortLabel)}</span>
+              <div class="part-header">
+                <h3>${escapeHtml(part.title)}</h3>
+                <span class="part-rule">${escapeHtml(part.rule)}</span>
+              </div>
+              <div class="reading-passage">
+                <h4>${escapeHtml(part.passageTitle)}</h4>
+                ${paras}
+              </div>
+              <div class="question-list">${qsHtml}</div>
+            </div>`;
+        })
+        .join("");
+      return;
+    }
+
+    if (state.activePart === "w1") {
+      const allW1 = getWritingPart1Pool();
+      const filteredW1 = state.w1FormatFilter === "all"
+        ? allW1
+        : allW1.filter((q) => q.format === state.w1FormatFilter);
+      if (statsEl) statsEl.textContent = `Hiển thị: ${filteredW1.length} / ${allW1.length} câu Viết`;
+
+      const counts = {
+        all: allW1.length,
+        building: allW1.filter((q) => q.format === "building").length,
+        reordering: allW1.filter((q) => q.format === "reordering").length,
+        transformation: allW1.filter((q) => q.format === "transformation").length
+      };
+
+      const cardsHtml = filteredW1
+        .map((q, idx) => {
+          const val = state.partAnswers[q.id] || "";
+          const reveal = Boolean(state.partCheckedGaps[q.id]);
+          const ok = reveal ? isGapCorrect(val, q.accepted) : false;
+          const inputCls = reveal ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
+          const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+          return `
+            <article class="q-item" data-qid="${q.id}">
+              <div class="q-top">
+                <div class="q-badges">
+                  <span class="q-num">Câu ${idx + 1}</span>
+                  <span class="q-unit">Unit ${q.unit}</span>
+                  <span class="q-trap-badge">${escapeHtml(q.kind)}</span>
+                </div>
+              </div>
+              <div class="cue-box">${escapeHtml(q.cue).replace(/\n/g, "<br>")}</div>
+              <div class="gap-row">
+                <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Viết câu hoàn chỉnh rồi bấm Kiểm tra..." data-part-gap-qid="${q.id}" aria-label="Câu viết ${idx + 1}" />
+                <button type="button" class="check-one-btn" data-check-part-gap="${q.id}">Kiểm tra</button>
+              </div>
+              <div class="${explainCls}">
+                <strong>${ok ? "Chính xác!" : `Đáp án chuẩn: ${escapeHtml(q.displayAnswer)}`}</strong>
+                <div>${escapeHtml(q.explain)}</div>
+                <span class="explain-ref">${escapeHtml(q.ref)}</span>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      stage.innerHTML = `
+        <div class="filter-panel">
+          <div class="filter-bar chip-scroll" role="toolbar" aria-label="Lọc 3 dạng viết câu">
+            <button type="button" class="chip ${state.w1FormatFilter === "all" ? "is-active" : ""}" data-w1-fmt="all">Tất cả 3 dạng (${counts.all})</button>
+            <button type="button" class="chip ${state.w1FormatFilter === "building" ? "is-active" : ""}" data-w1-fmt="building">1. Sentence Building (${counts.building})</button>
+            <button type="button" class="chip ${state.w1FormatFilter === "reordering" ? "is-active" : ""}" data-w1-fmt="reordering">2. Word Reordering (${counts.reordering})</button>
+            <button type="button" class="chip ${state.w1FormatFilter === "transformation" ? "is-active" : ""}" data-w1-fmt="transformation">3. Sentence Transformation (${counts.transformation})</button>
+          </div>
+        </div>
+        <div class="part-exam-group"><div class="question-list">${cardsHtml}</div></div>`;
+      return;
+    }
+
+    if (state.activePart === "w2") {
+      if (statsEl) statsEl.textContent = "5 Chủ đề viết >= 50 từ · Kèm khung học thuộc";
+      const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice) || DATA.writingPart2[0];
+      const essayText = state.essays[activePrompt.id] || "";
+      const wc = countWords(essayText);
+
+      const tabsHtml = DATA.writingPart2
+        .map(
+          (p) =>
+            `<button type="button" class="chip ${p.id === activePrompt.id ? "is-active" : ""}" data-part-essay-tab="${p.id}">${escapeHtml(p.title)}</button>`
+        )
+        .join("");
+
+      const tplHtml = (activePrompt.template || []).length
+        ? `<div class="template-box">
+             <h4>Khung dàn ý 4 câu học thuộc nhanh (viết 65–85 từ là đạt tối đa):</h4>
+             <ul>${activePrompt.template.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>
+             ${(activePrompt.keyVocab || []).length ? `<div class="vocab-pills">${activePrompt.keyVocab.map((v) => `<span class="vocab-pill">${escapeHtml(v)}</span>`).join("")}</div>` : ""}
+           </div>`
+        : "";
+
+      const rubricHtml = activePrompt.rubric
+        .map((r) => {
+          const met = r.check(essayText, wc);
+          return `<div class="rubric-item ${met ? "is-met" : ""}" data-part-rubric-id="${r.id}">${met ? "✓" : "○"} ${escapeHtml(r.label)}</div>`;
+        })
+        .join("");
+
+      stage.innerHTML = `
+        <div class="part-exam-group">
+          <div class="prompt-tabs chip-scroll">${tabsHtml}</div>
+          <div class="essay-prompt-box"><strong>Yêu cầu đề bài:</strong> ${escapeHtml(activePrompt.instruction)}</div>
+          ${tplHtml}
+          <textarea class="essay-area" id="part-essay-textarea" placeholder="Luyện viết theo khung 4 câu phía trên tại đây (ít nhất 50 từ)...">${escapeHtml(essayText)}</textarea>
+          <div class="essay-toolbar">
+            <span class="word-counter ${wc >= 50 ? "is-ok" : ""}" id="part-essay-word-counter">Số từ: ${wc} / 50+</span>
+            <button type="button" class="btn-subtle" id="part-toggle-sample-btn">Xem / Ẩn Bài mẫu Band 10</button>
+          </div>
+          <div class="rubric-list">${rubricHtml}</div>
+          <div class="sample-box is-hidden" id="part-essay-sample-box">
+            <strong>Bài mẫu tham khảo (Band 10):</strong>
+            <p style="white-space:pre-line;margin:8px 0">${escapeHtml(activePrompt.sample)}</p>
+            <div style="color:var(--ink-secondary);font-size:0.85rem;border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:10px">
+              <strong>Phân tích cấu trúc ăn điểm:</strong> ${escapeHtml(activePrompt.sampleNotes)}
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
+  /* -------------------- DRILL G1 (156 QUESTIONS + PAGINATION), MISTAKES, GUIDE -------------------- */
   function renderDrill() {
     const container = document.getElementById("drill-container");
     const moreWrap = document.getElementById("drill-more-wrap");
+    const poolSize = state.drillOrder.length || getVocabGrammarPool().length;
     const filtered = state.drillOrder.filter((q) => {
       if (state.drillFilter === "hard" && !q.trap) return false;
       if (state.drillFilter !== "all" && state.drillFilter !== "hard" && String(q.unit) !== String(state.drillFilter)) return false;
@@ -721,8 +1058,8 @@
     if (statsEl) {
       statsEl.textContent =
         visible.length < filtered.length
-          ? `Hiện ${visible.length} / ${filtered.length} câu (tổng ${DRILL_BANK.length})`
-          : `Đang hiển thị: ${filtered.length} / ${DRILL_BANK.length} câu`;
+          ? `Hiện ${visible.length} / ${filtered.length} câu (tổng ${poolSize})`
+          : `Đang hiển thị: ${filtered.length} / ${poolSize} câu`;
     }
 
     if (!filtered.length) {
@@ -848,7 +1185,7 @@
     document.querySelectorAll(".view-panel").forEach((p) => {
       p.classList.toggle("is-active", p.id === `view-${viewName}`);
     });
-    if (viewName === "drill") renderDrill();
+    if (viewName === "drill") renderPartPractice();
     if (viewName === "mistakes") renderMistakes();
   }
 
@@ -947,6 +1284,18 @@
 
     document.getElementById("strict-listening-toggle").addEventListener("change", renderListening);
 
+    // 9-Part Hub Navigation
+    const partNav = document.getElementById("part-hub-nav");
+    if (partNav) {
+      partNav.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-part]");
+        if (!btn) return;
+        state.activePart = btn.dataset.part;
+        stopAudio();
+        renderPartPractice();
+      });
+    }
+
     // Drill filters & pagination
     document.querySelectorAll('.filter-bar [data-unit]').forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -969,7 +1318,7 @@
     const shuffleBtn = document.getElementById("shuffle-drill-btn");
     if (shuffleBtn) {
       shuffleBtn.addEventListener("click", () => {
-        state.drillOrder = shuffle(DRILL_BANK);
+        state.drillOrder = shuffle(getVocabGrammarPool());
         state.drillLimit = DRILL_PAGE_SIZE;
         renderDrill();
       });
@@ -986,7 +1335,7 @@
     const showAllBtn = document.getElementById("drill-show-all");
     if (showAllBtn) {
       showAllBtn.addEventListener("click", () => {
-        state.drillLimit = DRILL_BANK.length;
+        state.drillLimit = state.drillOrder.length;
         renderDrill();
       });
     }
@@ -1032,6 +1381,16 @@
             }
           }
           updateProgress();
+        } else if (scope === "part") {
+          state.partAnswers[qid] = val;
+          const qObj = getAllMcqQuestions().find((x) => x.id === qid);
+          if (qObj) {
+            if (val !== qObj.answer) state.mistakes.add(qid);
+            saveState();
+            updateProgress();
+            const card = radio.closest(".q-item");
+            if (card) card.outerHTML = renderMcqItem(qObj, "part", true);
+          }
         } else {
           state.drillAnswers[qid] = val;
           const qObj = getAllMcqQuestions().find((x) => x.id === qid);
@@ -1050,6 +1409,13 @@
         return;
       }
 
+      const partMatchSelect = e.target.closest("select[data-part-match-qid]");
+      if (partMatchSelect) {
+        state.partAnswers[partMatchSelect.dataset.partMatchQid] = partMatchSelect.value;
+        renderPartPractice();
+        return;
+      }
+
       const matchSelect = e.target.closest("select[data-match-qid]");
       if (matchSelect) {
         const qid = matchSelect.dataset.matchQid;
@@ -1062,6 +1428,14 @@
 
     // Delegated input events (Gap-fill & Essay)
     document.getElementById("main-content").addEventListener("input", (e) => {
+      const partGapInput = e.target.closest("input[data-part-gap-qid]");
+      if (partGapInput) {
+        const qid = partGapInput.dataset.partGapQid;
+        state.partAnswers[qid] = partGapInput.value;
+        if (state.partCheckedGaps[qid]) delete state.partCheckedGaps[qid];
+        return;
+      }
+
       const gapInput = e.target.closest("input[data-gap-qid]");
       if (gapInput) {
         const qid = gapInput.dataset.gapQid;
@@ -1072,19 +1446,23 @@
         return;
       }
 
-      if (e.target.id === "essay-textarea") {
+      if (e.target.id === "essay-textarea" || e.target.id === "part-essay-textarea") {
+        const isPart = e.target.id === "part-essay-textarea";
         const text = e.target.value;
         state.essays[state.essayChoice] = text;
         saveState();
         const wc = countWords(text);
-        const counter = document.getElementById("essay-word-counter");
-        counter.textContent = `Số từ: ${wc} / 50+`;
-        counter.classList.toggle("is-ok", wc >= 50);
+        const counter = document.getElementById(isPart ? "part-essay-word-counter" : "essay-word-counter");
+        if (counter) {
+          counter.textContent = `Số từ: ${wc} / 50+`;
+          counter.classList.toggle("is-ok", wc >= 50);
+        }
 
         const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice);
         if (activePrompt) {
+          const attr = isPart ? "data-part-rubric-id" : "data-rubric-id";
           activePrompt.rubric.forEach((r) => {
-            const el = document.querySelector(`[data-rubric-id="${r.id}"]`);
+            const el = document.querySelector(`[${attr}="${r.id}"]`);
             if (el) {
               const met = r.check(text, wc);
               el.classList.toggle("is-met", met);
@@ -1097,6 +1475,53 @@
 
     // Delegated clicks (Play audio, transcript, check single gap, essay tabs, sample toggle)
     document.getElementById("main-content").addEventListener("click", (e) => {
+      const partFmtChip = e.target.closest("[data-w1-fmt]");
+      if (partFmtChip) {
+        state.w1FormatFilter = partFmtChip.dataset.w1Fmt;
+        renderPartPractice();
+        return;
+      }
+
+      const checkPartBtn = e.target.closest("[data-check-part-gap]");
+      if (checkPartBtn) {
+        state.partCheckedGaps[checkPartBtn.dataset.checkPartGap] = true;
+        renderPartPractice();
+        return;
+      }
+
+      const playPartBtn = e.target.closest("[data-play-part-practice]");
+      if (playPartBtn) {
+        const pid = playPartBtn.dataset.playPartPractice;
+        let foundPart = null;
+        (DATA.exams || []).forEach((ex) => {
+          const p = (ex.listening || []).find((x) => x.id === pid);
+          if (p) foundPart = p;
+        });
+        if (foundPart) playListeningPart(pid, foundPart.script, true);
+        return;
+      }
+
+      const transPartBtn = e.target.closest("[data-toggle-part-transcript]");
+      if (transPartBtn) {
+        const box = document.getElementById(`part-transcript-${transPartBtn.dataset.togglePartTranscript}`);
+        if (box) box.classList.toggle("is-hidden");
+        return;
+      }
+
+      const partEssayTab = e.target.closest("[data-part-essay-tab]");
+      if (partEssayTab) {
+        state.essayChoice = partEssayTab.dataset.partEssayTab;
+        saveState();
+        renderPartPractice();
+        return;
+      }
+
+      if (e.target.id === "part-toggle-sample-btn") {
+        const box = document.getElementById("part-essay-sample-box");
+        if (box) box.classList.toggle("is-hidden");
+        return;
+      }
+
       const checkBtn = e.target.closest("[data-check-gap]");
       if (checkBtn) {
         const qid = checkBtn.dataset.checkGap;
@@ -1152,7 +1577,7 @@
 
   /* -------------------- BOOT -------------------- */
   function init() {
-    state.drillOrder = DRILL_BANK.slice();
+    state.drillOrder = getVocabGrammarPool();
     loadState();
     initVoices();
     renderTimer();

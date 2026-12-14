@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Luyện Thi Tiếng Anh A2.2 — ĐH Đà Nẵng (Ma Trận 65 Phút · 3 Đề + 120 Câu)</title>
+  <title>Luyện Thi Tiếng Anh A2.2 — ĐH Đà Nẵng (3 Đề 65p · Ôn 9 Phần · 285 Câu)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261214-11" />
+  <link rel="stylesheet" href="styles.css?v=20261214-12" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua điều hướng, vào nội dung chính</a>
@@ -17,7 +17,7 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand">
-        <a class="home-back" href="../?v=11" title="Về cổng chọn môn" aria-label="Về cổng chọn môn">
+        <a class="home-back" href="../?v=12" title="Về cổng chọn môn" aria-label="Về cổng chọn môn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           <span>Cổng</span>
         </a>
@@ -30,7 +30,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">A2.2 Studio</span>
-          <span class="brand-sub">Life 2E (Unit 7–12) · 3 Đề 65p chuẩn ma trận + 120 câu bẫy</span>
+          <span class="brand-sub">Life 2E (Unit 7–12) · 3 Đề 65p + Ôn 9 phần ma trận (285 câu)</span>
         </div>
       </div>
 
@@ -41,7 +41,7 @@
         </button>
         <button type="button" class="nav-tab" data-view="drill">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>120 Câu</span>
+          <span>Ôn từng phần</span>
         </button>
         <button type="button" class="nav-tab" data-view="mistakes">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -238,31 +238,81 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 2: 120-QUESTION UNIT TRAP DRILL ================= -->
-    <section id="view-drill" class="view-panel" aria-label="Ngân hàng 120 câu luyện theo Unit">
+    <!-- ================= VIEW 2: 9-PART MATRIX PRACTICE HUB ================= -->
+    <section id="view-drill" class="view-panel" aria-label="Ôn tập chuyên sâu 9 phần ma trận">
       <div class="centered-wrap">
         <div class="page-head">
           <div>
-            <p class="section-tag">NGÂN HÀNG 120 CÂU (20 CÂU/UNIT) · LỌC TỪ SACHA2.PDF</p>
-            <h1>Luyện Bẫy Theo Từng Unit (Unit 7 – Unit 12)</h1>
-            <p class="section-desc">Trích lọc toàn bộ Review (tr. 92–152), Grammar Practice (tr. 170–181), Irregular Verbs (tr. 182), Collocations &amp; Real life. Chấm tức thì ngay khi chọn.</p>
+            <p class="section-tag">TRUNG TÂM ÔN TẬP 9/9 PHẦN MA TRẬN · CHẤM TỨC THÌ · ĐỦ ĐÁP ÁN</p>
+            <h1>Ôn Tập Từng Phần Theo Đúng Ma Trận 65 Phút</h1>
+            <p class="section-desc">Chọn 1 trong <strong>9 phần thi</strong> dưới đây để luyện dứt điểm từng kỹ năng: 3 phần Nghe (mở Transcript tự do), 156 câu TV–NP, 3 phần Đọc, 30 câu Viết 3 dạng &amp; 5 khung bài viết ≥ 50 từ.</p>
           </div>
           <div class="head-actions">
-            <div class="stat-pill mono" id="drill-stats">Đang hiển thị: 120 câu</div>
+            <div class="stat-pill mono" id="drill-stats">Đang xem: TV-NP P1</div>
             <button type="button" class="btn-subtle" id="shuffle-drill-btn">Trộn câu hỏi</button>
           </div>
         </div>
 
-        <div class="filter-panel">
+        <div class="part-hub-grid" id="part-hub-nav" role="tablist" aria-label="Chọn 9 phần ôn tập ma trận">
+          <button type="button" class="part-hub-btn" data-part="l1" role="tab" aria-selected="false">
+            <span class="ph-tag">Nghe · 0.5đ</span>
+            <strong>Nghe P1 (A/B/C)</strong>
+            <small>15 câu · Nghe 2 lần</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="l2" role="tab" aria-selected="false">
+            <span class="ph-tag">Nghe · 0.5đ</span>
+            <strong>Nghe P2 (Bảng)</strong>
+            <small>15 chỗ trống</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="l3" role="tab" aria-selected="false">
+            <span class="ph-tag">Nghe · 0.5đ</span>
+            <strong>Nghe P3 (T/F &amp; Nối)</strong>
+            <small>15 câu · Matching</small>
+          </button>
+          <button type="button" class="part-hub-btn is-active" data-part="g1" role="tab" aria-selected="true">
+            <span class="ph-tag is-hot">TV–NP · 2.4đ</span>
+            <strong>TV–NP P1 (A/B/C)</strong>
+            <small>156 câu Unit 7–12</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="r2" role="tab" aria-selected="false">
+            <span class="ph-tag is-hot">Đọc · 1.0đ</span>
+            <strong>Đọc P2 (Biểu mẫu)</strong>
+            <small>15 chỗ trống</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="r3" role="tab" aria-selected="false">
+            <span class="ph-tag is-hot">Đọc · 1.2đ</span>
+            <strong>Đọc P3 (Đúng/Sai)</strong>
+            <small>18 câu · 150–200t</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="r4" role="tab" aria-selected="false">
+            <span class="ph-tag is-hot">Đọc · 1.4đ</span>
+            <strong>Đọc P4 (A/B/C)</strong>
+            <small>21 câu · 150–200t</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="w1" role="tab" aria-selected="false">
+            <span class="ph-tag">Viết · 1.0đ</span>
+            <strong>Viết P1 (3 dạng)</strong>
+            <small>30 câu (10/10/10)</small>
+          </button>
+          <button type="button" class="part-hub-btn" data-part="w2" role="tab" aria-selected="false">
+            <span class="ph-tag">Viết · 1.5đ</span>
+            <strong>Viết P2 (≥ 50 từ)</strong>
+            <small>5 khung &amp; bài mẫu</small>
+          </button>
+        </div>
+
+        <div id="part-tip-box" class="part-tip-banner"></div>
+
+        <div class="filter-panel" id="drill-g1-controls">
           <div class="filter-bar chip-scroll" role="toolbar" aria-label="Lọc theo Unit">
-            <button type="button" class="chip is-active" data-unit="all">Tất cả (120)</button>
+            <button type="button" class="chip is-active" data-unit="all">Tất cả (156)</button>
             <button type="button" class="chip" data-unit="hard">Chỉ Bẫy Sâu</button>
-            <button type="button" class="chip" data-unit="7">Unit 7 (20)</button>
-            <button type="button" class="chip" data-unit="8">Unit 8 (20)</button>
-            <button type="button" class="chip" data-unit="9">Unit 9 (20)</button>
-            <button type="button" class="chip" data-unit="10">Unit 10 (20)</button>
-            <button type="button" class="chip" data-unit="11">Unit 11 (20)</button>
-            <button type="button" class="chip" data-unit="12">Unit 12 (20)</button>
+            <button type="button" class="chip" data-unit="7">Unit 7</button>
+            <button type="button" class="chip" data-unit="8">Unit 8</button>
+            <button type="button" class="chip" data-unit="9">Unit 9</button>
+            <button type="button" class="chip" data-unit="10">Unit 10</button>
+            <button type="button" class="chip" data-unit="11">Unit 11</button>
+            <button type="button" class="chip" data-unit="12">Unit 12</button>
           </div>
           <div class="filter-bar chip-scroll" id="skill-filter-bar" role="toolbar" aria-label="Lọc theo kỹ năng">
             <button type="button" class="chip is-active" data-skill="all">Mọi dạng</button>
@@ -272,6 +322,7 @@
           </div>
         </div>
 
+        <div id="part-stage"></div>
         <div id="drill-container" class="question-list"></div>
         <div id="drill-more-wrap" class="load-more-wrap is-hidden">
           <button type="button" class="btn-primary" id="drill-load-more">Xem thêm 20 câu</button>
@@ -315,11 +366,12 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
   </button>
 
-  <script src="exam_set_1.js?v=20261214-11"></script>
-  <script src="exam_set_2.js?v=20261214-11"></script>
-  <script src="exam_set_3.js?v=20261214-11"></script>
-  <script src="data.js?v=20261214-11"></script>
-  <script src="drill_bank.js?v=20261214-11"></script>
-  <script src="app.js?v=20261214-11"></script>
+  <script src="exam_set_1.js?v=20261214-12"></script>
+  <script src="exam_set_2.js?v=20261214-12"></script>
+  <script src="exam_set_3.js?v=20261214-12"></script>
+  <script src="writing_drill.js?v=20261214-12"></script>
+  <script src="data.js?v=20261214-12"></script>
+  <script src="drill_bank.js?v=20261214-12"></script>
+  <script src="app.js?v=20261214-12"></script>
 </body>
 </html>

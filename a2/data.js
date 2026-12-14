@@ -10,6 +10,65 @@ window.EXAM_DATA = {
     window.A2_EXAM_3
   ].filter(Boolean),
 
+  writingExtra: window.A2_WRITING_EXTRA || [],
+
+  partTips: {
+    l1: {
+      title: "Nghe Phần 1 — 5 thông báo / hội thoại (A, B, C)",
+      badge: "5 câu × 0.1 = 0.5đ",
+      weight: "Nghe 2 lần · 15 câu tổng hợp từ 3 đề",
+      tip: "Lần nghe 1: Đừng chọn vội đáp án đầu tiên nghe thấy! Các câu A2.2 thường có bẫy tự đính chính ('Actually, wait...', 'not E... it's A', 'Platform 2 → Platform 4', 'can't vs don't have to'). Lần nghe 2: Xác nhận lại phương án chốt cuối cùng."
+    },
+    l2: {
+      title: "Nghe Phần 2 — Điền 5 chỗ trống vào biểu bảng (Gap-Fill)",
+      badge: "5 câu × 0.1 = 0.5đ",
+      weight: "Nghe 2 lần · 15 chỗ trống từ 3 biểu bảng",
+      tip: "Đọc trước nhãn của cả 5 dòng để đoán loại từ cần điền (ngày tháng, giờ giấc, giá tiền, vật dụng). Luôn kiểm tra giới hạn KHÔNG QUÁ 3 TỪ và/hoặc 1 CON SỐ, chú ý số nhiều ('trees', 'kilometres') và đơn vị (VND, dong)."
+    },
+    l3: {
+      title: "Nghe Phần 3 — True / False & Matching (Nối nhân vật)",
+      badge: "5 câu × 0.1 = 0.5đ",
+      weight: "Nghe 2 lần · 2 bài T/F + 1 bài Matching A–G",
+      tip: "Với True/False: Cảnh giác từ nối tương phản ('Instead of...', 'However...', 'Actually, no') và bẫy 'I don't think... will'. Với Matching: Đọc hết 7 lựa chọn A–G trước khi bấm phát; gạch bỏ phương án người nói phủ nhận ('I'm not really into museums')."
+    },
+    g1: {
+      title: "Từ vựng & Ngữ pháp Phần 1 — Trắc nghiệm 3 lựa chọn (A, B, C)",
+      badge: "12 câu × 0.2 = 2.4đ",
+      weight: "156 câu (120 bẫy sách + 36 câu trong 3 đề)",
+      tip: "Mỗi câu ở phần này gấp ĐÔI điểm 1 câu Nghe! Ôn sạch 7 nhóm bẫy chí mạng: (1) State verbs không chia -ing, (2) Quá khứ của have got là had, (3) lend vs borrow, (4) to+V chỉ mục đích & sense verb + Adj, (5) Present Perfect vs Past Simple, (6) can't ≠ don't have to & nothing/anything, (7) I don't think... will & mạo từ the."
+    },
+    r2: {
+      title: "Đọc Phần 2 — Điền biểu mẫu dạng ghi chú (Gap-Fill)",
+      badge: "5 câu × 0.2 = 1.0đ",
+      weight: "15 chỗ trống từ 3 biểu mẫu du lịch / CLB / khách sạn",
+      tip: "Dùng kỹ năng Scan tìm từ khóa (tên riêng, giờ, tiền, ngày). Cẩn thận bẫy hai con số gần nhau trong cùng một đoạn (giờ mở cửa vs giờ diễn ra chính, giá vé thường vs giá sinh viên, ngày nhận phòng vs ngày trả phòng)."
+    },
+    r3: {
+      title: "Đọc Phần 3 — Bài đọc 150–200 từ (True / False)",
+      badge: "6 câu × 0.2 = 1.2đ",
+      weight: "18 câu Đúng/Sai từ 3 bài đọc chuẩn độ dài",
+      tip: "Luôn tìm đúng câu dẫn chứng trong đoạn văn trước khi chọn True/False. Đề thi rất hay biến đổi từ đồng nghĩa (96 volunteers → nearly 100 people; costs nothing → don't have to pay) hoặc cài bẫy từ cực đoan (every, always, all year round)."
+    },
+    r4: {
+      title: "Đọc Phần 4 — Bài đọc 150–200 từ (Trắc nghiệm A, B, C)",
+      badge: "7 câu × 0.2 = 1.4đ",
+      weight: "21 câu A/B/C từ 3 bài đọc chuẩn độ dài",
+      tip: "Đọc câu hỏi trước để định vị đoạn văn. Với câu hỏi nghĩa từ vựng trong ngữ cảnh, đọc kỹ câu ngay trước và sau từ đó. Với câu hỏi ý chính (Main message), loại bỏ các đáp án cực đoan hoặc chỉ nhắc 1 chi tiết phụ."
+    },
+    w1: {
+      title: "Viết Phần 1 — Đủ 3 Dạng Viết Câu (Building · Reordering · Transformation)",
+      badge: "5 câu × 0.2 = 1.0đ",
+      weight: "30 câu luyện chuyên sâu (10 câu mỗi dạng)",
+      tip: "Phân biệt rõ 3 luật chơi để không mất điểm oan: (1) Sentence Building: giữ đúng trật tự từ, nhớ thêm mạo từ a/an/the, giới từ by/at/for/to và chia thì; (2) Word Reordering: xếp đủ toàn bộ từ cho sẵn, không tự thêm bớt; (3) Transformation: viết lại không đổi nghĩa, bắt buộc giữ đúng từ khóa trong ngoặc."
+    },
+    w2: {
+      title: "Viết Phần 2 — Email / Đoạn văn >= 50 từ (5 Chủ đề Ma Trận)",
+      badge: "1.5 điểm",
+      weight: "5 chủ đề trọng tâm kèm Khung dàn ý 4 câu & Bài mẫu Band 10",
+      tip: "Ma trận chỉ yêu cầu ít nhất 50 từ — mức an toàn điểm tối đa là 65–85 từ (5–6 câu gãy gọn). Dùng ngay Khung dàn ý 4 câu học thuộc bên dưới cho mỗi chủ đề và gài ít nhất 2 điểm ngữ pháp Unit 7–12 (so sánh, Present Perfect/Past Simple, should/can't, will/don't think)."
+    }
+  },
+
   writingPart2: [
     {
       id: "essay_dest",
@@ -25,7 +84,14 @@ window.EXAM_DATA = {
       sample:
         "You should visit Hoi An Ancient Town in central Vietnam! It is one of the most famous and colourful places in the country, especially at night when hundreds of lanterns light up the river. From Da Nang, you can take a shuttle bus or travel by taxi in about 45 minutes. Tourists should walk around the Old Town, try local noodles and buy handmade souvenirs. Remember that you can't ride motorbikes in the walking streets, so bring comfortable trainers!",
       sampleNotes:
-        "78 từ · Ăn trọn điểm Unit 7, 11, 12: so sánh nhất 'one of the most famous' (U7), colocation phương tiện 'take a shuttle bus / travel by taxi' (U7), 'the river / the Old Town' (U12), khuyên 'should walk / try' + luật cấm 'can't ride' (U11), liên từ 'so'."
+        "78 từ · Ăn trọn điểm Unit 7, 11, 12: so sánh nhất 'one of the most famous' (U7), colocation phương tiện 'take a shuttle bus / travel by taxi' (U7), 'the river / the Old Town' (U12), khuyên 'should walk / try' + luật cấm 'can't ride' (U11), liên từ 'so'.",
+      keyVocab: ["most famous", "take a shuttle bus", "travel by taxi", "should walk/try", "can't ride", "so"],
+      template: [
+        "1. Giới thiệu + So sánh: You should visit [Tên địa điểm] in [khu vực]! It is one of the most famous and beautiful places in Vietnam.",
+        "2. Cách đi lại (U7): From [nơi xuất phát], you can take a bus or travel by taxi because it is faster and more comfortable.",
+        "3. Hoạt động nên làm (U11): Tourists should [hoạt động 1] and [hoạt động 2] to enjoy the local culture.",
+        "4. Quy định cấm (U11): Remember that visitors can't [điều cấm], so you should [lời khuyên]!"
+      ]
     },
     {
       id: "essay_trip",
@@ -41,7 +107,14 @@ window.EXAM_DATA = {
       sample:
         "Hi Alex,\n\nLast month, I took an amazing weekend trip to Hue with two university friends. We travelled by train because it was cheaper and much more comfortable than going by motorbike. After arriving at 10 a.m., we visited the Imperial City and took lots of photos near the Perfume River. We also ate beef noodles at a busy night market, and they tasted delicious! I've never had a more relaxing short holiday.\n\nBest,\nTriet",
       sampleNotes:
-        "77 từ · Ăn điểm Unit 7, 9, 10: Past Simple ('Last month, I took / travelled / visited / ate'), so sánh hơn ('cheaper and much more comfortable than'), 'because', sense verb 'tasted delicious' (U9), và Present Perfect 'I've never had...' (U10)."
+        "77 từ · Ăn điểm Unit 7, 9, 10: Past Simple ('Last month, I took / travelled / visited / ate'), so sánh hơn ('cheaper and much more comfortable than'), 'because', sense verb 'tasted delicious' (U9), và Present Perfect 'I've never had...' (U10).",
+      keyVocab: ["Last month", "travelled by train", "more comfortable than", "because", "tasted delicious", "I've never had"],
+      template: [
+        "1. Mở đầu + Thời gian (U10): Hi [Tên bạn], Last [month/summer], I took a memorable trip to [Địa điểm] with [ai].",
+        "2. Phương tiện + Lý do (U7): We travelled by [train/bus/car] because it was cheaper and more comfortable than [phương tiện khác].",
+        "3. Hoạt động + Cảm nhận (U9): We visited [nơi nào], took photos, and ate local food — it tasted delicious!",
+        "4. Chốt trải nghiệm (U10): I've never had a more exciting holiday! Best, [Tên bạn]."
+      ]
     },
     {
       id: "essay_fashion",
@@ -57,7 +130,14 @@ window.EXAM_DATA = {
       sample:
         "My best friend Minh is tall and slim. He's got short curly black hair, dark brown eyes and a warm smile. He prefers simple, comfortable clothes like cotton T-shirts, blue jeans and white trainers. Today we are attending our university festival, so he is wearing a neat white shirt, dark trousers and a silver watch. Look at this photo on the left — he looks really confident and cheerful!",
       sampleNotes:
-        "68 từ · Đúng chuẩn Unit 8: phân biệt 'is tall' vs 'has got short curly black hair', 'like' (= such as), Present Simple ('prefers') vs Present Continuous hôm nay ('Today... he is wearing'), vị trí ảnh 'on the left' và 'looks confident'."
+        "68 từ · Đúng chuẩn Unit 8: phân biệt 'is tall' vs 'has got short curly black hair', 'like' (= such as), Present Simple ('prefers') vs Present Continuous hôm nay ('Today... he is wearing'), vị trí ảnh 'on the left' và 'looks confident'.",
+      keyVocab: ["is tall and slim", "has got / 's got", "clothes like ...", "is wearing", "on the left", "looks confident"],
+      template: [
+        "1. Chiều cao, dáng người (be): My [friend/sister] [Tên] is [tall/slim/young] and friendly.",
+        "2. Tóc & mắt (have got — U8): He/She has got [long/short] [curly/straight] hair and [brown/dark] eyes.",
+        "3. Phong cách thường ngày (Present Simple): He/She usually prefers comfortable clothes like [T-shirts, jeans and trainers].",
+        "4. Trang phục hôm nay (Present Continuous + miêu tả ảnh): Today he/she is wearing [màu + áo/váy], and in this photo on the left, he/she looks happy!"
+      ]
     },
     {
       id: "essay_ent",
@@ -73,7 +153,14 @@ window.EXAM_DATA = {
       sample:
         "Last Saturday night, I went to the city cinema to see a new sci-fi thriller with my classmates. The special effects looked amazing on the giant screen, and the background music sounded really exciting! After the film, we didn't want to go home early, so we ate hot pizza nearby and it tasted delicious. Next weekend, we are going to visit an outdoor acoustic concert to relax after our exams.",
       sampleNotes:
-        "70 từ · Gói trọn điểm Unit 9: 'to see / to relax' (Infinitive of purpose), 3 động từ giác quan + tính từ ('looked amazing', 'sounded exciting', 'tasted delicious'), phân biệt 'see a film' và 'be going to visit' kế hoạch tuần tới."
+        "70 từ · Gói trọn điểm Unit 9: 'to see / to relax' (Infinitive of purpose), 3 động từ giác quan + tính từ ('looked amazing', 'sounded exciting', 'tasted delicious'), phân biệt 'see a film' và 'be going to visit' kế hoạch tuần tới.",
+      keyVocab: ["to see a film", "looked amazing", "sounded exciting", "tasted delicious", "are going to visit", "to relax"],
+      template: [
+        "1. Mục đích đi xem (Infinitive of purpose — U9): Last weekend, I went to [the cinema/a concert] to [see a comedy / listen to live music] with my friends.",
+        "2. Cảm nhận bằng giác quan (Sense verbs + Adj — U9): The visuals looked amazing and the music sounded wonderful.",
+        "3. Hoạt động phụ + so/because: After the show, we felt hungry, so we tried street food and it tasted delicious!",
+        "4. Kế hoạch tương lai (be going to — U9): Next month, we are going to attend another festival to relax together."
+      ]
     },
     {
       id: "essay_learn",
@@ -89,7 +176,14 @@ window.EXAM_DATA = {
       sample:
         "I've studied English for three years, and I believe good daily habits make the biggest difference. Instead of memorizing long word lists once a week, students should review ten words every morning and use funny pictures to remember them. Also, we shouldn't give up when speaking feels difficult. In the future, AI apps will help learners practise faster, though I don't think computers will completely replace great teachers.",
       sampleNotes:
-        "70 từ · Kết hợp nhuần nhuyễn Unit 10 + 12: Present Perfect 'I've studied', 'should review / shouldn't give up' (U10–11), 'to remember' (U9), 'will help' và mẫu vàng 'I don't think ... will' (U12)."
+        "70 từ · Kết hợp nhuần nhuyễn Unit 10 + 12: Present Perfect 'I've studied', 'should review / shouldn't give up' (U10–11), 'to remember' (U9), 'will help' và mẫu vàng 'I don't think ... will' (U12).",
+      keyVocab: ["I've studied", "should review", "shouldn't give up", "to remember", "will help", "I don't think ... will"],
+      template: [
+        "1. Kinh nghiệm bản thân (Present Perfect — U10): I've studied [English/IT] for [số năm] years, and daily habits are really important.",
+        "2. Lời khuyên thói quen tốt (should / shouldn't — U10–11): Students should [hành động 1] every day to [mục đích], and shouldn't give up too quickly.",
+        "3. Hành động xanh / tương lai (will — U12): In the future, technology will [giúp việc gì] and people will travel faster.",
+        "4. Phủ định dự đoán (I don't think... will — U12): However, I don't think [điều gì] will replace human teachers."
+      ]
     }
   ],
 
