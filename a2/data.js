@@ -12,6 +12,10 @@ window.EXAM_DATA = {
 
   writingExtra: window.A2_WRITING_EXTRA || [],
 
+  theoryLessons: window.A2_THEORY_LESSONS || [],
+  irregularVerbs: window.A2_IRREGULAR_VERBS || [],
+  partPlaybooks: window.A2_PART_PLAYBOOKS || {},
+
   partTips: {
     l1: {
       title: "Nghe Phần 1 — 5 thông báo / hội thoại (A, B, C)",

@@ -17,8 +17,13 @@
   const EXAM_SECONDS = 65 * 60;
 
   const state = {
-    currentView: "exam",
+    currentView: "guide",
     currentSection: "listening",
+    activeTheoryId: "overview",
+    ivFilter: "all",
+    ivSearch: "",
+    ivMask: false,
+    ivRevealed: {},
     activeExamId: (DATA.exams && DATA.exams[0] && DATA.exams[0].id) || "exam1",
     instantCheck: true,
     submittedByExam: {},
@@ -749,13 +754,22 @@
     const tipBox = document.getElementById("part-tip-box");
     const info = DATA.partTips && DATA.partTips[state.activePart];
     if (!tipBox || !info) return;
+    const pb = DATA.partPlaybooks && DATA.partPlaybooks[state.activePart];
+    const pbHtml = pb
+      ? `
+        <details class="playbook-details" open>
+          <summary>${escapeHtml(pb.heading)}</summary>
+          <ul class="playbook-list">${(pb.bullets || []).map((b) => `<li>${b}</li>`).join("")}</ul>
+        </details>`
+      : "";
     tipBox.innerHTML = `
       <div class="part-tip-head">
         <h3>${escapeHtml(info.title)}</h3>
         <span class="ph-tag is-hot">${escapeHtml(info.badge)}</span>
         <span class="ph-tag">${escapeHtml(info.weight)}</span>
       </div>
-      <p>${escapeHtml(info.tip)}</p>`;
+      <p>${escapeHtml(info.tip)}</p>
+      ${pbHtml}`;
   }
 
   function renderPartGapItem(q) {
@@ -1093,80 +1107,130 @@
       .join("")}</div>`;
   }
 
-  function renderMatrixGuide() {
-    const el = document.getElementById("matrix-guide-container");
-    const mg = DATA.matrixGuide;
-    if (!el || !mg) return;
+  function getFilteredIrregularVerbs() {
+    const verbs = DATA.irregularVerbs || [];
+    const q = (state.ivSearch || "").trim().toLowerCase();
+    return verbs.filter((row) => {
+      if (state.ivFilter !== "all" && row[4] !== state.ivFilter) return false;
+      if (!q) return true;
+      return row.some((cell) => String(cell).toLowerCase().includes(q));
+    });
+  }
 
-    const rowsHtml = mg.summary
-      .map(
-        (r) => `
-        <tr>
-          <td><strong>${escapeHtml(r.skill)}</strong></td>
-          <td class="mono">${escapeHtml(r.time)}</td>
-          <td>${escapeHtml(r.parts)}</td>
-          <td class="mono"><strong>${escapeHtml(r.weight)}</strong></td>
-          <td>${escapeHtml(r.strategy)}</td>
-        </tr>`
-      )
+  function buildIrregularRowsHtml(rows) {
+    if (!rows.length) {
+      return `<tr><td colspan="5">Không tìm thấy động từ phù hợp từ khóa "<strong>${escapeHtml(state.ivSearch)}</strong>".</td></tr>`;
+    }
+    return rows
+      .map((row) => {
+        const [inf, past, pp, vi, grp] = row;
+        const hidden = state.ivMask && !state.ivRevealed[inf];
+        const v2Cell = hidden
+          ? `<button type="button" class="iv-masked" data-iv-reveal="${escapeHtml(inf)}">Xem V2</button>`
+          : `<strong>${escapeHtml(past)}</strong>`;
+        const v3Cell = hidden
+          ? `<button type="button" class="iv-masked" data-iv-reveal="${escapeHtml(inf)}">Xem V3</button>`
+          : `<strong>${escapeHtml(pp)}</strong>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(inf)}</strong></td>
+            <td class="mono">${v2Cell}</td>
+            <td class="mono">${v3Cell}</td>
+            <td>${escapeHtml(vi)}</td>
+            <td><span class="iv-group-badge">${escapeHtml(grp)}</span></td>
+          </tr>`;
+      })
       .join("");
+  }
 
-    const roadHtml = mg.roadmap
-      .map(
-        (item) => `
-        <div class="roadmap-item">
-          <strong>${escapeHtml(item.step)}</strong>
-          <p>${escapeHtml(item.detail)}</p>
-        </div>`
-      )
-      .join("");
+  function renderTheoryStudio() {
+    document.querySelectorAll("#theory-nav .theory-btn").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.theoryId === state.activeTheoryId);
+    });
 
-    el.innerHTML = `
-      <div class="matrix-card">
-        <h2>Ma trận đề thi A2.2 chính thức (65 phút · 10 điểm) &amp; Chiến thuật đạt 10/10</h2>
-        <div class="matrix-table-wrap">
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th>Kỹ năng</th>
-                <th>Thời gian</th>
-                <th>Cấu trúc phần thi</th>
-                <th>Điểm số</th>
-                <th>Mẹo làm bài không mất điểm</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
+    const content = document.getElementById("theory-content");
+    if (!content) return;
+
+    if (state.activeTheoryId === "irregulars") {
+      const total = (DATA.irregularVerbs || []).length;
+      const filtered = getFilteredIrregularVerbs();
+      const groups = [
+        ["all", `Tất cả (${total})`],
+        ["A-A-A", "A–A–A (5)"],
+        ["A-B-B", "A–B–B (24)"],
+        ["A-B-A", "A–B–A (3)"],
+        ["A-B-C", "A–B–C (20)"]
+      ];
+      const chipsHtml = groups
+        .map(
+          ([gKey, label]) =>
+            `<button type="button" class="chip ${state.ivFilter === gKey ? "is-active" : ""}" data-iv-group="${gKey}">${escapeHtml(label)}</button>`
+        )
+        .join("");
+
+      content.innerHTML = `
+        <div class="theory-paper-head">
+          <span class="theory-paper-kicker">Irregular Verb Table · Trang 182 Life 2E</span>
+          <h2>52 Động từ Bất quy tắc Bắt buộc Thuộc (V1 – V2 – V3)</h2>
+          <p class="theory-paper-sub">Dùng trực tiếp cho thì Quá khứ đơn (Unit 10) và Hiện tại hoàn thành (have/has + V3). Bật chế độ <strong>Che cột V2/V3</strong> để tự dò bài trước khi thi.</p>
         </div>
-        <div class="roadmap-grid">${roadHtml}</div>
+        <div class="theory-body">
+          <div class="iv-toolbar">
+            <input type="search" class="iv-search" id="iv-search-input" value="${escapeHtml(state.ivSearch)}" placeholder="Tìm nhanh động từ (vd: go, viết, buy, taken)..." aria-label="Tìm động từ bất quy tắc" />
+            <button type="button" class="btn-subtle" id="iv-mask-toggle">${state.ivMask ? "Hiện toàn bộ V2/V3" : "Che V2/V3 để tự kiểm tra"}</button>
+          </div>
+          <div class="iv-chip-row">${chipsHtml}</div>
+          <p style="margin:10px 0 6px;color:var(--ink-secondary);font-size:0.86rem;" id="iv-count-label">Đang hiển thị ${filtered.length} / ${total} động từ</p>
+          <div class="theory-table-wrap">
+            <table class="theory-table">
+              <thead>
+                <tr>
+                  <th>Infinitive (V1)</th>
+                  <th>Past Simple (V2)</th>
+                  <th>Past Participle (V3)</th>
+                  <th>Nghĩa tiếng Việt</th>
+                  <th>Nhóm nhớ nhanh</th>
+                </tr>
+              </thead>
+              <tbody id="iv-table-body">${buildIrregularRowsHtml(filtered)}</tbody>
+            </table>
+          </div>
+          <div class="theory-footer-cta">
+            <button type="button" class="btn-primary" data-jump-unit-drill="10">Luyện ngay trắc nghiệm Unit 10 (V2/V3) →</button>
+            <button type="button" class="btn-ghost" data-jump-exam="exam1">Thử sức Đề thi 65p →</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const lesson = (DATA.theoryLessons || []).find((l) => l.id === state.activeTheoryId) || (DATA.theoryLessons && DATA.theoryLessons[0]);
+    if (!lesson) return;
+
+    const unitNum = lesson.jumpUnit ? lesson.jumpUnit.replace(/[^0-9]/g, "") : "";
+    const ctaHtml = unitNum
+      ? `
+        <button type="button" class="btn-primary" data-jump-unit-drill="${unitNum}">Luyện ngay bài tập Unit ${unitNum} →</button>
+        <button type="button" class="btn-subtle" data-jump-part="w1">Luyện Viết câu Phần 1 →</button>
+        <button type="button" class="btn-ghost" data-jump-exam="exam1">Vào Thi 65p →</button>`
+      : `
+        <button type="button" class="btn-primary" data-jump-part="g1">Vào Ôn từng phần (9/9 mục) →</button>
+        <button type="button" class="btn-subtle" data-jump-theory="irregulars">Học 52 ĐT Bất quy tắc →</button>
+        <button type="button" class="btn-ghost" data-jump-exam="exam1">Vào Thi 65p →</button>`;
+
+    content.innerHTML = `
+      <div class="theory-paper-head">
+        <span class="theory-paper-kicker">${escapeHtml(lesson.badge)} · ${escapeHtml(lesson.unitTag)}</span>
+        <h2>${escapeHtml(lesson.title)}</h2>
+        <p class="theory-paper-sub">${escapeHtml(lesson.subtitle)}</p>
+      </div>
+      <div class="theory-body">
+        ${lesson.html}
+        <div class="theory-footer-cta">${ctaHtml}</div>
       </div>`;
   }
 
   function renderGuide() {
-    renderMatrixGuide();
-    const container = document.getElementById("guide-container");
-    container.innerHTML = DATA.guideUnits
-      .map(
-        (u) => `
-        <article class="guide-unit">
-          <div class="guide-unit-head">
-            <h2>${escapeHtml(u.title)}</h2>
-            <span class="q-unit">Unit ${u.unit}</span>
-          </div>
-          <div class="guide-cols">
-            <div class="guide-col">
-              <h3>Ngữ pháp trọng tâm</h3>
-              <ul>${u.grammar.map((item) => `<li>${item}</li>`).join("")}</ul>
-            </div>
-            <div class="guide-col">
-              <h3>Từ vựng, Collocations &amp; Real life</h3>
-              <ul>${u.vocab.map((item) => `<li>${item}</li>`).join("")}</ul>
-            </div>
-          </div>
-          <div class="trap-callout"><strong>Cảnh báo bẫy thi:</strong> ${u.trap}</div>
-        </article>`
-      )
-      .join("");
+    renderTheoryStudio();
   }
 
   function renderAllExamSections() {
@@ -1185,6 +1249,7 @@
     document.querySelectorAll(".view-panel").forEach((p) => {
       p.classList.toggle("is-active", p.id === `view-${viewName}`);
     });
+    if (viewName === "guide") renderTheoryStudio();
     if (viewName === "drill") renderPartPractice();
     if (viewName === "mistakes") renderMistakes();
   }
@@ -1283,6 +1348,98 @@
     });
 
     document.getElementById("strict-listening-toggle").addEventListener("change", renderListening);
+
+    // Lesson Studio (Tab 1 Lý thuyết)
+    const theoryNav = document.getElementById("theory-nav");
+    if (theoryNav) {
+      theoryNav.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-theory-id]");
+        if (!btn) return;
+        state.activeTheoryId = btn.dataset.theoryId;
+        renderTheoryStudio();
+        const paper = document.getElementById("theory-content");
+        if (paper && window.innerWidth <= 960) {
+          paper.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    const theoryContent = document.getElementById("theory-content");
+    if (theoryContent) {
+      theoryContent.addEventListener("input", (e) => {
+        if (e.target.id === "iv-search-input") {
+          state.ivSearch = e.target.value;
+          const tbody = document.getElementById("iv-table-body");
+          const countEl = document.getElementById("iv-count-label");
+          const filtered = getFilteredIrregularVerbs();
+          const total = (DATA.irregularVerbs || []).length;
+          if (tbody) tbody.innerHTML = buildIrregularRowsHtml(filtered);
+          if (countEl) countEl.textContent = `Đang hiển thị ${filtered.length} / ${total} động từ`;
+        }
+      });
+
+      theoryContent.addEventListener("click", (e) => {
+        const grpBtn = e.target.closest("[data-iv-group]");
+        if (grpBtn) {
+          state.ivFilter = grpBtn.dataset.ivGroup;
+          renderTheoryStudio();
+          return;
+        }
+        if (e.target.id === "iv-mask-toggle") {
+          state.ivMask = !state.ivMask;
+          state.ivRevealed = {};
+          renderTheoryStudio();
+          return;
+        }
+        const revBtn = e.target.closest("[data-iv-reveal]");
+        if (revBtn) {
+          state.ivRevealed[revBtn.dataset.ivReveal] = true;
+          renderTheoryStudio();
+          return;
+        }
+        const jumpUnitBtn = e.target.closest("[data-jump-unit-drill]");
+        if (jumpUnitBtn) {
+          const u = jumpUnitBtn.dataset.jumpUnitDrill;
+          state.activePart = "g1";
+          state.drillFilter = String(u);
+          state.drillSkill = "all";
+          state.drillLimit = DRILL_PAGE_SIZE;
+          document.querySelectorAll('.filter-bar [data-unit]').forEach((c) => {
+            c.classList.toggle("is-active", c.dataset.unit === state.drillFilter);
+          });
+          document.querySelectorAll('#skill-filter-bar [data-skill]').forEach((c) => {
+            c.classList.toggle("is-active", c.dataset.skill === "all");
+          });
+          switchView("drill");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const jumpPartBtn = e.target.closest("[data-jump-part]");
+        if (jumpPartBtn) {
+          state.activePart = jumpPartBtn.dataset.jumpPart;
+          switchView("drill");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const jumpTheoryBtn = e.target.closest("[data-jump-theory]");
+        if (jumpTheoryBtn) {
+          state.activeTheoryId = jumpTheoryBtn.dataset.jumpTheory;
+          renderTheoryStudio();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const jumpExamBtn = e.target.closest("[data-jump-exam]");
+        if (jumpExamBtn) {
+          state.activeExamId = jumpExamBtn.dataset.jumpExam;
+          saveState();
+          renderExamSwitcher();
+          renderAllExamSections();
+          updateProgress();
+          switchView("exam");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    }
 
     // 9-Part Hub Navigation
     const partNav = document.getElementById("part-hub-nav");
@@ -1583,10 +1740,11 @@
     renderTimer();
     renderExamSwitcher();
     renderAllExamSections();
-    renderGuide();
+    renderTheoryStudio();
     updateProgress();
     bindEvents();
     switchSection("listening");
+    switchView("guide");
   }
 
   document.addEventListener("DOMContentLoaded", init);

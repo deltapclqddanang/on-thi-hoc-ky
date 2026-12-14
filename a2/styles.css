@@ -1592,8 +1592,321 @@ body {
   display: none !important;
 }
 
+/* ==================== THEORY STUDIO & PART PLAYBOOKS ==================== */
+.theory-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.theory-nav {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-paper);
+}
+.theory-nav-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 0 0 6px 4px;
+}
+.theory-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+.theory-btn:hover {
+  border-color: var(--accent);
+}
+.theory-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+.theory-btn-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.theory-btn-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.theory-paper {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-paper);
+}
+.theory-paper-head {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+.theory-paper-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.theory-paper-head h2 {
+  font-size: 1.45rem;
+  line-height: 1.3;
+  margin: 0 0 8px;
+  color: var(--ink-primary);
+}
+.theory-paper-sub {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.theory-body h3 {
+  font-size: 1.08rem;
+  margin: 20px 0 10px;
+  color: var(--ink-primary);
+}
+.theory-body h4 {
+  font-size: 0.96rem;
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+.theory-body p,
+.theory-body li {
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--ink-primary);
+}
+.theory-body ul {
+  margin: 6px 0 12px 18px;
+  padding: 0;
+}
+.theory-body li {
+  margin-bottom: 5px;
+}
+.theory-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.theory-callout {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  margin: 12px 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.theory-callout.is-trap {
+  border-left-color: #d97706;
+  background: rgba(217, 119, 6, 0.1);
+}
+.theory-callout.is-warn {
+  border-left-color: var(--accent);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  border-left-color: var(--accent);
+}
+.theory-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0 18px;
+}
+.theory-card {
+  min-width: 0;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.theory-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin: 10px 0 18px;
+}
+.theory-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.theory-table th,
+.theory-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+.theory-table th:last-child,
+.theory-table td:last-child {
+  border-right: none;
+}
+.theory-table tr:last-child td {
+  border-bottom: none;
+}
+.theory-table th {
+  background: var(--bg-canvas);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+.theory-footer-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.iv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.iv-search {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.iv-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.iv-group-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.iv-masked {
+  display: inline-block;
+  min-width: 72px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.playbook-details {
+  margin-top: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+.playbook-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.playbook-details summary::-webkit-details-marker {
+  display: none;
+}
+.playbook-details summary::after {
+  content: "Mở công thức ▾";
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.playbook-details[open] summary::after {
+  content: "Thu gọn ▴";
+}
+.playbook-list {
+  margin: 10px 0 2px 18px;
+  padding: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+.playbook-list li {
+  margin-bottom: 6px;
+}
+
 /* ==================== RESPONSIVE & REDUCED MOTION ==================== */
 @media (max-width: 960px) {
+  .theory-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .theory-nav {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+  .theory-nav-label {
+    grid-column: 1 / -1;
+    margin-bottom: 2px;
+  }
   .exam-pill-row {
     flex-direction: row;
     overflow-x: auto;
@@ -1769,9 +2082,29 @@ body {
   .part-hub-grid,
   .part-tip-banner,
   .part-exam-group,
-  .template-box {
+  .template-box,
+  .theory-layout,
+  .theory-nav,
+  .theory-paper,
+  .theory-table-wrap,
+  .theory-grid-2,
+  .theory-card,
+  .iv-toolbar,
+  .playbook-details {
     min-width: 0;
     max-width: 100%;
+  }
+  .theory-paper {
+    padding: 16px 14px;
+  }
+  .theory-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .theory-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .theory-btn {
+    padding: 8px 10px;
   }
 }
 
