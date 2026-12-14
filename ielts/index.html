@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#c2410c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="IELTS 6.0" />
-  <title>IELTS 6.0 Coach Studio — Lộ trình 26 Tuần (10:00–11:30)</title>
-  <link rel="manifest" href="manifest.json?v=2" />
+  <title>IELTS 6.0 Exam Studio — Góc Học Tập Chuẩn Máy Tính</title>
+  <link rel="manifest" href="manifest.json?v=3" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Vào nội dung chính</a>
@@ -22,23 +22,23 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand">
-        <a class="home-back" href="../" title="Về cổng luyện thi" aria-label="Về cổng luyện thi">
+        <a class="home-back" href="../" title="Về Góc Học Tập" aria-label="Về Góc Học Tập">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>Cổng</span>
+          <span>Góc Học Tập</span>
         </a>
         <div class="brand-text">
-          <span class="brand-title">IELTS 6.0 Studio</span>
-          <span class="brand-sub" id="topbar-meta">26 tuần · 10:00–11:30 mỗi ngày</span>
+          <span class="brand-title">IELTS 6.0 Exam Studio</span>
+          <span class="brand-sub">26 tuần · 10:00–11:30 · Chuẩn thi máy tính</span>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="streak-pill" title="Chuỗi ngày đạt KPI">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 4 6 4 10a4 4 0 1 1-8 0c0-1.6.6-3 1.5-4.2C9.5 10 11 11 11 11s-1-4 1-9z"/></svg>
+        <button type="button" class="streak-pill" id="open-streak-btn" title="Xem Chuỗi & 4 Cổng Sát Hạch">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1 4 4 6 4 10a4 4 0 1 1-8 0c0-1.6.6-3 1.5-4.2C9.5 10 11 11 11 11s-1-4 1-9z"/></svg>
           <span class="mono" id="streak-count">0 ngày</span>
-        </div>
+        </button>
 
-        <div class="timer-pill" title="Đồng hồ đếm ngược phiên học">
+        <div class="timer-pill" title="Đồng hồ phiên học 90 phút">
           <button type="button" class="preset-btn" data-minutes="15">15p</button>
           <button type="button" class="preset-btn" data-minutes="25">25p</button>
           <button type="button" class="preset-btn is-selected" data-minutes="90">90p</button>
@@ -51,7 +51,7 @@
           </button>
         </div>
 
-        <button type="button" class="btn btn-sm btn-remind" id="open-reminder-btn" title="Cài lịch nhắc 09:55 hằng ngày trên điện thoại">
+        <button type="button" class="btn btn-sm btn-remind" id="open-reminder-btn" title="Cài lịch nhắc 09:55 trên điện thoại">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="hide-xs">Nhắc 09:55</span>
         </button>
@@ -63,33 +63,37 @@
       </div>
     </div>
 
-    <nav class="tab-nav" aria-label="Điều hướng chính">
+    <nav class="tab-nav" aria-label="Phòng thi và học tập">
       <button type="button" class="tab-btn is-active" data-tab="today" aria-selected="true">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Hôm nay</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="voice" aria-selected="false">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>Giọng &amp; AI Nói</span>
-      </button>
       <button type="button" class="tab-btn" data-tab="listening" aria-selected="false">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-        <span>Nghe Lab</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <span>Listening</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="reading" aria-selected="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Reading</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="writing" aria-selected="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Writing</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="speaking" aria-selected="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Speaking</span>
       </button>
       <button type="button" class="tab-btn" data-tab="vocab" aria-selected="false">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
-        <span>Từ vựng (60)</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab="streak" aria-selected="false">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span>Chuỗi &amp; Cổng</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+        <span>Từ vựng (180)</span>
       </button>
     </nav>
   </header>
 
   <main id="main-content" class="app-shell">
-    <!-- TAB 1: HOM NAY -->
-    <section id="panel-today" class="tab-panel is-active" aria-label="Nhiệm vụ hằng ngày">
+    <!-- TAB 1: HOM NAY & LO TRINH -->
+    <section id="panel-today" class="tab-panel is-active" aria-label="Hôm nay học gì và Chuỗi">
       <div class="hero-command">
         <div class="hero-left">
           <div class="ring-wrap" aria-label="Tiến độ block hôm nay">
@@ -101,110 +105,222 @@
           </div>
           <div>
             <h1 id="week-heading">Tuần 1 · 14/12 – 20/12/2026</h1>
-            <p class="sub-line" id="week-sub">Voice Reset + Nhập môn Nghe/Viết · Còn <strong id="days-left-exam">--</strong> ngày đến tháng thi 06/2027</p>
+            <p class="sub-line" id="week-sub">Đang tải tiến độ...</p>
           </div>
         </div>
         <div class="hero-actions">
-          <div class="week-switch" id="week-switch" role="group" aria-label="Chọn tuần học"></div>
-          <button type="button" class="btn btn-primary" id="copy-report-btn">Copy Báo cáo gửi AI</button>
+          <div class="week-switch" id="week-switch" role="group" aria-label="Chọn tuần"></div>
+          <button type="button" class="btn btn-sm" id="dash-streak-btn">Chuỗi &amp; 4 Cổng</button>
+          <button type="button" class="btn btn-primary btn-sm" id="copy-report-btn">Copy Báo cáo AI</button>
         </div>
       </div>
+
+      <div class="overview-strip" id="today-overview-strip"></div>
 
       <div class="day-strip" id="day-strip" role="tablist" aria-label="Chọn ngày trong tuần"></div>
 
       <article class="day-workspace" id="day-workspace"></article>
+
+      <h2 class="section-title">Các ngày tiếp theo học gì</h2>
+      <div class="upcoming-grid" id="upcoming-days-grid"></div>
     </section>
 
-    <!-- TAB 2: GIONG & AI SPEAKING -->
-    <section id="panel-voice" class="tab-panel" aria-label="Phòng Thu Giọng và AI Speaking">
+    <!-- TAB 2: LISTENING ROOM -->
+    <section id="panel-listening" class="tab-panel" aria-label="Phòng thi Listening">
       <div class="panel-head">
         <div>
-          <h1>Phòng Thu &amp; AI Speaking Studio</h1>
-          <p class="sub-line">Chọn giọng đọc chuẩn Anh-Anh / Anh-Mỹ, tập đọc so khớp từng từ Xanh/Đỏ, thu âm đo WPM &amp; gửi thầy AI chấm.</p>
-        </div>
-      </div>
-
-      <div class="voice-bar" id="voice-bar-slot"></div>
-
-      <div class="studio-grid">
-        <section class="studio-panel" aria-label="Đề luyện Speaking Forecast">
-          <div class="studio-panel-head">
-            <h2>1. Chọn Đề nói / Câu luyện âm</h2>
-            <select id="speaking-drill-select" class="studio-select" aria-label="Chọn đề Speaking"></select>
-          </div>
-          <div class="drill-prompt-card" id="speaking-drill-box"></div>
-        </section>
-
-        <section class="studio-panel" id="voice-recorder-box" aria-label="Máy thu âm và gỡ băng trực tiếp">
-          <div class="studio-panel-head">
-            <h2>2. Phòng Thu Trực Tiếp &amp; Đo Tốc độ</h2>
-            <span class="mono rec-time" id="rec-timer">00:00</span>
-          </div>
-
-          <canvas id="rec-waveform" class="waveform-canvas" width="520" height="72" aria-label="Sóng âm thanh trực tiếp"></canvas>
-
-          <div class="rec-btn-row">
-            <button type="button" class="btn btn-primary" id="rec-start-btn">Bắt đầu Thu &amp; Gỡ băng</button>
-            <button type="button" class="btn btn-danger" id="rec-stop-btn" disabled>Dừng thu</button>
-            <button type="button" class="btn" id="copy-speaking-pkg-btn" disabled>Copy Gói Chấm AI Speaking</button>
-          </div>
-
-          <div class="speech-metrics">
-            <div class="metric-chip"><span class="muted-sm">Tổng từ</span><strong class="mono" id="metric-words">0</strong></div>
-            <div class="metric-chip"><span class="muted-sm">Tốc độ (WPM)</span><strong class="mono" id="metric-wpm">0</strong></div>
-            <div class="metric-chip"><span class="muted-sm">Từ ngập ngừng</span><strong class="mono" id="metric-fillers">0</strong></div>
-          </div>
-
-          <div class="transcript-live" id="live-transcript-box">
-            <p class="muted-sm">Bản gỡ băng tự động (Speech-to-Text) sẽ hiện ở đây khi bạn nói bằng tiếng Anh...</p>
-          </div>
-
-          <div class="pronun-match" id="pronun-match-box" hidden></div>
-
-          <div class="rec-playback" id="rec-playback" hidden>
-            <audio id="rec-audio" controls></audio>
-            <a id="rec-download" class="btn btn-sm" download="speaking_practice.webm">Tải file gửi Antigravity</a>
-          </div>
-          <p class="rec-status" id="rec-status" aria-live="polite"></p>
-        </section>
-      </div>
-
-      <h2 class="section-title">6 Bài Voice Reset (Bấm "Kiểm âm bằng Mic" để so từng từ Xanh/Đỏ)</h2>
-      <div class="voice-list" id="voice-lessons"></div>
-
-      <h2 class="section-title">4 Prompt Copy–Paste cho Gemini Live / ChatGPT Voice</h2>
-      <div class="prompt-grid" id="prompt-list"></div>
-    </section>
-
-    <!-- TAB 3: NGHE LAB & NHAP MON -->
-    <section id="panel-listening" class="tab-panel" aria-label="Nghe Lab Cambridge và Nhập môn">
-      <div class="panel-head">
-        <div>
-          <h1>Nghe Cam Lab (2 Giọng Đọc) &amp; Nhập Môn</h1>
-          <p class="sub-line">Luyện nghe hội thoại 2 vai Nam/Nữ chuẩn bẫy Cambridge ngay trên web, chấm gắt theo luật phòng thi.</p>
-        </div>
-      </div>
-
-      <div class="voice-bar" id="voice-bar-slot-2"></div>
-
-      <div class="lab-layout" id="listening-lab-box"></div>
-
-      <h2 class="section-title">Nhập môn Nghe &amp; Viết IELTS Từ Con Số 0</h2>
-      <div class="intro-grid" id="intro-content"></div>
-
-      <h2 class="section-title">Kho Tài liệu Chính thống (Bấm mở trực tiếp)</h2>
-      <div class="resource-grid" id="resource-list"></div>
-    </section>
-
-    <!-- TAB 4: TU VUNG 60 THE -->
-    <section id="panel-vocab" class="tab-panel" aria-label="Từ vựng 60 thẻ theo Band và Chủ đề">
-      <div class="panel-head">
-        <div>
-          <h1>Từ vựng Phân tầng Band &amp; Chủ đề (60 thẻ)</h1>
-          <p class="sub-line" id="vocab-progress-line">Đạt ≥ 85% tầng Band 4.5 mới mở khóa tầng Band 5.5.</p>
+          <h1>Phòng Thi Listening (10 Đề · 40 Câu · Part 1–4)</h1>
+          <p class="sub-line">Nghe hội thoại 2 giọng Nam/Nữ chuẩn bẫy Cambridge. Bật <strong>Thi Thật</strong> để khóa nghe đúng 1 lần duy nhất.</p>
         </div>
         <div class="head-actions">
-          <button type="button" class="btn" id="download-tsv-btn">Tải file Anki (.tsv 3 cột)</button>
+          <button type="button" class="chip" id="listen-exam-mode-btn" aria-pressed="false">Chế độ Thi Thật: TẮT</button>
+        </div>
+      </div>
+
+      <div class="voice-bar" id="voice-bar-listen"></div>
+
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Lọc theo Part">
+          <button type="button" class="chip is-active" data-lpart="all">Tất cả (10 bài)</button>
+          <button type="button" class="chip" data-lpart="Part 1">Part 1 (4)</button>
+          <button type="button" class="chip" data-lpart="Part 2">Part 2 (3)</button>
+          <button type="button" class="chip" data-lpart="Part 3">Part 3 (2)</button>
+          <button type="button" class="chip" data-lpart="Part 4">Part 4 (1)</button>
+        </div>
+      </div>
+
+      <div class="lab-layout" id="listening-lab-box"></div>
+    </section>
+
+    <!-- TAB 3: READING SPLIT-SCREEN ROOM -->
+    <section id="panel-reading" class="tab-panel" aria-label="Phòng thi Reading chia đôi màn hình">
+      <div class="panel-head">
+        <div>
+          <h1>Phòng Thi Reading (Chia đôi 50/50 · Highlight Vàng)</h1>
+          <p class="sub-line">Bôi đen bất kỳ đoạn chữ nào bên trái rồi bấm <strong>Highlight vàng</strong> giống hệt bài thi máy tính IDP/BC.</p>
+        </div>
+        <div class="head-actions">
+          <span class="mono timer-badge" id="reading-timer-val">20:00</span>
+          <button type="button" class="btn btn-sm" id="reading-timer-toggle">Bắt đầu 20p</button>
+          <button type="button" class="btn btn-sm" id="reading-timer-reset">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="passage-tabs" id="reading-tabs"></div>
+
+      <div class="split-exam" id="reading-split-box">
+        <article class="split-left" id="reading-passage-pane">
+          <div class="pane-toolbar">
+            <strong id="reading-passage-title">Bài đọc</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm btn-primary" id="highlight-sel-btn">Highlight chữ vừa bôi đen</button>
+              <button type="button" class="btn btn-sm" id="clear-hl-btn">Xóa Highlight</button>
+            </div>
+          </div>
+          <div class="passage-body" id="reading-passage-text"></div>
+        </article>
+
+        <article class="split-right" id="reading-questions-pane">
+          <div class="pane-toolbar">
+            <strong id="reading-q-meta">10 câu hỏi</strong>
+            <button type="button" class="btn btn-sm btn-primary" id="reading-submit-btn">Nộp bài &amp; Chấm điểm</button>
+          </div>
+          <div id="reading-questions-list"></div>
+          <div class="q-nav-strip" id="reading-q-nav"></div>
+          <div id="reading-result-box" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: WRITING SPLIT-SCREEN ROOM -->
+    <section id="panel-writing" class="tab-panel" aria-label="Phòng thi Writing chia đôi màn hình">
+      <div class="panel-head">
+        <div>
+          <h1>Phòng Thi Writing (Task 1 SVG &amp; Task 2 Forecast 2026)</h1>
+          <p class="sub-line">Trình soạn thảo tắt tự sửa chính tả, đếm từ sống, soi lỗi viết tắt/cấu trúc sơ bộ &amp; gửi Thầy AI chấm gắt 4 tiêu chí.</p>
+        </div>
+        <div class="head-actions">
+          <span class="mono timer-badge" id="writing-timer-val">40:00</span>
+          <button type="button" class="btn btn-sm" id="writing-timer-toggle">Bắt đầu bấm giờ</button>
+          <button type="button" class="btn btn-sm" id="writing-timer-reset">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="writing-picker" id="writing-picker"></div>
+
+      <div class="split-exam">
+        <article class="split-left" id="writing-prompt-pane">
+          <div class="pane-toolbar">
+            <strong id="writing-task-badge">Đề bài</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" id="toggle-outline-btn">Gợi ý Dàn ý</button>
+              <button type="button" class="btn btn-sm" id="toggle-sample-btn">Bài mẫu 6.0+</button>
+            </div>
+          </div>
+          <div id="writing-prompt-content"></div>
+        </article>
+
+        <article class="split-right">
+          <div class="pane-toolbar">
+            <span class="mono">Số từ: <strong id="writing-word-count">0</strong> <span id="writing-word-target">/ 250</span> · Đoạn: <strong id="writing-para-count">0</strong></span>
+            <button type="button" class="btn btn-sm" id="writing-clear-btn">Xóa nháp</button>
+          </div>
+          <textarea id="writing-editor" class="writing-textarea" spellcheck="false" autocomplete="off" placeholder="Gõ bài viết tiếng Anh của bạn tại đây (tắt tự sửa chính tả giống phòng thi thật)..."></textarea>
+          <div class="writing-actions">
+            <button type="button" class="btn btn-sm" id="writing-precheck-btn">Chấm sơ bộ tức thì</button>
+            <button type="button" class="btn btn-sm btn-primary" id="writing-send-ai-btn">Đóng gói gửi Thầy AI chấm khắt khe</button>
+          </div>
+          <div id="writing-precheck-box" class="precheck-box" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: SPEAKING STUDIO -->
+    <section id="panel-speaking" class="tab-panel" aria-label="Phòng thi Speaking và Sửa giọng">
+      <div class="panel-head">
+        <div>
+          <h1>Phòng Thi Speaking (3 Part) &amp; Huấn Luyện Giọng</h1>
+          <p class="sub-line">Giám khảo đọc đề, đếm 1p ghi nháp + 2p nói Part 2, sóng âm Mic, nâng cấp từ yếu &amp; gửi AI chấm gắt.</p>
+        </div>
+        <div class="head-actions">
+          <div class="week-switch" role="group" aria-label="Chế độ Speaking">
+            <button type="button" class="chip is-active" data-smode="exam">Phòng Thi 3 Part</button>
+            <button type="button" class="chip" data-smode="reset">6 Bài Sửa Giọng</button>
+            <button type="button" class="chip" data-smode="prompts">Gemini Live</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="voice-bar" id="voice-bar-speak"></div>
+
+      <div id="speak-sub-exam">
+        <div class="studio-grid">
+          <section class="studio-panel">
+            <div class="studio-panel-head">
+              <h2>1. Đề thi 3 Phần (Forecast 2026 &amp; IT)</h2>
+              <select id="speaking-set-select" class="studio-select" aria-label="Chọn bộ đề Speaking"></select>
+            </div>
+            <div class="filter-group" role="group" aria-label="Chọn Part Speaking">
+              <button type="button" class="chip is-active" data-spart="p1">Part 1</button>
+              <button type="button" class="chip" data-spart="p2">Part 2 (Cue Card)</button>
+              <button type="button" class="chip" data-spart="p3">Part 3</button>
+            </div>
+            <div class="drill-prompt-card" id="speaking-part-box"></div>
+          </section>
+
+          <section class="studio-panel" id="voice-recorder-box">
+            <div class="studio-panel-head">
+              <h2>2. Phòng Thu &amp; Phân Tích Giọng Nói</h2>
+              <span class="mono rec-time" id="rec-timer">00:00</span>
+            </div>
+
+            <canvas id="rec-waveform" class="waveform-canvas" width="520" height="72" aria-label="Sóng âm thanh"></canvas>
+
+            <div class="rec-btn-row">
+              <button type="button" class="btn btn-primary" id="rec-start-btn">Bắt đầu Thu &amp; Gỡ băng</button>
+              <button type="button" class="btn btn-danger" id="rec-stop-btn" disabled>Dừng thu</button>
+              <button type="button" class="btn" id="copy-speaking-pkg-btn" disabled>Copy gửi AI chấm gắt</button>
+            </div>
+
+            <div class="speech-metrics">
+              <div class="metric-chip"><span class="muted-sm">Tổng từ</span><strong class="mono" id="metric-words">0</strong></div>
+              <div class="metric-chip"><span class="muted-sm">Tốc độ (WPM)</span><strong class="mono" id="metric-wpm">0</strong></div>
+              <div class="metric-chip"><span class="muted-sm">Ngập ngừng</span><strong class="mono" id="metric-fillers">0</strong></div>
+            </div>
+
+            <div class="transcript-live" id="live-transcript-box">
+              <p class="muted-sm">Bản gỡ băng tiếng Anh + Gợi ý nâng từ yếu lên Band 6.0 sẽ hiện ở đây khi bạn nói...</p>
+            </div>
+
+            <div class="pronun-match" id="pronun-match-box" hidden></div>
+
+            <div class="rec-playback" id="rec-playback" hidden>
+              <audio id="rec-audio" controls></audio>
+              <a id="rec-download" class="btn btn-sm" download="speaking_practice.webm">Tải file ghi âm</a>
+            </div>
+            <p class="rec-status" id="rec-status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+
+      <div id="speak-sub-reset" hidden>
+        <div class="voice-list" id="voice-lessons"></div>
+      </div>
+
+      <div id="speak-sub-prompts" hidden>
+        <div class="prompt-grid" id="prompt-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: TU VUNG 180 THE -->
+    <section id="panel-vocab" class="tab-panel" aria-label="180 từ vựng phân tầng Band và Chủ đề">
+      <div class="panel-head">
+        <div>
+          <h1>Kho 180 Từ Vựng Phân Tầng (Đồng Bộ 100% Anki)</h1>
+          <p class="sub-line" id="vocab-progress-line">Học tuần tự Band 4.5 → Band 5.5 → Band 6.0.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-sm" id="download-tsv-btn">Tải 180 thẻ Anki (.tsv 3 cột)</button>
         </div>
       </div>
 
@@ -212,91 +328,81 @@
 
       <div class="filter-bar">
         <div class="filter-group" role="group" aria-label="Lọc theo Band">
-          <button type="button" class="chip is-active" data-band="all">Tất cả Band</button>
-          <button type="button" class="chip" data-band="4.5">Band 4.5</button>
-          <button type="button" class="chip" data-band="5.5">Band 5.5</button>
-          <button type="button" class="chip" data-band="6.0">Band 6.0</button>
+          <button type="button" class="chip is-active" data-band="all">Tất cả (180)</button>
+          <button type="button" class="chip" data-band="4.5">Band 4.5 (60)</button>
+          <button type="button" class="chip" data-band="5.5">Band 5.5 (60)</button>
+          <button type="button" class="chip" data-band="6.0">Band 6.0 (60)</button>
         </div>
-        <div class="filter-group" role="group" aria-label="Lọc theo Chủ đề">
-          <button type="button" class="chip is-active" data-topic="all">Tất cả Chủ đề</button>
-          <button type="button" class="chip" data-topic="Education">Education</button>
-          <button type="button" class="chip" data-topic="Technology">Technology</button>
-          <button type="button" class="chip" data-topic="Daily">Daily</button>
-          <button type="button" class="chip" data-topic="Work_IT">Work / IT</button>
-        </div>
+        <select id="vocab-topic-select" class="studio-select" aria-label="Lọc theo Chủ đề">
+          <option value="all">Tất cả 10 Chủ đề</option>
+          <option value="Education">Education (Giáo dục)</option>
+          <option value="Technology">Technology (Công nghệ &amp; AI)</option>
+          <option value="Daily">Daily Life (Đời sống)</option>
+          <option value="Work_IT">Work / IT (Nghề nghiệp)</option>
+          <option value="Health">Health (Sức khỏe)</option>
+          <option value="Psychology">Psychology (Tâm lý học)</option>
+          <option value="Environment">Environment (Môi trường)</option>
+          <option value="Urban">Urbanization (Đô thị hóa)</option>
+          <option value="Society">Society (Xã hội)</option>
+          <option value="Media">Media (Truyền thông)</option>
+          <option value="Business">Business (Kinh doanh)</option>
+          <option value="Science">Science (Khoa học)</option>
+        </select>
       </div>
 
       <div class="flashcard-stage" id="flashcard-stage"></div>
       <div class="vocab-table-wrap" id="vocab-list"></div>
     </section>
-
-    <!-- TAB 5: CHUOI & CONG -->
-    <section id="panel-streak" class="tab-panel" aria-label="Chuỗi, Cổng Band và Nhắc lịch Điện thoại">
-      <div class="panel-head">
-        <div>
-          <h1>Chuỗi 26 Tuần, Cổng Band &amp; Nhắc Lịch</h1>
-          <p class="sub-line">Lộ trình tuần tự 4.0 → 4.5 → 5.0 → 5.5 → 6.0+. Không đạt sàn = ở lại ôn thêm 1 tuần.</p>
-        </div>
-        <div class="head-actions">
-          <button type="button" class="btn" id="export-json-btn">Sao lưu JSON</button>
-          <label class="btn file-label">
-            Khôi phục JSON
-            <input type="file" id="import-json-input" accept="application/json" hidden />
-          </label>
-        </div>
-      </div>
-
-      <div class="kpi-row" id="streak-stats"></div>
-
-      <article class="reminder-panel">
-        <div>
-          <h2>Nhắc học lúc 09:55 mỗi ngày — Kể cả khi tắt máy tính</h2>
-          <p class="muted-sm">Tải tệp lịch <strong>.ics (182 ngày liên tiếp)</strong> mở bằng app Lịch trên điện thoại (Google Calendar / Samsung Calendar / Apple Calendar) để máy tự rung chuông nhắc lúc <strong>09:55 sáng</strong> mỗi ngày mà không cần mở máy tính.</p>
-        </div>
-        <div class="head-actions">
-          <button type="button" class="btn btn-primary" id="download-ics-btn">Tải lịch nhắc 09:55 (.ics)</button>
-          <a class="btn" id="gcal-link" href="#" target="_blank" rel="noopener noreferrer">Thêm vào Google Calendar</a>
-          <button type="button" class="btn" id="enable-web-notif-btn">Bật thông báo Web</button>
-        </div>
-      </article>
-
-      <h2 class="section-title" id="matrix-heading">Bảng Tick Tuần 1</h2>
-      <div class="table-scroll" id="week-matrix"></div>
-
-      <h2 class="section-title">4 Cổng Sát Hạch lên Band</h2>
-      <div class="gates-grid" id="gates-list"></div>
-
-      <h2 class="section-title">Luật Kỷ luật Nghiêm khắc</h2>
-      <ul class="rules-list" id="strict-rules-list"></ul>
-    </section>
   </main>
 
-  <dialog id="reminder-dialog" class="studio-dialog" aria-labelledby="dlg-title">
+  <!-- DIALOG: NHAC LICH 09:55 -->
+  <dialog id="reminder-dialog" class="studio-dialog" aria-labelledby="dlg-rem-title">
     <div class="dlg-inner">
       <div class="dlg-head">
-        <h2 id="dlg-title">Cài lịch nhắc 09:55 hằng ngày trên điện thoại</h2>
-        <button type="button" class="icon-mini" id="close-reminder-btn" aria-label="Đóng hộp thoại">
+        <h2 id="dlg-rem-title">Nhắc học 09:55 mỗi ngày (Kể cả tắt máy tính)</h2>
+        <button type="button" class="icon-mini" id="close-reminder-btn" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <p class="muted-sm" style="margin:8px 0 14px">
-        Vì trang web tĩnh trên GitHub Pages không thể tự đổ chuông khi bạn tắt hẳn trình duyệt và tắt máy tính, cách chuẩn và bền nhất là cài lịch nhắc gốc vào điện thoại (chỉ làm 1 lần dùng suốt 6 tháng):
+      <p class="muted-sm" style="margin:8px 0 12px">
+        Trang web tĩnh không tự đổ chuông khi bạn tắt trình duyệt. Hãy cài tệp lịch <strong>.ics (182 ngày liên tiếp)</strong> vào app Lịch trên điện thoại — chạy offline 100%, nhắc lúc <strong>09:55</strong> trước giờ học `10:00–11:30`:
       </p>
-      <ol class="intro-list" style="margin-bottom:16px">
-        <li>Bấm <strong>Tải lịch nhắc 09:55 (.ics)</strong> rồi mở tệp vừa tải bằng app Lịch trên điện thoại → Lịch tự tạo sự kiện <strong>10:00–11:30</strong> lặp 182 ngày kèm báo thức trước 5 phút (09:55), chạy offline không cần mạng.</li>
-        <li>Hoặc bấm <strong>Thêm vào Google Calendar</strong> để đồng bộ đa thiết bị.</li>
-        <li>Trên điện thoại nhớ bấm <strong>Thêm vào màn hình chính</strong> để mở web như một app riêng.</li>
-      </ol>
-      <div class="head-actions">
+      <div class="head-actions" style="margin-bottom:12px">
         <button type="button" class="btn btn-primary" id="dlg-download-ics">Tải lịch nhắc 09:55 (.ics)</button>
-        <a class="btn" id="dlg-gcal-link" href="#" target="_blank" rel="noopener noreferrer">Mở Google Calendar</a>
+        <a class="btn" id="dlg-gcal-link" href="#" target="_blank" rel="noopener noreferrer">Thêm Google Calendar</a>
+        <button type="button" class="btn" id="enable-web-notif-btn">Bật thông báo Web</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: CHUOI, CONG BAND, TAI LIEU & BACKUP -->
+  <dialog id="streak-dialog" class="studio-dialog studio-dialog-wide" aria-labelledby="dlg-str-title">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h2 id="dlg-str-title">Chuỗi Kỷ Luật, 4 Cổng Band &amp; Nguồn Tài Liệu</h2>
+        <button type="button" class="icon-mini" id="close-streak-btn" aria-label="Đóng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="kpi-row" id="streak-stats" style="margin-top:12px"></div>
+      <div class="head-actions" style="margin:10px 0 16px">
+        <button type="button" class="btn btn-sm" id="export-json-btn">Sao lưu tiến độ JSON</button>
+        <label class="btn btn-sm file-label">Khôi phục JSON<input type="file" id="import-json-input" accept="application/json" hidden /></label>
+      </div>
+      <h3 style="margin:12px 0 8px">4 Cổng Sát Hạch lên Band (26 Tuần)</h3>
+      <div class="gates-grid" id="gates-list"></div>
+      <h3 style="margin:16px 0 8px">Luật Kỷ luật Nghiêm khắc</h3>
+      <ul class="rules-list" id="strict-rules-list"></ul>
+      <h3 style="margin:16px 0 8px">Kho Tài Liệu Chính Thống (Bấm mở trực tiếp)</h3>
+      <div class="resource-grid" id="resource-list"></div>
     </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data_core.js?v=3"></script>
+  <script src="data_vocab.js?v=3"></script>
+  <script src="data_exams.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

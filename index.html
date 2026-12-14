@@ -4,46 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Cổng Học Tập &amp; Ôn Thi — IELTS 6.0, Database, Java OOP, Cấu Kiện &amp; A2.2</title>
+  <title>Góc Học Tập — IELTS 6.0 Exam Studio &amp; Tiếng Anh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f5f6f8;
+      --bg: #f6f5f0;
       --surface: #ffffff;
-      --ink: #111827;
-      --muted: #526071;
-      --border: #d8dee8;
-      --db: #6d28d9;
-      --db-soft: #efe9fe;
-      --a2: #146c53;
-      --a2-soft: #e2f3ec;
-      --oop: #1d4ed8;
-      --oop-soft: #e7effd;
-      --ed: #0e7490;
-      --ed-soft: #e0f2f7;
+      --ink: #17191f;
+      --muted: #586170;
+      --border: #dedbd0;
       --ielts: #c2410c;
       --ielts-soft: #ffedd5;
+      --a2: #146c53;
+      --a2-soft: #e2f3ec;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0d1117;
-        --surface: #151b23;
-        --ink: #e6edf3;
-        --muted: #93a1b2;
-        --border: #283241;
-        --db: #a78bfa;
-        --db-soft: rgba(167, 139, 250, 0.16);
-        --a2: #34b88c;
-        --a2-soft: rgba(52, 184, 140, 0.14);
-        --oop: #60a5fa;
-        --oop-soft: rgba(96, 165, 250, 0.15);
-        --ed: #22d3ee;
-        --ed-soft: rgba(34, 211, 238, 0.15);
+        --bg: #0f1217;
+        --surface: #171b22;
+        --ink: #edf0f5;
+        --muted: #98a2b3;
+        --border: #2a313e;
         --ielts: #fb923c;
         --ielts-soft: rgba(251, 146, 60, 0.16);
+        --a2: #34b88c;
+        --a2-soft: rgba(52, 184, 140, 0.14);
       }
     }
     * { box-sizing: border-box; }
@@ -57,26 +45,29 @@
       place-items: center;
       padding: 24px 16px;
     }
-    .wrap { width: 100%; max-width: 1060px; }
+    .wrap { width: 100%; max-width: 920px; }
     header { margin-bottom: 24px; }
     .kicker {
       margin: 0 0 6px;
       font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--muted);
     }
     h1 {
       margin: 0 0 8px;
       font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-size: clamp(1.85rem, 4vw, 2.45rem);
       line-height: 1.15;
     }
-    .sub { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 70ch; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 68ch; line-height: 1.55; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: 1.35fr 1fr;
       gap: 18px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
     }
     a.subject {
       display: flex;
@@ -87,15 +78,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px;
+      padding: 24px;
       transition: transform 140ms ease-out, border-color 140ms ease-out;
     }
     a.subject:hover { transform: translateY(-2px); }
-    a.subject.is-db:hover { border-color: var(--db); }
+    a.subject.is-ielts { border-width: 2px; border-color: var(--ielts); }
     a.subject.is-a2:hover { border-color: var(--a2); }
-    a.subject.is-oop:hover { border-color: var(--oop); }
-    a.subject.is-ed:hover { border-color: var(--ed); }
-    a.subject.is-ielts:hover { border-color: var(--ielts); }
     .tag {
       align-self: flex-start;
       font-size: 0.74rem;
@@ -103,79 +91,52 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .is-db .tag { background: var(--db-soft); color: var(--db); }
-    .is-a2 .tag { background: var(--a2-soft); color: var(--a2); }
-    .is-oop .tag { background: var(--oop-soft); color: var(--oop); }
-    .is-ed .tag { background: var(--ed-soft); color: var(--ed); }
     .is-ielts .tag { background: var(--ielts-soft); color: var(--ielts); }
+    .is-a2 .tag { background: var(--a2-soft); color: var(--a2); }
     .subject h2 {
       margin: 0;
       font-family: "Newsreader", Georgia, serif;
-      font-size: 1.42rem;
+      font-size: 1.48rem;
       line-height: 1.2;
     }
     .subject p {
       margin: 0;
-      font-size: 0.89rem;
+      font-size: 0.9rem;
       color: var(--muted);
-      line-height: 1.56;
+      line-height: 1.58;
       flex: 1;
     }
-    .cta { font-size: 0.88rem; font-weight: 700; margin-top: 6px; }
-    .is-db .cta { color: var(--db); }
-    .is-a2 .cta { color: var(--a2); }
-    .is-oop .cta { color: var(--oop); }
-    .is-ed .cta { color: var(--ed); }
+    .cta { font-size: 0.89rem; font-weight: 700; margin-top: 6px; }
     .is-ielts .cta { color: var(--ielts); }
-    footer { margin-top: 22px; font-size: 0.8rem; color: var(--muted); }
+    .is-a2 .cta { color: var(--a2); }
+    footer { margin-top: 22px; font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <main class="wrap">
     <header>
-      <p class="kicker">ÔN THI CUỐI KỲ · ĐỀ THI EN · DỊCH VI · TỐI ƯU ĐIỆN THOẠI &amp; MÁY TÍNH</p>
-      <h1>Cổng Luyện Thi Học Kỳ</h1>
-      <p class="sub">Chọn môn học bên dưới. Các môn thi tiếng Anh (<strong>Database</strong>, <strong>Java OOP</strong>, <strong>Cấu Kiện Điện Tử</strong>) dùng bộ nút đổi nhanh <strong>EN · VI</strong>: mặc định <strong>EN</strong> sát phòng thi, bấm <strong>VI</strong> bất cứ lúc nào để đọc bản tiếng Việt dễ hiểu.</p>
+      <p class="kicker">KHÔNG GIAN TỰ HỌC TIẾNG ANH · LỘ TRÌNH 26 TUẦN · 10:00–11:30 MỖI NGÀY</p>
+      <h1>Góc Học Tập</h1>
+      <p class="sub">Hệ thống phòng thi giả lập chuẩn máy tính (Listening · Reading · Writing · Speaking) kèm 180 cụm từ vựng phân tầng Band đồng bộ với Anki và lịch nhắc 09:55 hằng ngày trên điện thoại.</p>
     </header>
 
     <div class="grid">
-      <a class="subject is-ielts" href="./ielts/?v=2">
-        <span class="tag">IELTS 6.0 · 26 TUẦN · 10:00–11:30 · AI SPEAKING + NGHE LAB + 60 THẺ</span>
-        <h2>IELTS 6.0 Coach Studio</h2>
-        <p>Lộ trình 6 tháng (<strong>4.0 → 5.5–6.0+</strong>) học mỗi ngày <strong>10:00–11:30</strong>: đồng hồ 90p, AI Speaking Studio (sóng âm, đo WPM, kiểm âm Xanh/Đỏ), 4 bài Nghe Cam 2 giọng, 60 thẻ từ vựng có giọng người thật (đã nạp vào Anki) &amp; lịch nhắc 09:55 (.ics).</p>
-        <span class="cta">Vào học IELTS 6.0 Studio →</span>
-      </a>
-
-      <a class="subject is-db" href="./db/?v=13">
-        <span class="tag">DATABASE · CH 1–4 · 250 CÂU EN · VI · THI 50 CÂU / 70P</span>
-        <h2>Database Systems Studio (10đ)</h2>
-        <p>Đủ 7 chuyên đề Ch 1–4 có tick <strong>✓ Ra rất nhiều</strong> / <strong>○ Ra ít</strong> theo Note 9/10–13/11 (Keys, Mapping 9 bước, Đại số quan hệ, FD/Armstrong/Tìm khóa, 1NF–BCNF, SQL), tab <strong>Note giảng</strong> (+12 bài tập tự luận), 250 câu trắc nghiệm và đề thi thử <strong>50 câu / 70 phút</strong>.</p>
-        <span class="cta">Vào ôn Database Systems →</span>
-      </a>
-
-      <a class="subject is-ed" href="./ed/?v=13">
-        <span class="tag">CẤU KIỆN ĐIỆN TỬ · CH 4–8 · 125 CÂU EN · VI</span>
-        <h2>Electronic Devices Studio</h2>
-        <p>Đầy đủ lý thuyết Floyd 9th Ed &amp; Slide (BJT, FET/MOSFET/IGBT, Optoelectronics, Power Amplifiers Class A/B/AB/C, FinFET &amp; SCE), bảng thuật ngữ EN↔VI từng chương, 125 câu trắc nghiệm và đề thi thử 45 phút.</p>
-        <span class="cta">Vào ôn Cấu Kiện Điện Tử →</span>
-      </a>
-
-      <a class="subject is-oop" href="./oop/?v=13">
-        <span class="tag">JAVA OOP · 12 CHƯƠNG · ĐỀ LÝ THUYẾT 60 CÂU · 520 CÂU EN · VI</span>
-        <h2>Java OOP Exam Studio (10đ)</h2>
-        <p>Gồm 12 chương bài giảng (có Ch 10 GUI &amp; Ch 11 JDBC khó), <strong>Đề Lý thuyết 11Ch (60 câu thuần lý thuyết tổng hợp slide Ch 1–11)</strong>, <strong>BT cuối chương slide thầy Thìn (Ch 1–11)</strong>, tab <strong>Note giảng</strong> riêng, ngân hàng 520 câu và Đề 10đ (40 Hard).</p>
-        <span class="cta">Vào ôn Java OOP →</span>
+      <a class="subject is-ielts" href="./ielts/?v=3">
+        <span class="tag">TRỌNG TÂM · IELTS 4.0 → 5.5–6.0+ · 4 PHÒNG THI + 180 THẺ</span>
+        <h2>IELTS 6.0 Exam Studio</h2>
+        <p>Đầy đủ 4 phòng thi chuẩn máy tính: <strong>Listening</strong> (10 bài / 40 câu đủ Part 1–4, chế độ Thi Thật 1 lần nghe), <strong>Reading</strong> (3 bài chia đôi màn hình có bôi vàng Highlight &amp; bảng Paraphrase), <strong>Writing</strong> (8 đề Task 1 SVG &amp; Task 2 Forecast 2026 tự gõ, đếm từ &amp; chấm sơ bộ gửi AI), <strong>Speaking</strong> (6 bộ đề 3 Part + thu âm sóng âm + nâng cấp từ yếu) và <strong>180 thẻ từ vựng</strong>.</p>
+        <span class="cta">Vào Góc Học Tập IELTS 6.0 →</span>
       </a>
 
       <a class="subject is-a2" href="./a2/?v=13">
-        <span class="tag">TIẾNG ANH A2.2 · LÝ THUYẾT U7–12 + 52 ĐT BQT · 9 PHẦN · 3 ĐỀ 65P</span>
-        <h2>UDN A2.2 Exam Studio (10đ)</h2>
-        <p>Học chuẩn lộ trình 10đ từ <strong>Lý thuyết Unit 7–12 &amp; 52 ĐT Bất quy tắc</strong> (công thức + bẫy + kỹ năng) → <strong>Ôn 9/9 phần ma trận</strong> (kèm Bước 1 lý thuyết từng phần) → <strong>3 đề thi thử 65 phút</strong> (285 câu + 5 khung viết ≥ 50 từ).</p>
-        <span class="cta">Vào ôn Tiếng Anh A2.2 →</span>
+        <span class="tag">TIẾNG ANH A2.2 ĐHĐN · LƯU TRỮ ÔN CỦNG CỐ</span>
+        <h2>UDN A2.2 Exam Studio</h2>
+        <p>Ôn tập lý thuyết Life 2E (Unit 7–12), 52 động từ bất quy tắc, 9 phần ma trận và 3 đề thi thử 65 phút cho học phần TADV tại ĐH Đà Nẵng.</p>
+        <span class="cta">Mở ôn tập A2.2 →</span>
       </a>
     </div>
 
-    <footer>Mẹo trên điện thoại: Bấm nút Chia sẻ / Menu trình duyệt → <strong>Thêm vào màn hình chính (Add to Home Screen)</strong> để mở nhanh như ứng dụng riêng.</footer>
+    <footer>Mẹo trên điện thoại: Mở <strong>IELTS 6.0 Exam Studio</strong> → bấm Chia sẻ / Menu trình duyệt → <strong>Thêm vào màn hình chính (Add to Home Screen)</strong> để học như ứng dụng riêng.</footer>
   </main>
 </body>
 </html>
