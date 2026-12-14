@@ -1,5 +1,5 @@
 /* ==========================================================================
-   IELTS 6.0 Exam Studio v3 — Computer-Delivered 4 Skills + 180 Cards + .ics
+   IELTS 6.0 Exam Studio v4 — Computer-Delivered 4 Skills + 192 CEFR + .ics
    ========================================================================== */
 
 (function () {
@@ -7,6 +7,7 @@
 
   const CORE = window.IELTS_CORE;
   const VOCAB = window.IELTS_VOCAB || [];
+  const VOCAB_META = window.IELTS_VOCAB_META || null;
   const EXAMS = window.IELTS_EXAMS;
   if (!CORE || !EXAMS) return;
 
@@ -20,7 +21,7 @@
     checks: {},
     freezes: {},
     knownVocab: {},
-    vocabBand: "all",
+    vocabLevel: "all",
     vocabTopic: "all",
     fcIndex: 0,
     fcFlipped: false,
@@ -1343,37 +1344,152 @@ ${text}`;
     });
   }
 
-  // ---------- TAB 6: VOCABULARY 180 CARDS ----------
+  // ---------- TAB 6: VOCABULARY 192 CEFR CARDS (2-TIER + ANKI TEMPLATE) ----------
+  function stripHtmlTags(s) {
+    return String(s ?? "").replace(/<[^>]+>/g, "");
+  }
+
+  function renderBoldSafe(s) {
+    // Allow only <b>...</b> inside curated example sentences
+    return esc(String(s ?? ""))
+      .replace(/&lt;b&gt;/g, "<strong>")
+      .replace(/&lt;\/b&gt;/g, "</strong>");
+  }
+
+  function speechTextForTerm(term) {
+    return String(term ?? "").replace(/\.\.\./g, "something").replace(/\s+/g, " ").trim();
+  }
+
+  function primaryHeadword(term) {
+    const clean = String(term ?? "").trim().toLowerCase();
+    const parts = clean.split(/[^a-z-]+/).filter(Boolean);
+    return parts.length === 1 ? parts[0] : (parts[0] || "");
+  }
+
+  function speakExamplesSequential(examples) {
+    if (!("speechSynthesis" in window)) {
+      showToast("Trình duyệt không hỗ trợ đọc giọng nói.");
+      return;
+    }
+    dialogueAbort = false;
+    window.speechSynthesis.cancel();
+    let idx = 0;
+    const next = () => {
+      if (dialogueAbort || idx >= examples.length) return;
+      const u = new SpeechSynthesisUtterance(stripHtmlTags(examples[idx].en));
+      const v = pickVoiceForPreset(state.voicePreset);
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-GB"; }
+      u.rate = state.voiceRate || 0.95;
+      u.onend = () => {
+        idx++;
+        if (!dialogueAbort && idx < examples.length) setTimeout(next, 260);
+      };
+      window.speechSynthesis.speak(u);
+    };
+    next();
+  }
+
   function getFilteredVocab() {
     return VOCAB.filter((c) => {
-      const bOk = state.vocabBand === "all" || c.band === state.vocabBand;
-      const tOk = state.vocabTopic === "all" || c.topic === state.vocabTopic;
-      return bOk && tOk;
+      const lvlOk = state.vocabLevel === "all" || c.level === state.vocabLevel;
+      const topOk = state.vocabTopic === "all" || c.topicCode === state.vocabTopic;
+      return lvlOk && topOk;
     });
   }
 
+  function buildTopicDirectoryEntries() {
+    const pool = state.vocabLevel === "all"
+      ? VOCAB
+      : VOCAB.filter((c) => c.level === state.vocabLevel);
+    const map = new Map();
+    for (const c of pool) {
+      if (!map.has(c.topicCode)) {
+        map.set(c.topicCode, { code: c.topicCode, vi: c.topicVi, level: c.level, list: [] });
+      }
+      map.get(c.topicCode).list.push(c);
+    }
+    return Array.from(map.values());
+  }
+
   function renderVocab() {
-    const bands = ["4.5", "5.5", "6.0"];
-    document.getElementById("band-bars").innerHTML = bands
-      .map((b) => {
-        const list = VOCAB.filter((c) => c.band === b);
+    const levels = (VOCAB_META && VOCAB_META.levels) ? VOCAB_META.levels : [
+      { key: "A2-B1", label: "A2–B1 Nền tảng (Band 4.0–4.5)" },
+      { key: "B1", label: "B1 Cambridge (Band 5.0–5.5)" },
+      { key: "B2", label: "B2 Cambridge (Band 5.5–6.5)" }
+    ];
+
+    // Sync top level chips active state
+    document.querySelectorAll("[data-level]").forEach((x) => {
+      x.classList.toggle("is-active", x.dataset.level === state.vocabLevel);
+    });
+
+    document.getElementById("band-bars").innerHTML = levels
+      .map((lv) => {
+        const list = VOCAB.filter((c) => c.level === lv.key);
         const known = list.filter((c) => state.knownVocab[c.id]).length;
         const pct = list.length ? Math.round((known / list.length) * 100) : 0;
+        const activeCls = state.vocabLevel === lv.key ? "is-active" : "";
         return `
-          <div class="band-bar-card">
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700">
-              <span>Tầng Band ${esc(b)}</span><span class="mono">${known}/${list.length} (${pct}%)</span>
+          <button type="button" class="band-bar-card ${activeCls}" data-level-pick="${esc(lv.key)}">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;gap:6px">
+              <span>${esc(lv.label)}</span><span class="mono">${known}/${list.length} (${pct}%)</span>
             </div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>`;
+          </button>`;
       })
       .join("");
+
+    document.querySelectorAll("[data-level-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextLvl = state.vocabLevel === btn.dataset.levelPick ? "all" : btn.dataset.levelPick;
+        state.vocabLevel = nextLvl;
+        state.vocabTopic = "all";
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        saveState();
+        renderVocab();
+      });
+    });
+
+    // 2-tier Topic Directory
+    const topics = buildTopicDirectoryEntries();
+    if (state.vocabTopic !== "all" && !topics.some((t) => t.code === state.vocabTopic)) {
+      state.vocabTopic = "all";
+    }
+    const allKnownInScope = topics.reduce((sum, t) => sum + t.list.filter((c) => state.knownVocab[c.id]).length, 0);
+    const allTotalInScope = topics.reduce((sum, t) => sum + t.list.length, 0);
+
+    const dirEl = document.getElementById("vocab-topic-directory");
+    dirEl.innerHTML = [
+      `<button type="button" class="topic-dir-card ${state.vocabTopic === "all" ? "is-active" : ""}" data-tcode="all">
+        <div class="topic-dir-top"><span>Tất cả chủ đề</span><span class="mono">${allKnownInScope}/${allTotalInScope}</span></div>
+        <span class="topic-dir-name">Toàn bộ (${topics.length} mục lục)</span>
+      </button>`
+    ].concat(topics.map((t) => {
+      const k = t.list.filter((c) => state.knownVocab[c.id]).length;
+      const shortCode = t.code.replace(/^\d+_/, "").replace(/_/g, " & ");
+      return `
+        <button type="button" class="topic-dir-card ${state.vocabTopic === t.code ? "is-active" : ""}" data-tcode="${esc(t.code)}">
+          <div class="topic-dir-top"><span>${esc(shortCode)}</span><span class="mono">${k}/${t.list.length}</span></div>
+          <span class="topic-dir-name">${esc(t.vi)}</span>
+        </button>`;
+    })).join("");
+
+    dirEl.querySelectorAll("[data-tcode]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.vocabTopic = b.dataset.tcode;
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        saveState();
+        renderVocab();
+      });
+    });
 
     const cards = getFilteredVocab();
     if (state.fcIndex >= cards.length) state.fcIndex = 0;
     const totalKnown = VOCAB.filter((c) => state.knownVocab[c.id]).length;
     document.getElementById("vocab-progress-line").textContent =
-      `Tổng đã thuộc: ${totalKnown}/${VOCAB.length} (Đồng bộ 100% với 3 subdeck Anki).`;
+      `Tổng đã thuộc: ${totalKnown}/${VOCAB.length} (Đồng bộ 100% với 24 subdeck Anki · A2–B1 / B1 / B2 Cambridge).`;
 
     const stage = document.getElementById("flashcard-stage");
     if (!cards.length) {
@@ -1381,20 +1497,43 @@ ${text}`;
     } else {
       const card = cards[state.fcIndex];
       const known = Boolean(state.knownVocab[card.id]);
-      const frontHtml = `<p class="fc-term">${esc(card.term)}</p><p class="fc-gap">${esc(card.gap)}</p><p class="muted-sm" style="margin-top:8px">Chạm thẻ để lật nghĩa, IPA &amp; ví dụ</p>`;
-      const backHtml = `<p class="fc-back-line"><strong>Nghĩa:</strong> ${esc(card.meaning)}</p><p class="fc-back-line"><strong>IPA:</strong> <span class="mono">${esc(card.ipa)}</span></p><p class="fc-back-line"><strong>Ví dụ:</strong> ${esc(card.example)}</p><p class="fc-back-line"><strong>Dùng cho:</strong> ${esc(card.usage)}</p>`;
+      const frontHtml = `
+        <div class="fc-front-clean">
+          <p class="fc-term">${esc(card.term)}</p>
+          <p class="muted-sm">Bấm vào thẻ để lật xem IPA, trọng âm, 3 ví dụ song ngữ, Synonyms, Antonyms &amp; Collocation</p>
+        </div>`;
+
+      const exRows = (card.examples || []).map((ex, i) => `
+        <div class="fc-ex-row">
+          <p>${i + 1}. ${renderBoldSafe(ex.en)}</p>
+          <p class="fc-ex-vi">→ ${esc(ex.vi)}</p>
+        </div>`).join("");
+
+      const backHtml = `
+        <div class="fc-back-head">
+          <p class="fc-ipa-line"><span class="mono">${esc(card.ipa)}</span> (${esc(card.stress)})</p>
+          <p class="fc-meaning-line">(${esc(card.pos)}) ${esc(card.meaning)}</p>
+        </div>
+        <hr class="fc-hr" />
+        <div class="fc-examples-list">${exRows}</div>
+        <hr class="fc-hr" />
+        <div class="fc-meta-footer">
+          <div><strong>Synonyms:</strong> ${esc(card.synonyms)}</div>
+          <div><strong>Antonyms:</strong> ${esc(card.antonyms)}</div>
+          <div><strong>Collocation:</strong> ${esc(card.collocations)}</div>
+        </div>`;
 
       stage.innerHTML = `
         <div class="fc-top">
-          <span>Thẻ ${state.fcIndex + 1}/${cards.length} · <strong>Band ${esc(card.band)}</strong> · ${esc(card.topic)} · ${esc(card.week)}</span>
+          <span>Thẻ ${state.fcIndex + 1}/${cards.length} · <strong>${esc(card.level)}</strong> · ${esc(card.topicCode)} (${esc(card.topicVi)})</span>
           <span class="tag-mini">${known ? "Đã thuộc" : "Đang học"}</span>
         </div>
         <div class="fc-body" id="fc-card-face" tabindex="0" role="button">${state.fcFlipped ? backHtml : frontHtml}</div>
         <div class="fc-controls">
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="btn btn-sm" id="fc-prev">Trước</button>
-            <button type="button" class="btn btn-sm btn-primary" id="fc-speak-native">Giọng người thật</button>
-            <button type="button" class="btn btn-sm" id="fc-speak">Nghe ví dụ</button>
+            <button type="button" class="btn btn-sm btn-primary" id="fc-speak-native">Nghe từ chuẩn</button>
+            <button type="button" class="btn btn-sm" id="fc-speak">Nghe 3 ví dụ</button>
             <button type="button" class="btn btn-sm" id="fc-next">Tiếp</button>
           </div>
           <button type="button" class="btn btn-sm ${known ? "" : "btn-primary"}" id="fc-mark-known">${known ? "Chuyển Cần ôn" : "Đánh dấu Đã thuộc"}</button>
@@ -1403,8 +1542,13 @@ ${text}`;
       document.getElementById("fc-card-face").addEventListener("click", () => { state.fcFlipped = !state.fcFlipped; renderVocab(); });
       document.getElementById("fc-prev").addEventListener("click", () => { state.fcIndex = (state.fcIndex - 1 + cards.length) % cards.length; state.fcFlipped = false; renderVocab(); });
       document.getElementById("fc-next").addEventListener("click", () => { state.fcIndex = (state.fcIndex + 1) % cards.length; state.fcFlipped = false; renderVocab(); });
-      document.getElementById("fc-speak-native").addEventListener("click", () => playRealWordAudio(card.headword, card.term));
-      document.getElementById("fc-speak").addEventListener("click", () => speakText(card.example, state.voiceRate));
+      document.getElementById("fc-speak-native").addEventListener("click", () => {
+        const hw = primaryHeadword(card.term);
+        const spoken = speechTextForTerm(card.term);
+        if (card.term.trim().includes(" ")) speakText(spoken, state.voiceRate);
+        else playRealWordAudio(hw, spoken);
+      });
+      document.getElementById("fc-speak").addEventListener("click", () => speakExamplesSequential(card.examples || []));
       document.getElementById("fc-mark-known").addEventListener("click", () => {
         state.knownVocab[card.id] = !known;
         if (!known && state.fcIndex < cards.length - 1) { state.fcIndex++; state.fcFlipped = false; }
@@ -1417,22 +1561,39 @@ ${text}`;
     document.getElementById("vocab-list").innerHTML = cards
       .map((c) => {
         const known = Boolean(state.knownVocab[c.id]);
+        const ex1 = (c.examples && c.examples[0]) ? c.examples[0] : { en: "", vi: "" };
         return `
           <article class="vocab-item ${known ? "is-known" : ""}">
-            <div class="vocab-item-head"><strong>${esc(c.term)}</strong><span class="tag-mini">B${esc(c.band)} · ${esc(c.topic)}</span></div>
-            <div class="muted-sm mono">${esc(c.ipa)}</div>
-            <p style="margin:6px 0;font-size:0.83rem">${esc(c.meaning)}</p>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn btn-sm v-native" data-hw="${esc(c.headword)}" data-term="${esc(c.term)}">Giọng thật</button>
-              <button type="button" class="btn btn-sm v-speak" data-txt="${esc(c.example)}">Ví dụ</button>
+            <div class="vocab-item-head">
+              <strong>${esc(c.term)}</strong>
+              <span class="tag-mini">${esc(c.level)} · ${esc(c.topicVi)}</span>
+            </div>
+            <div class="muted-sm"><span class="mono">${esc(c.ipa)}</span> (${esc(c.stress)}) · <strong>(${esc(c.pos)})</strong> ${esc(c.meaning)}</div>
+            <div class="vocab-detail-block">
+              <div><strong>1.</strong> ${renderBoldSafe(ex1.en)} <span class="fc-ex-vi">→ ${esc(ex1.vi)}</span></div>
+              <div><strong>Synonyms:</strong> ${esc(c.synonyms)}</div>
+              <div><strong>Antonyms:</strong> ${esc(c.antonyms)}</div>
+              <div><strong>Collocation:</strong> ${esc(c.collocations)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+              <button type="button" class="btn btn-sm v-native" data-term="${esc(c.term)}">Nghe từ</button>
+              <button type="button" class="btn btn-sm v-speak" data-vid="${esc(c.id)}">Nghe 3 ví dụ</button>
               <button type="button" class="btn btn-sm v-toggle" data-vid="${esc(c.id)}">${known ? "Đã thuộc" : "Thuộc"}</button>
             </div>
           </article>`;
       })
       .join("");
 
-    document.querySelectorAll(".v-native").forEach((b) => b.addEventListener("click", () => playRealWordAudio(b.dataset.hw, b.dataset.term)));
-    document.querySelectorAll(".v-speak").forEach((b) => b.addEventListener("click", () => speakText(b.dataset.txt, state.voiceRate)));
+    document.querySelectorAll(".v-native").forEach((b) => b.addEventListener("click", () => {
+      const t = b.dataset.term;
+      const spoken = speechTextForTerm(t);
+      if (t.trim().includes(" ")) speakText(spoken, state.voiceRate);
+      else playRealWordAudio(primaryHeadword(t), spoken);
+    }));
+    document.querySelectorAll(".v-speak").forEach((b) => b.addEventListener("click", () => {
+      const card = VOCAB.find((x) => x.id === b.dataset.vid);
+      if (card) speakExamplesSequential(card.examples || []);
+    }));
     document.querySelectorAll(".v-toggle").forEach((b) => {
       b.addEventListener("click", () => {
         state.knownVocab[b.dataset.vid] = !state.knownVocab[b.dataset.vid];
@@ -1444,29 +1605,28 @@ ${text}`;
   }
 
   function initVocabControls() {
-    document.querySelectorAll("[data-band]").forEach((c) => {
+    document.querySelectorAll("[data-level]").forEach((c) => {
       c.addEventListener("click", () => {
-        state.vocabBand = c.dataset.band;
+        state.vocabLevel = c.dataset.level;
+        state.vocabTopic = "all";
         state.fcIndex = 0; state.fcFlipped = false;
-        document.querySelectorAll("[data-band]").forEach((x) => x.classList.remove("is-active"));
-        c.classList.add("is-active");
         saveState();
         renderVocab();
       });
     });
-    document.getElementById("vocab-topic-select").addEventListener("change", (e) => {
-      state.vocabTopic = e.target.value;
-      state.fcIndex = 0; state.fcFlipped = false;
-      saveState();
-      renderVocab();
-    });
     document.getElementById("download-tsv-btn").addEventListener("click", () => {
-      const lines = VOCAB.map((c) => `${c.term}<br><i>${c.gap}</i>\t<b>Nghĩa:</b> ${c.meaning}<br><b>IPA:</b> ${c.ipa}<br><b>Ví dụ:</b> ${c.example}<br><b>Dùng cho:</b> ${c.usage}\tBand_${c.band} Topic_${c.topic} ${c.week}`);
+      const lines = VOCAB.map((c) => {
+        const front = `<div style="text-align:center;font-size:1.15em;font-weight:600;">${esc(c.term)}</div>`;
+        const exHtml = (c.examples || []).map((ex, i) => `<div style="margin-bottom:8px;">${i + 1}. ${ex.en}<br><span style="opacity:0.88;">→ <i>${esc(ex.vi)}</i></span></div>`).join("");
+        const back = `<div style="text-align:center;line-height:1.5;"><div style="font-size:1.05em;">${esc(c.ipa)} (${esc(c.stress)})</div><div style="margin-top:2px;">(${esc(c.pos)}) ${esc(c.meaning)}</div></div><hr><div style="text-align:left;line-height:1.55;margin:6px 0;">${exHtml}</div><hr><div style="text-align:center;font-size:0.93em;line-height:1.55;"><div><b>Synonyms:</b> ${esc(c.synonyms)}</div><div><b>Antonyms:</b> ${esc(c.antonyms)}</div><div><b>Collocation:</b> ${esc(c.collocations)}</div></div>`;
+        const tags = `CEFR_${c.level.replace("-", "_")} Topic_${c.topicCode}`;
+        return `${front}\t${back}\t${tags}`;
+      });
       const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8" }));
       const a = document.createElement("a");
-      a.href = url; a.download = "ielts_180_cards_anki.tsv"; a.click();
+      a.href = url; a.download = "ielts_192_cefr_anki.tsv"; a.click();
       URL.revokeObjectURL(url);
-      showToast("Đã tải trọn bộ 180 thẻ (.tsv 3 cột)!");
+      showToast("Đã tải trọn bộ 192 thẻ CEFR (.tsv 3 cột)!");
     });
   }
 

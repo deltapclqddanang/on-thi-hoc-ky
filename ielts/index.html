@@ -8,13 +8,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="IELTS 6.0" />
   <title>IELTS 6.0 Exam Studio — Góc Học Tập Chuẩn Máy Tính</title>
-  <link rel="manifest" href="manifest.json?v=3" />
+  <link rel="manifest" href="manifest.json?v=4" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Vào nội dung chính</a>
@@ -86,7 +86,7 @@
       </button>
       <button type="button" class="tab-btn" data-tab="vocab" aria-selected="false">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
-        <span>Từ vựng (180)</span>
+        <span>Từ vựng (192)</span>
       </button>
     </nav>
   </header>
@@ -312,43 +312,31 @@
       </div>
     </section>
 
-    <!-- TAB 6: TU VUNG 180 THE -->
-    <section id="panel-vocab" class="tab-panel" aria-label="180 từ vựng phân tầng Band và Chủ đề">
+    <!-- TAB 6: TU VUNG 192 THE CEFR -->
+    <section id="panel-vocab" class="tab-panel" aria-label="192 từ vựng CEFR phân tầng và Chủ đề">
       <div class="panel-head">
         <div>
-          <h1>Kho 180 Từ Vựng Phân Tầng (Đồng Bộ 100% Anki)</h1>
-          <p class="sub-line" id="vocab-progress-line">Học tuần tự Band 4.5 → Band 5.5 → Band 6.0.</p>
+          <h1>Kho 192 Từ Vựng CEFR Phân Tầng (Đồng Bộ 100% Anki)</h1>
+          <p class="sub-line" id="vocab-progress-line">Học tuần tự A2–B1 → B1 Cambridge → B2 Cambridge (24 chuyên đề).</p>
         </div>
         <div class="head-actions">
-          <button type="button" class="btn btn-sm" id="download-tsv-btn">Tải 180 thẻ Anki (.tsv 3 cột)</button>
+          <button type="button" class="btn btn-sm" id="download-tsv-btn">Tải 192 thẻ Anki (.tsv 3 cột)</button>
         </div>
       </div>
 
       <div class="band-bars" id="band-bars"></div>
 
       <div class="filter-bar">
-        <div class="filter-group" role="group" aria-label="Lọc theo Band">
-          <button type="button" class="chip is-active" data-band="all">Tất cả (180)</button>
-          <button type="button" class="chip" data-band="4.5">Band 4.5 (60)</button>
-          <button type="button" class="chip" data-band="5.5">Band 5.5 (60)</button>
-          <button type="button" class="chip" data-band="6.0">Band 6.0 (60)</button>
+        <div class="filter-group" role="group" aria-label="Lọc theo Trình độ CEFR">
+          <button type="button" class="chip is-active" data-level="all">Tất cả (192)</button>
+          <button type="button" class="chip" data-level="A2-B1">A2–B1 (64)</button>
+          <button type="button" class="chip" data-level="B1">B1 Cam (64)</button>
+          <button type="button" class="chip" data-level="B2">B2 Cam (64)</button>
         </div>
-        <select id="vocab-topic-select" class="studio-select" aria-label="Lọc theo Chủ đề">
-          <option value="all">Tất cả 10 Chủ đề</option>
-          <option value="Education">Education (Giáo dục)</option>
-          <option value="Technology">Technology (Công nghệ &amp; AI)</option>
-          <option value="Daily">Daily Life (Đời sống)</option>
-          <option value="Work_IT">Work / IT (Nghề nghiệp)</option>
-          <option value="Health">Health (Sức khỏe)</option>
-          <option value="Psychology">Psychology (Tâm lý học)</option>
-          <option value="Environment">Environment (Môi trường)</option>
-          <option value="Urban">Urbanization (Đô thị hóa)</option>
-          <option value="Society">Society (Xã hội)</option>
-          <option value="Media">Media (Truyền thông)</option>
-          <option value="Business">Business (Kinh doanh)</option>
-          <option value="Science">Science (Khoa học)</option>
-        </select>
+        <span class="muted-sm" id="vocab-topic-hint">Chọn chủ đề bên dưới để học từng bộ 8 thẻ chuẩn Cambridge</span>
       </div>
+
+      <div class="topic-directory" id="vocab-topic-directory"></div>
 
       <div class="flashcard-stage" id="flashcard-stage"></div>
       <div class="vocab-table-wrap" id="vocab-list"></div>
@@ -400,9 +388,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data_core.js?v=3"></script>
-  <script src="data_vocab.js?v=3"></script>
-  <script src="data_exams.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data_core.js?v=4"></script>
+  <script src="data_vocab.js?v=4"></script>
+  <script src="data_exams.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
