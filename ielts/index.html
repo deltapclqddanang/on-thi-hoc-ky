@@ -51,9 +51,9 @@
           </button>
         </div>
 
-        <button type="button" class="btn btn-sm btn-remind" id="open-reminder-btn" title="Cài lịch nhắc 09:55 trên điện thoại">
+        <button type="button" class="btn btn-sm btn-remind" id="open-reminder-btn" title="Cài lịch nhắc đúng 22:00 trên điện thoại">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="hide-xs">Nhắc 09:55</span>
+          <span class="hide-xs">Nhắc 22:00</span>
         </button>
 
         <button type="button" class="theme-btn" id="theme-toggle" aria-label="Chuyển Sáng hoặc Tối" title="Chuyển Sáng / Tối">
@@ -343,20 +343,20 @@
     </section>
   </main>
 
-  <!-- DIALOG: NHAC LICH 09:55 -->
+  <!-- DIALOG: NHAC LICH 22:00 -->
   <dialog id="reminder-dialog" class="studio-dialog" aria-labelledby="dlg-rem-title">
     <div class="dlg-inner">
       <div class="dlg-head">
-        <h2 id="dlg-rem-title">Nhắc học 09:55 mỗi ngày (Kể cả tắt máy tính)</h2>
+        <h2 id="dlg-rem-title">Nhắc học đúng 22:00 mỗi tối (Kể cả tắt máy tính)</h2>
         <button type="button" class="icon-mini" id="close-reminder-btn" aria-label="Đóng">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <p class="muted-sm" style="margin:8px 0 12px">
-        Trang web tĩnh không tự đổ chuông khi bạn tắt trình duyệt. Hãy cài tệp lịch <strong>.ics (182 ngày liên tiếp)</strong> vào app Lịch trên điện thoại — chạy offline 100%, nhắc lúc <strong>09:55</strong> trước giờ học `10:00–11:30`:
+        Trang web tĩnh không tự đổ chuông khi bạn tắt trình duyệt. Hãy cài tệp lịch <strong>.ics (182 ngày liên tiếp)</strong> vào app Lịch trên điện thoại — chạy offline 100%, đổ chuông đúng <strong>22:00</strong> vào ca học <strong>22:00–23:30</strong>:
       </p>
       <div class="head-actions" style="margin-bottom:12px">
-        <button type="button" class="btn btn-primary" id="dlg-download-ics">Tải lịch nhắc 09:55 (.ics)</button>
+        <button type="button" class="btn btn-primary" id="dlg-download-ics">Tải lịch nhắc đúng 22:00 (.ics)</button>
         <a class="btn" id="dlg-gcal-link" href="#" target="_blank" rel="noopener noreferrer">Thêm Google Calendar</a>
         <button type="button" class="btn" id="enable-web-notif-btn">Bật thông báo Web</button>
       </div>

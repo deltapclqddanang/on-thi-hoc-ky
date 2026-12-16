@@ -1634,20 +1634,20 @@ ${text}`;
   function downloadIcsReminder() {
     const ics = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VKU IELTS 6.0 Exam Studio//VI", "BEGIN:VEVENT",
-      "UID:ielts-60-daily-1000@deltapclqddanang.github.io", "DTSTAMP:20261214T100000Z",
-      "DTSTART;TZID=Asia/Ho_Chi_Minh:20261214T100000", "DTEND;TZID=Asia/Ho_Chi_Minh:20261214T113000",
+      "UID:ielts-60-daily-2200@deltapclqddanang.github.io", "DTSTAMP:20261214T150000Z",
+      "DTSTART;TZID=Asia/Ho_Chi_Minh:20261214T220000", "DTEND;TZID=Asia/Ho_Chi_Minh:20261214T233000",
       "RRULE:FREQ=DAILY;COUNT=182",
-      "SUMMARY:Học IELTS 6.0 (Anki + Speaking + Listening + Reading/Writing)",
-      "DESCRIPTION:Mở IELTS 6.0 Exam Studio hoàn thành 4 block 10:00–11:30 giữ Streak!",
-      "BEGIN:VALARM", "TRIGGER:-PT5M", "ACTION:DISPLAY",
-      "DESCRIPTION:Còn 5 phút tới giờ học IELTS 6.0 (10:00–11:30)!", "END:VALARM",
+      "SUMMARY:Học IELTS 6.0 (22:00–23:30 · Anki + Speaking + Listening + Reading/Writing)",
+      "DESCRIPTION:Mở IELTS 6.0 Exam Studio hoàn thành 4 block 22:00–23:30 giữ Streak!",
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY",
+      "DESCRIPTION:Đúng 22:00 giờ vào học IELTS 6.0 (22:00–23:30)!", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"
     ].join("\r\n");
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
-    a.href = url; a.download = "Nhac_Hoc_IELTS_09h55_hang_ngay.ics"; a.click();
+    a.href = url; a.download = "Nhac_Hoc_IELTS_22h00_hang_ngay.ics"; a.click();
     URL.revokeObjectURL(url);
-    showToast("Đã tải lịch nhắc .ics! Mở trên điện thoại để cài báo thức 09:55.");
+    showToast("Đã tải lịch nhắc .ics! Mở trên điện thoại để cài báo thức đúng 22:00.");
   }
 
   function renderStreakDialog() {
@@ -1670,9 +1670,9 @@ ${text}`;
 
   function initDialogsAndBackup() {
     const gcal = `https://calendar.google.com/calendar/render?${new URLSearchParams({
-      action: "TEMPLATE", text: "Học IELTS 6.0 (10:00–11:30)",
+      action: "TEMPLATE", text: "Học IELTS 6.0 (22:00–23:30)",
       details: "Mở IELTS 6.0 Exam Studio học 4 kỹ năng.",
-      dates: "20261214T100000/20261214T113000", recur: "RRULE:FREQ=DAILY;COUNT=182", ctz: "Asia/Ho_Chi_Minh"
+      dates: "20261214T220000/20261214T233000", recur: "RRULE:FREQ=DAILY;COUNT=182", ctz: "Asia/Ho_Chi_Minh"
     }).toString()}`;
     document.getElementById("dlg-gcal-link").href = gcal;
     document.getElementById("dlg-download-ics").addEventListener("click", downloadIcsReminder);
@@ -1680,7 +1680,7 @@ ${text}`;
     document.getElementById("enable-web-notif-btn").addEventListener("click", async () => {
       if (!("Notification" in window)) { showToast("Hãy dùng file .ics cho điện thoại."); return; }
       const perm = await Notification.requestPermission();
-      if (perm === "granted") new Notification("Đã bật thông báo IELTS 6.0", { body: "Hãy cài thêm .ics để điện thoại nhắc lúc 09:55." });
+      if (perm === "granted") new Notification("Đã bật thông báo IELTS 6.0", { body: "Hãy cài thêm .ics để điện thoại nhắc đúng 22:00 mỗi tối." });
     });
 
     const remDlg = document.getElementById("reminder-dialog");
