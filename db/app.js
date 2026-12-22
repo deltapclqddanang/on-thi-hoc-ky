@@ -1,49 +1,170 @@
 /* ==========================================================================
-   Database Systems Exam Studio — Application Logic (EN | VI, 50Q / 70 Min)
+   Database Systems 10/10 Studio — English-Only Controller (v16)
+   - 100% English Exam Mode (50 Qs / 75 min target, 915 unique MCQs)
+   - Instant check right below each question on click (no submit button needed)
+   - Full localStorage persistence across page reloads (view, answers, mistakes, sets)
    ========================================================================== */
 
 (function () {
   "use strict";
 
   const DATA = window.DB_DATA;
-  const MISTAKES_KEY = "db_exam_mistakes_v1";
-  const PRACTICE_KEY = "db_exam_practice_v1";
+  if (!DATA) return;
+
   const THEME_KEY = "db_exam_theme_v1";
-  const LANG_KEY = "study_portal_lang_v1";
-  const PAGE_SIZE = 30;
-  const MOCK_DURATION_SEC = 70 * 60;
-  const MOCK_WEIGHTS = { 1: 3, 2: 6, 3: 9, 4: 6, 5: 8, 6: 8, 7: 10 };
+  const STATE_KEY = "db_studio_v16_state";
+  const MISTAKES_KEY = "db_studio_v16_mistakes";
+  const LETTERS = ["A", "B", "C", "D"];
+  const VALID_VIEWS = ["lecture", "slides", "pdf1", "pdf2", "sets6", "mistakes"];
+
+  const PDF1_RANGES = [
+    { key: "all", label: "All (345)", min: 1, max: 345 },
+    { key: "1-50", label: "Q1–50", min: 1, max: 50 },
+    { key: "51-100", label: "Q51–100", min: 51, max: 100 },
+    { key: "101-150", label: "Q101–150", min: 101, max: 150 },
+    { key: "151-200", label: "Q151–200", min: 151, max: 200 },
+    { key: "201-250", label: "Q201–250", min: 201, max: 250 },
+    { key: "251-300", label: "Q251–300", min: 251, max: 300 },
+    { key: "301-345", label: "Q301–345", min: 301, max: 345 }
+  ];
+
+  const PDF2_RANGES = [
+    { key: "all", label: "All (250)", min: 1, max: 250 },
+    { key: "1-50", label: "Q1–50", min: 1, max: 50 },
+    { key: "51-100", label: "Q51–100", min: 51, max: 100 },
+    { key: "101-150", label: "Q101–150", min: 101, max: 150 },
+    { key: "151-200", label: "Q151–200", min: 151, max: 200 },
+    { key: "201-250", label: "Q201–250", min: 201, max: 250 }
+  ];
 
   const state = {
     view: "lecture",
-    lang: "en", // "en" (Đề thi EN) | "vi" (Tiếng Việt)
-    activeChapter: 1,
-    filterChapter: "all",
-    filterKind: "all",
-    filterDiff: "all",
-    practiceOrder: [],
-    practiceLimit: PAGE_SIZE,
-    practiceAnswers: {},
-    mistakes: new Set(),
+    activeChapter: 1, // 1..7 or "keywords"
+    kwQuery: "",
 
-    mockMode: "standard",
-    mockQuestions: [],
-    mockAnswers: {},
-    mockSubmitted: false,
-    mockSeconds: MOCK_DURATION_SEC,
-    mockRunning: false,
-    mockInterval: null
+    // Slides bank (320)
+    slidesCh: "all",
+    slidesDiff: "all",
+    slidesQuery: "",
+    slidesShuffled: false,
+    slidesOrder: null,
+    slidesVisible: 30,
+
+    // Section 1: PDF 345
+    pdf1Range: "all",
+    pdf1Topic: "all",
+    pdf1Query: "",
+    pdf1Shuffled: false,
+    pdf1Order: null,
+    pdf1Visible: 50,
+
+    // Section 2: PDF 250
+    pdf2Range: "all",
+    pdf2Topic: "all",
+    pdf2Query: "",
+    pdf2Shuffled: false,
+    pdf2Order: null,
+    pdf2Visible: 50,
+
+    // Section 3: 6 Sets
+    activeSetId: "set1",
+    timerRemaining: 75 * 60,
+    timerId: null,
+    timerRunning: false,
+
+    // Persistent answers by scope: { slides: {qid: idx}, pdf1: {...}, pdf2: {...}, set1: {...}..set6: {...} }
+    answers: {
+      slides: {},
+      pdf1: {},
+      pdf2: {},
+      set1: {},
+      set2: {},
+      set3: {},
+      set4: {},
+      set5: {},
+      set6: {}
+    },
+    mistakes: loadMistakes()
   };
 
-  function escapeHtml(str) {
-    return String(str)
+  /* ==================== STORAGE HELPERS ==================== */
+  function loadMistakes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
+      if (Array.isArray(raw)) {
+        return new Set(raw.filter((id) => Boolean(DATA.allById[id])));
+      }
+    } catch (_) { /* ignore */ }
+    return new Set();
+  }
+
+  function saveMistakes() {
+    try {
+      localStorage.setItem(MISTAKES_KEY, JSON.stringify([...state.mistakes]));
+    } catch (_) { /* ignore */ }
+    const badge = document.getElementById("mistake-count");
+    if (badge) badge.textContent = String(state.mistakes.size);
+  }
+
+  function saveState() {
+    try {
+      const payload = {
+        view: state.view,
+        activeChapter: state.activeChapter,
+        activeSetId: state.activeSetId,
+        slidesCh: state.slidesCh,
+        slidesDiff: state.slidesDiff,
+        pdf1Range: state.pdf1Range,
+        pdf1Topic: state.pdf1Topic,
+        pdf2Range: state.pdf2Range,
+        pdf2Topic: state.pdf2Topic,
+        answers: state.answers
+      };
+      localStorage.setItem(STATE_KEY, JSON.stringify(payload));
+    } catch (_) { /* ignore */ }
+  }
+
+  function restoreState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+      if (!raw || typeof raw !== "object") return;
+      if (VALID_VIEWS.includes(raw.view)) state.view = raw.view;
+      if (raw.activeChapter === "keywords" || DATA.chapters.some((c) => c.id === raw.activeChapter)) {
+        state.activeChapter = raw.activeChapter;
+      }
+      if (DATA.banks.sets6.some((s) => s.id === raw.activeSetId)) {
+        state.activeSetId = raw.activeSetId;
+      }
+      if (typeof raw.slidesCh === "string" || typeof raw.slidesCh === "number") state.slidesCh = raw.slidesCh;
+      if (typeof raw.slidesDiff === "string") state.slidesDiff = raw.slidesDiff;
+      if (typeof raw.pdf1Range === "string") state.pdf1Range = raw.pdf1Range;
+      if (typeof raw.pdf1Topic === "string") state.pdf1Topic = raw.pdf1Topic;
+      if (typeof raw.pdf2Range === "string") state.pdf2Range = raw.pdf2Range;
+      if (typeof raw.pdf2Topic === "string") state.pdf2Topic = raw.pdf2Topic;
+      if (raw.answers && typeof raw.answers === "object") {
+        Object.keys(state.answers).forEach((scope) => {
+          if (raw.answers[scope] && typeof raw.answers[scope] === "object") {
+            const clean = {};
+            Object.entries(raw.answers[scope]).forEach(([qid, val]) => {
+              if (typeof val === "number" && DATA.allById[qid]) clean[qid] = val;
+            });
+            state.answers[scope] = clean;
+          }
+        });
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  /* ==================== UTILS ==================== */
+  function esc(str) {
+    return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
 
-  function shuffle(arr) {
+  function shuffleArray(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -52,772 +173,925 @@
     return a;
   }
 
-  function tickClassAndPrefix(tag) {
-    if (!tag) return { cls: "", prefix: "✓" };
-    if (tag.includes("rất nhiều") || tag.includes("nhiều") || tag.includes("Khó")) {
-      return { cls: "is-hot", prefix: "✓" };
+  function formatTime(sec) {
+    const m = Math.floor(Math.max(0, sec) / 60);
+    const s = Math.max(0, sec) % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  /* ==================== THEME & NAVIGATION ==================== */
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") {
+      document.documentElement.setAttribute("data-theme", saved);
     }
-    if (tag.includes("ít") || tag.includes("Tự đọc")) {
-      return { cls: "is-low", prefix: "○" };
+    const btn = document.getElementById("theme-toggle");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+      });
     }
-    return { cls: "", prefix: "✓" };
   }
 
-  function loadStorage() {
-    try {
-      const m = JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
-      state.mistakes = new Set(m);
-      const p = JSON.parse(localStorage.getItem(PRACTICE_KEY) || "{}");
-      if (p && typeof p === "object") state.practiceAnswers = p;
-      const t = localStorage.getItem(THEME_KEY);
-      if (t === "dark" || t === "light") {
-        document.documentElement.setAttribute("data-theme", t);
-      }
-      const l = localStorage.getItem(LANG_KEY);
-      if (l === "en" || l === "vi") {
-        state.lang = l;
-      } else {
-        state.lang = "en";
-        if (l === "bi") localStorage.setItem(LANG_KEY, "en");
-      }
-    } catch (_) {}
-  }
-
-  function applyLangUI() {
-    document.documentElement.setAttribute("data-lang", state.lang);
-    document.querySelectorAll(".lang-btn").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.lang === state.lang);
-      b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang));
+  function setView(viewName, skipScroll) {
+    if (!VALID_VIEWS.includes(viewName)) viewName = "lecture";
+    state.view = viewName;
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.view === viewName);
     });
-    document.querySelectorAll("[data-i18n-en]").forEach((el) => {
-      el.textContent = state.lang === "en" ? el.dataset.i18nEn : el.dataset.i18nVi;
+    document.querySelectorAll(".view-panel").forEach((panel) => {
+      panel.classList.toggle("is-active", panel.id === `view-${viewName}`);
     });
+    saveState();
+
+    if (viewName === "lecture") renderLecture();
+    if (viewName === "slides") renderSlides();
+    if (viewName === "pdf1") renderPdf1();
+    if (viewName === "pdf2") renderPdf2();
+    if (viewName === "sets6") renderSets6();
+    if (viewName === "mistakes") renderMistakes();
+
+    if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function setLang(nextLang) {
-    if (nextLang !== "en" && nextLang !== "vi") return;
-    state.lang = nextLang;
-    try { localStorage.setItem(LANG_KEY, nextLang); } catch (_) {}
-    applyLangUI();
-    renderChapterNav();
-    renderLecture();
-    renderPractice();
-    renderMockList();
-    if (state.view === "mistakes") renderMistakes();
+  function initNav() {
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setView(btn.dataset.view));
+    });
+    const fab = document.getElementById("fab-top");
+    if (fab) {
+      window.addEventListener("scroll", () => {
+        fab.classList.toggle("is-hidden", window.scrollY < 320);
+      }, { passive: true });
+      fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    }
   }
 
-  function savePractice() {
-    try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(state.practiceAnswers)); } catch (_) {}
-  }
-
-  function saveMistakes() {
-    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify([...state.mistakes])); } catch (_) {}
-    document.getElementById("mistake-count").textContent = String(state.mistakes.size);
-  }
-
-  /* ==================== LECTURE VIEW (7 CHAPTERS) ==================== */
+  /* ==================== VIEW 1: LECTURES & KEYWORDS ==================== */
   function renderChapterNav() {
     const nav = document.getElementById("chapter-nav");
-    nav.innerHTML = DATA.chapters
-      .map((ch) => {
-        const meta = tickClassAndPrefix(ch.examTag);
-        const tickHtml = ch.examTag
-          ? `<span class="exam-tick ${meta.cls}">${meta.prefix} ${escapeHtml(ch.examTag)}</span>`
-          : "";
-        return `
-        <button type="button" class="ch-btn ${ch.id === state.activeChapter ? "is-active" : ""}" data-ch="${ch.id}" role="tab" aria-selected="${ch.id === state.activeChapter}">
-          <span class="ch-num">${escapeHtml(ch.badge || ("C" + ch.id))}</span>
-          <span class="ch-btn-text">
-            <span>${escapeHtml(ch.short)}</span>
-            ${tickHtml}
-          </span>
-        </button>`;
-      })
-      .join("");
+    if (!nav) return;
+
+    const topicButtons = DATA.chapters.map((ch) => {
+      const active = state.activeChapter === ch.id ? " is-active" : "";
+      const isHot = /VERY HIGH|HIGH YIELD/i.test(ch.examTag || "");
+      const isLow = /Low Weight/i.test(ch.examTag || "");
+      const tickCls = isHot ? " is-hot" : isLow ? " is-low" : "";
+      return `<button type="button" class="ch-btn${active}" data-ch="${ch.id}" role="tab" aria-selected="${state.activeChapter === ch.id}">
+        <span class="ch-num">${esc(ch.badge)}</span>
+        <span class="ch-btn-text">
+          <span>${esc(ch.short)}</span>
+          <span class="exam-tick${tickCls}">${esc(ch.examTag)}</span>
+        </span>
+      </button>`;
+    });
+
+    const kwActive = state.activeChapter === "keywords" ? " is-active" : "";
+    topicButtons.push(`<button type="button" class="ch-btn${kwActive}" data-ch="keywords" role="tab" aria-selected="${state.activeChapter === "keywords"}">
+      <span class="ch-num">Keys</span>
+      <span class="ch-btn-text">
+        <span>Master Exam Keywords (${DATA.keywords.length})</span>
+        <span class="exam-tick is-hot">Searchable A–Z</span>
+      </span>
+    </button>`);
+
+    nav.innerHTML = topicButtons.join("");
+    nav.querySelectorAll(".ch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.ch;
+        state.activeChapter = val === "keywords" ? "keywords" : Number(val);
+        saveState();
+        renderChapterNav();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  }
+
+  function renderKeywordGlossary(container) {
+    const q = state.kwQuery.trim().toLowerCase();
+    const filtered = DATA.keywords.filter(([term, ch, def]) => {
+      if (!q) return true;
+      return term.toLowerCase().includes(q) || ch.toLowerCase().includes(q) || def.toLowerCase().includes(q);
+    });
+
+    const rowsHtml = filtered.length
+      ? filtered.map(([term, ch, def]) => `<tr>
+          <td><strong>${esc(term)}</strong></td>
+          <td><span class="kw-badge">${esc(ch)}</span></td>
+          <td>${esc(def)}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="3">No matching keyword found for "<strong>${esc(state.kwQuery)}</strong>".</td></tr>`;
+
+    container.innerHTML = `
+      <div class="lecture-head">
+        <p class="section-tag">MASTER ENGLISH EXAM GLOSSARY · CH 1–4 + VKU SQL LAB</p>
+        <h1>${DATA.keywords.length} High-Yield Database Exam Keywords</h1>
+        <p class="section-desc">Exact English terms tested in 50-question Database Systems final exams. Search any term below to lock in the keyword definition and avoid false distractors.</p>
+      </div>
+      <div class="kw-search-row">
+        <input type="search" class="bank-search" id="kw-search" value="${esc(state.kwQuery)}" placeholder="Filter keywords (e.g., BCNF, Closure, Division, Trigger, ACID, Weak)..." aria-label="Search Database Keywords" />
+        <span class="mono stat-mini" id="kw-count">${filtered.length} / ${DATA.keywords.length} terms</span>
+      </div>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width: 28%;">English Exam Term</th>
+              <th style="width: 12%;">Chapter</th>
+              <th>Exact Definition &amp; Key Rule</th>
+            </tr>
+          </thead>
+          <tbody id="kw-tbody">${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="lecture-footer">
+        <button type="button" class="btn-ghost" id="kw-prev-ch">← Back to Topic 7 (SQL)</button>
+        <button type="button" class="btn-primary" id="kw-go-slides">Practice Slide &amp; Keyword MCQs (320) →</button>
+      </div>
+    `;
+
+    const input = document.getElementById("kw-search");
+    if (input) {
+      input.addEventListener("input", (e) => {
+        state.kwQuery = e.target.value;
+        const termQ = state.kwQuery.trim().toLowerCase();
+        const matches = DATA.keywords.filter(([term, ch, def]) =>
+          !termQ || term.toLowerCase().includes(termQ) || ch.toLowerCase().includes(termQ) || def.toLowerCase().includes(termQ)
+        );
+        const tbody = document.getElementById("kw-tbody");
+        const cnt = document.getElementById("kw-count");
+        if (cnt) cnt.textContent = `${matches.length} / ${DATA.keywords.length} terms`;
+        if (tbody) {
+          tbody.innerHTML = matches.length
+            ? matches.map(([term, ch, def]) => `<tr>
+                <td><strong>${esc(term)}</strong></td>
+                <td><span class="kw-badge">${esc(ch)}</span></td>
+                <td>${esc(def)}</td>
+              </tr>`).join("")
+            : `<tr><td colspan="3">No matching keyword found for "<strong>${esc(state.kwQuery)}</strong>".</td></tr>`;
+        }
+      });
+    }
+
+    const prevBtn = document.getElementById("kw-prev-ch");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        state.activeChapter = DATA.chapters[DATA.chapters.length - 1].id;
+        saveState();
+        renderChapterNav();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const goBtn = document.getElementById("kw-go-slides");
+    if (goBtn) {
+      goBtn.addEventListener("click", () => setView("slides"));
+    }
   }
 
   function renderLecture() {
+    renderChapterNav();
+    const container = document.getElementById("lecture-content");
+    if (!container) return;
+
+    if (state.activeChapter === "keywords") {
+      renderKeywordGlossary(container);
+      return;
+    }
+
     const ch = DATA.chapters.find((c) => c.id === state.activeChapter) || DATA.chapters[0];
     if (!ch) return;
-    const chIdx = DATA.chapters.findIndex((c) => c.id === ch.id);
-    const chCount = DATA.questions.filter((q) => q.ch === ch.id).length;
-    const container = document.getElementById("lecture-content");
 
-    const headMeta = tickClassAndPrefix(ch.examTag);
-    const isLowTopic = headMeta.cls === "is-low";
-    const focusHtml = ch.teacherFocus
-      ? `<div class="teacher-focus-box ${isLowTopic ? "is-low" : ""}"><strong>${headMeta.prefix} Mức độ ra thi (${escapeHtml(ch.examTag || "Có thi")}):</strong> ${escapeHtml(ch.teacherFocus)}</div>`
+    const isLow = /Low Weight/i.test(ch.examTag || "");
+    const sectionsHtml = (ch.sections || []).map((sec) => {
+      const bulletsHtml = sec.bullets && sec.bullets.length
+        ? `<ul>${sec.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`
+        : "";
+      let tableHtml = "";
+      if (sec.table && sec.table.headers && sec.table.rows) {
+        tableHtml = `<div class="table-wrap"><table class="compare-table">
+          <thead><tr>${sec.table.headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+          <tbody>${sec.table.rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table></div>`;
+      }
+      const codeHtml = sec.code ? `<pre class="java-code"><code>${esc(sec.code)}</code></pre>` : "";
+      return `<section class="lecture-sec">
+        <h3>${esc(sec.heading)}</h3>
+        ${bulletsHtml}
+        ${tableHtml}
+        ${codeHtml}
+      </section>`;
+    }).join("");
+
+    const trapsHtml = ch.traps && ch.traps.length
+      ? `<div class="trap-box">
+          <h4>High-Frequency Exam Traps (${esc(ch.badge)})</h4>
+          <ul>${ch.traps.map((t) => `<li>${t}</li>`).join("")}</ul>
+        </div>`
       : "";
 
-    const sectionsHtml = ch.sections
-      .map((sec) => {
-        const bullets = sec.bullets ? `<ul>${sec.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>` : "";
-        let tableHtml = "";
-        if (sec.table) {
-          const ths = sec.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-          const trs = sec.table.rows
-            .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
-            .join("");
-          tableHtml = `<div class="table-wrap"><table class="compare-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
-        }
-        const codeHtml = sec.code ? `<pre class="java-code"><code>${escapeHtml(sec.code)}</code></pre>` : "";
-        let badgeHtml = "";
-        if (sec.hot) {
-          badgeHtml = `<span class="exam-tick is-hot">✓ ${escapeHtml(sec.hot)}</span>`;
-        } else if (sec.low) {
-          badgeHtml = `<span class="exam-tick is-low">○ ${escapeHtml(sec.low)}</span>`;
-        }
-        return `<div class="lecture-sec"><div class="sec-head-row"><h3>${escapeHtml(sec.heading)}</h3>${badgeHtml}</div>${bullets}${tableHtml}${codeHtml}</div>`;
-      })
-      .join("");
-
-    const glossaryRows = (DATA.glossary && DATA.glossary[ch.id]) || [];
-    const glossaryHtml = glossaryRows.length
-      ? `<div class="glossary-box">
-           <h3>${state.lang === "en" ? `Exam Terminology Glossary — Topic ${ch.id} (EN ↔ VI)` : `Bảng Thuật Ngữ Chuẩn Đi Thi — Chuyên đề ${ch.id} (EN ↔ VI)`}</h3>
-           <p class="glossary-sub">Ghi nhớ đúng từ khóa gốc tiếng Anh trong đề thi để không chọn nhầm đáp án.</p>
-           <div class="table-wrap">
-             <table class="compare-table">
-               <thead><tr><th>Thuật ngữ tiếng Anh (Exam Term)</th><th>Nghĩa chuẩn tiếng Việt</th><th>Lưu ý / Bẫy thi</th></tr></thead>
-               <tbody>${glossaryRows.map((g) => `<tr><td>${escapeHtml(g[0])}</td><td>${escapeHtml(g[1])}</td><td>${escapeHtml(g[2])}</td></tr>`).join("")}</tbody>
-             </table>
-           </div>
-         </div>`
-      : "";
-
-    const trapsHtml = `
-      <div class="trap-box">
-        <h4>Cảnh báo Bẫy thi Chuyên đề ${ch.id}</h4>
-        <ul>${ch.traps.map((t) => `<li>${t}</li>`).join("")}</ul>
-      </div>`;
-
-    const headTick = ch.examTag
-      ? `<span class="exam-tick ${headMeta.cls}">${headMeta.prefix} ${escapeHtml(ch.examTag)}</span>`
-      : "";
+    const idx = DATA.chapters.findIndex((c) => c.id === ch.id);
+    const prevCh = idx > 0 ? DATA.chapters[idx - 1] : null;
+    const nextCh = idx < DATA.chapters.length - 1 ? DATA.chapters[idx + 1] : null;
+    const chMcqCount = DATA.banks.slides.filter((q) => q.ch === ch.id).length;
 
     container.innerHTML = `
       <div class="lecture-head">
-        <div class="sec-head-row">
-          <p class="section-tag" style="margin:0">CHUYÊN ĐỀ 0${ch.id} · ${escapeHtml(ch.source)}</p>
-          ${headTick}
-        </div>
-        <h1>${escapeHtml(ch.title)}</h1>
+        <p class="section-tag">${esc(ch.badge)} · ${esc(ch.examTag)} · Source: ${esc(ch.source)}</p>
+        <h1>${esc(ch.title)}</h1>
       </div>
-      ${focusHtml}
+      <div class="teacher-focus-box${isLow ? " is-low" : ""}">
+        <strong>Exam Focus:</strong> ${esc(ch.focus)}
+      </div>
       ${sectionsHtml}
-      ${glossaryHtml}
       ${trapsHtml}
       <div class="lecture-footer">
-        <button type="button" class="btn-ghost" id="lec-prev" ${chIdx <= 0 ? "disabled" : ""}>← Chuyên đề trước</button>
-        <button type="button" class="btn-subtle" data-jump-practice="${ch.id}">Làm ${chCount} câu trắc nghiệm C${ch.id} →</button>
-        <button type="button" class="btn-primary" id="lec-next" ${chIdx >= DATA.chapters.length - 1 ? "disabled" : ""}>Chuyên đề tiếp theo →</button>
-      </div>`;
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${prevCh ? `<button type="button" class="btn-ghost" id="lec-prev">← ${esc(prevCh.badge)}</button>` : ""}
+          ${nextCh
+            ? `<button type="button" class="btn-ghost" id="lec-next">${esc(nextCh.badge)} →</button>`
+            : `<button type="button" class="btn-ghost" id="lec-go-kw">Master Keywords (${DATA.keywords.length}) →</button>`}
+        </div>
+        <button type="button" class="btn-primary" id="lec-practice-ch">Practice ${esc(ch.badge)} MCQs (${chMcqCount}) →</button>
+      </div>
+    `;
+
+    const prevBtn = document.getElementById("lec-prev");
+    if (prevBtn && prevCh) {
+      prevBtn.addEventListener("click", () => {
+        state.activeChapter = prevCh.id;
+        saveState();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    const nextBtn = document.getElementById("lec-next");
+    if (nextBtn && nextCh) {
+      nextBtn.addEventListener("click", () => {
+        state.activeChapter = nextCh.id;
+        saveState();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    const goKwBtn = document.getElementById("lec-go-kw");
+    if (goKwBtn) {
+      goKwBtn.addEventListener("click", () => {
+        state.activeChapter = "keywords";
+        saveState();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    const pracBtn = document.getElementById("lec-practice-ch");
+    if (pracBtn) {
+      pracBtn.addEventListener("click", () => {
+        state.slidesCh = ch.id;
+        state.slidesDiff = "all";
+        state.slidesQuery = "";
+        const sInput = document.getElementById("slides-search");
+        if (sInput) sInput.value = "";
+        setView("slides");
+      });
+    }
   }
 
-  /* ==================== NOTE BUỔI GIẢNG VIEW ==================== */
-  function renderNotes() {
-    const notes = DATA.lectureNotes;
-    const container = document.getElementById("notes-content");
-    if (!notes || !container) return;
+  /* ==================== SHARED QUESTION CARD RENDERER ==================== */
+  function getTopicBadge(q) {
+    if (q.bank === "slides") {
+      const chObj = DATA.chapters.find((c) => c.id === q.ch);
+      return chObj ? chObj.badge : `Topic ${q.ch}`;
+    }
+    return q.topic || "General";
+  }
 
-    const hotCount = DATA.questions.filter((q) => q.hot).length;
+  function renderQuestionCardHtml(q, displayIndex, scope, selectedIdx) {
+    const answered = typeof selectedIdx === "number";
+    const isCorrect = answered && selectedIdx === q.answer;
+    const radioName = `q_${scope}_${q.id}`;
 
-    const mapRows = (notes.examMap || [])
-      .map((r) => {
-        const meta = tickClassAndPrefix(r[1]);
-        return `<tr>
-          <td><strong>${escapeHtml(r[0])}</strong></td>
-          <td><span class="exam-tick ${meta.cls}">${meta.prefix} ${escapeHtml(r[1])}</span></td>
-          <td>${escapeHtml(r[2])}</td>
-        </tr>`;
-      })
-      .join("");
+    const badges = [];
+    badges.push(`<span class="tag-ch">#${displayIndex} · ${esc(getTopicBadge(q))}</span>`);
+    if (q.bank === "slides") {
+      badges.push(`<span class="tag-kind">${q.kind === "code" ? "SQL / Problem" : "Theory"}</span>`);
+      if (q.diff === "hard" || q.hot) {
+        badges.push(`<span class="tag-diff-hard">High-Yield Trap</span>`);
+      }
+    } else if (q.num) {
+      badges.push(`<span class="tag-kind">Original Q${q.num}</span>`);
+    }
+    if (q.id && q.id.startsWith("db_ex_")) {
+      badges.push(`<span class="tag-10pt">VKU SQL Lab</span>`);
+    }
 
-    const corrRows = (notes.corrections || [])
-      .map((r) => `<tr><td>${escapeHtml(r[0])}</td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td></tr>`)
-      .join("");
+    const codeHtml = q.code ? `<pre class="java-code"><code>${esc(q.code)}</code></pre>` : "";
 
-    const theoryHtml = (notes.theoryBlocks || [])
-      .map((blk) => {
-        const bullets = blk.bullets ? `<ul>${blk.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>` : "";
-        const codeHtml = blk.code ? `<pre class="java-code"><code>${escapeHtml(blk.code)}</code></pre>` : "";
-        const meta = tickClassAndPrefix(blk.badge);
-        return `
-          <div class="lecture-sec">
-            <div class="sec-head-row">
-              <h3>${escapeHtml(blk.heading)}</h3>
-              <span class="exam-tick ${meta.cls}">${meta.prefix} ${escapeHtml(blk.badge)}</span>
-            </div>
-            ${bullets}
-            ${codeHtml}
-          </div>`;
-      })
-      .join("");
+    const optsHtml = (q.options || []).map((opt, idx) => {
+      let cls = "opt-label";
+      if (answered) {
+        if (idx === q.answer) cls += " is-correct";
+        else if (idx === selectedIdx) cls += " is-wrong";
+      }
+      const checked = answered && idx === selectedIdx ? " checked" : "";
+      return `<label class="${cls}">
+        <input type="radio" name="${esc(radioName)}" value="${idx}"${checked} />
+        <span class="opt-body"><span class="opt-main"><strong>${LETTERS[idx] || idx}.</strong> ${esc(opt)}</span></span>
+      </label>`;
+    }).join("");
 
-    const exercisesHtml = (notes.exercises || [])
-      .map(
-        (ex) => `
-        <div class="ex-card">
-          <span class="exam-tick is-hot">✓ ${escapeHtml(ex.tag)}</span>
-          <h4>${escapeHtml(ex.title)}</h4>
-          <p>${escapeHtml(ex.question)}</p>
-          ${ex.code ? `<pre class="java-code"><code>${escapeHtml(ex.code)}</code></pre>` : ""}
-          <details class="ex-details">
-            <summary>Xem đáp án &amp; phân tích chi tiết</summary>
-            <div class="ex-answer">${escapeHtml(ex.answer)}</div>
-          </details>
-        </div>`
-      )
-      .join("");
-
-    const glossaryRows = (DATA.glossary && DATA.glossary[0]) || [];
-    const glossaryHtml = glossaryRows.length
-      ? `<div class="glossary-box">
-           <h3>Bảng Thuật Ngữ Trọng Tâm Từ Note Buổi Giảng (EN ↔ VI)</h3>
-           <div class="table-wrap">
-             <table class="compare-table">
-               <thead><tr><th>Thuật ngữ tiếng Anh</th><th>Nghĩa chuẩn tiếng Việt</th><th>Lưu ý tránh nhầm</th></tr></thead>
-               <tbody>${glossaryRows.map((g) => `<tr><td>${escapeHtml(g[0])}</td><td>${escapeHtml(g[1])}</td><td>${escapeHtml(g[2])}</td></tr>`).join("")}</tbody>
-             </table>
-           </div>
-         </div>`
+    const expCls = answered
+      ? (isCorrect ? "explain-box is-visible is-ok" : "explain-box is-visible is-err")
+      : "explain-box";
+    const verdict = answered
+      ? (isCorrect
+          ? `<strong>✓ Correct (${LETTERS[q.answer]}):</strong> `
+          : `<strong>✗ Incorrect — Correct Answer is ${LETTERS[q.answer]}:</strong> `)
       : "";
 
-    container.innerHTML = `
-      <div class="lecture-head">
-        <div class="sec-head-row">
-          <p class="section-tag" style="margin:0">NOTE BUỔI GIẢNG 9/10 – 13/11 · MA TRẬN RA THI + BÀI TẬP 10 ĐIỂM</p>
-          <span class="exam-tick is-hot">✓ Thầy dặn 50 câu / 70 phút</span>
-        </div>
-        <h1>${escapeHtml(notes.title)}</h1>
-        <p class="section-desc">${escapeHtml(notes.subtitle)}</p>
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-primary" data-jump-practice="hot">Luyện ngay ${hotCount} câu Trọng tâm (Hot) →</button>
-          <a class="btn-subtle" style="text-decoration:none;" href="#notes-exercises">Tới ${notes.exercises.length} Bài tập Giải chi tiết ↓</a>
-        </div>
+    return `<article class="q-item" data-qid="${esc(q.id)}" data-scope="${esc(scope)}" data-didx="${displayIndex}">
+      <div class="q-badges">${badges.join("")}</div>
+      <div class="q-prompt-wrap"><p class="q-prompt-main">${esc(q.prompt)}</p></div>
+      ${codeHtml}
+      <div class="options-grid">${optsHtml}</div>
+      <div class="${expCls}">
+        <div>${verdict}${esc(q.explain || "")}</div>
+        <span class="explain-ref">${esc(q.ref || "")}</span>
       </div>
-
-      <div class="lecture-sec">
-        <div class="sec-head-row">
-          <h3>Bản đồ Phân bổ Trọng tâm Thi (Ra rất nhiều / Ra nhiều / Ra ít)</h3>
-          <span class="exam-tick is-hot">✓ Tổng hợp từ Note &amp; Slide</span>
-        </div>
-        <div class="table-wrap">
-          <table class="compare-table">
-            <thead><tr><th>Chủ đề / Chương</th><th>Mức độ ra thi</th><th>Ghi chú từ buổi giảng thầy dặn</th></tr></thead>
-            <tbody>${mapRows}</tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="lecture-sec">
-        <div class="sec-head-row">
-          <h3>Đính chính &amp; Chốt chuẩn 4 chỗ dễ nhầm từ Note trên lớp</h3>
-          <span class="exam-tick is-hot">✓ Đọc kỹ trước khi thi EN</span>
-        </div>
-        <div class="table-wrap">
-          <table class="compare-table">
-            <thead><tr><th>Điểm dễ nhầm trong Note</th><th>Chuẩn 100% Slide &amp; Giáo trình</th><th>Mẹo nhớ chắc điểm</th></tr></thead>
-            <tbody>${corrRows}</tbody>
-          </table>
-        </div>
-      </div>
-
-      ${theoryHtml}
-
-      <div class="lecture-sec" id="notes-exercises">
-        <div class="sec-head-row">
-          <h3>Bộ ${notes.exercises.length} Bài Tập Tự Luận &amp; Tính Nhanh (Keys · Mapping · Đại số · FD · Bao đóng · 1NF→BCNF · SQL)</h3>
-          <span class="exam-tick is-hot">✓ Tự giải rồi bấm xem lời giải</span>
-        </div>
-        ${exercisesHtml}
-      </div>
-
-      ${glossaryHtml}
-
-      <div class="lecture-footer">
-        <button type="button" class="btn-subtle" data-jump-practice="hot">Luyện ${hotCount} câu Trọng tâm (Hot) →</button>
-        <button type="button" class="btn-primary" data-jump-chapter="5">Ôn Chuyên đề 5 (FD, Armstrong &amp; Tìm khóa) →</button>
-      </div>`;
+    </article>`;
   }
 
-  /* ==================== QUESTION RENDERER (EN | VI) ==================== */
-  function diffLabel(d) {
-    if (d === "easy") return { text: state.lang === "en" ? "Basic" : "Cơ bản", cls: "tag-diff-easy" };
-    if (d === "medium") return { text: state.lang === "en" ? "Medium" : "Trung bình", cls: "tag-diff-medium" };
-    return { text: state.lang === "en" ? "Hard / Trap" : "Bẫy thi / Khó", cls: "tag-diff-hard" };
+  function handleAnswerSelection(scope, qid, chosenIdx, articleEl) {
+    const q = DATA.allById[qid];
+    if (!q) return;
+
+    if (scope === "mistakes") {
+      // Mistake review mode: check answer; if right, clear from mistakes after showing green feedback
+      const ok = chosenIdx === q.answer;
+      if (ok) {
+        state.mistakes.delete(qid);
+        saveMistakes();
+      }
+      const dIdx = Number(articleEl.dataset.didx) || 1;
+      articleEl.outerHTML = renderQuestionCardHtml(q, dIdx, "mistakes", chosenIdx);
+      return;
+    }
+
+    if (!state.answers[scope]) state.answers[scope] = {};
+    state.answers[scope][qid] = chosenIdx;
+    saveState();
+
+    if (chosenIdx !== q.answer) {
+      state.mistakes.add(qid);
+      saveMistakes();
+    } else if (state.mistakes.has(qid)) {
+      state.mistakes.delete(qid);
+      saveMistakes();
+    }
+
+    const dIdx = Number(articleEl.dataset.didx) || 1;
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = renderQuestionCardHtml(q, dIdx, scope, chosenIdx);
+    const replacement = wrapper.firstElementChild;
+    articleEl.replaceWith(replacement);
+
+    if (scope === "slides") updateSlidesScore();
+    else if (scope === "pdf1") updatePdfScore("pdf1", DATA.banks.pdf1, "pdf1-score-pill");
+    else if (scope === "pdf2") updatePdfScore("pdf2", DATA.banks.pdf2, "pdf2-score-pill");
+    else if (scope.startsWith("set")) {
+      updateSets6Header();
+      renderSets6Switcher();
+    }
   }
 
-  function renderQuestionCard(q, index, scope, instantCheck) {
-    const saved = scope === "mock" ? state.mockAnswers[q.id] : state.practiceAnswers[q.id];
-    const reveal = (scope === "mock" && state.mockSubmitted) || (instantCheck && saved !== undefined);
-    const d = diffLabel(q.diff);
-    const promptText = state.lang === "vi" ? q.promptVi : q.promptEn;
-    const opts = state.lang === "vi" ? q.optionsVi : q.optionsEn;
-
-    const codeBlock = q.code ? `<pre class="java-code"><code>${escapeHtml(q.code)}</code></pre>` : "";
-    const optsHtml = opts
-      .map((opt, idx) => {
-        const letter = String.fromCharCode(65 + idx);
-        let cls = "opt-label";
-        if (saved === idx) cls += " is-selected";
-        if (reveal) {
-          if (idx === q.answer) cls += " is-correct";
-          else if (saved === idx && idx !== q.answer) cls += " is-wrong";
-        }
-        return `
-          <label class="${cls}">
-            <input type="radio" name="${scope}_${q.id}" value="${idx}" ${saved === idx ? "checked" : ""} data-qid="${q.id}" data-scope="${scope}" />
-            <span class="opt-body"><span class="opt-main"><strong>${letter}.</strong> ${escapeHtml(opt)}</span></span>
-          </label>`;
-      })
-      .join("");
-
-    const isOk = saved === q.answer;
-    const expCls = reveal ? `explain-box is-visible ${isOk ? "is-ok" : "is-err"}` : "explain-box";
-    const correctAnsDisplay = opts[q.answer];
-    const kindText = q.kind === "code"
-      ? (state.lang === "en" ? "Problem / SQL" : "Bài tập / SQL")
-      : (state.lang === "en" ? "Theory" : "Lý thuyết");
-    const hotBadge = q.hot ? `<span class="tag-10pt">Trọng tâm</span>` : "";
-
-    return `
-      <article class="q-item">
-        <div class="q-badges">
-          <span class="tag-ch">${state.lang === "en" ? `Q${index + 1}` : `Câu ${index + 1}`} · C${q.ch}</span>
-          <span class="tag-kind">${kindText}</span>
-          <span class="${d.cls}">${d.text}</span>
-          ${hotBadge}
-        </div>
-        <div class="q-prompt-wrap"><p class="q-prompt-main">${escapeHtml(promptText)}</p></div>
-        ${codeBlock}
-        <div class="options-grid">${optsHtml}</div>
-        <div class="${expCls}">
-          <strong>${isOk ? (state.lang === "en" ? "Correct!" : "Chính xác!") : `${state.lang === "en" ? "Correct Answer" : "Đáp án đúng"}: ${String.fromCharCode(65 + q.answer)}. ${escapeHtml(correctAnsDisplay)}`}</strong>
-          <div>${escapeHtml(q.explain)}</div>
-          <span class="explain-ref">${escapeHtml(q.ref)}</span>
-        </div>
-      </article>`;
+  function bindQuizContainer(containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.addEventListener("change", (e) => {
+      const input = e.target;
+      if (!input || input.type !== "radio") return;
+      const article = input.closest(".q-item");
+      if (!article) return;
+      const qid = article.dataset.qid;
+      const scope = article.dataset.scope;
+      const chosenIdx = Number(input.value);
+      handleAnswerSelection(scope, qid, chosenIdx, article);
+    });
   }
 
-  /* ==================== PRACTICE VIEW ==================== */
-  function renderChapterChips() {
-    const wrap = document.getElementById("filter-chapter");
-    const hotCount = DATA.questions.filter((q) => q.hot).length;
-    const chips = [
-      `<button type="button" class="chip ${state.filterChapter === "all" ? "is-active" : ""}" data-fch="all">Tất cả (${DATA.questions.length})</button>`,
-      `<button type="button" class="chip ${state.filterChapter === "hot" ? "is-active" : ""}" data-fch="hot">Trọng tâm (${hotCount})</button>`,
-      ...DATA.chapters.map(
-        (c) => `<button type="button" class="chip ${String(state.filterChapter) === String(c.id) ? "is-active" : ""}" data-fch="${c.id}">C${c.id}</button>`
-      )
-    ];
-    wrap.innerHTML = chips.join("");
-  }
-
-  function getFilteredPractice() {
-    return state.practiceOrder.filter((q) => {
-      if (state.filterChapter === "hot" && !q.hot) return false;
-      else if (state.filterChapter !== "all" && state.filterChapter !== "hot" && String(q.ch) !== String(state.filterChapter)) return false;
-      if (state.filterKind !== "all" && q.kind !== state.filterKind) return false;
-      if (state.filterDiff !== "all" && q.diff !== state.filterDiff) return false;
+  /* ==================== VIEW 2: SLIDE & KEYWORD MCQS (320) ==================== */
+  function getFilteredSlides() {
+    const base = state.slidesShuffled && state.slidesOrder ? state.slidesOrder : DATA.banks.slides;
+    const qStr = state.slidesQuery.trim().toLowerCase();
+    return base.filter((q) => {
+      if (state.slidesCh !== "all" && q.ch !== Number(state.slidesCh)) return false;
+      if (state.slidesDiff === "hard" && !(q.diff === "hard" || q.hot)) return false;
+      if (state.slidesDiff === "theory" && q.kind !== "theory") return false;
+      if (state.slidesDiff === "code" && q.kind !== "code") return false;
+      if (qStr) {
+        const hay = `${q.prompt} ${(q.options || []).join(" ")} ${q.explain || ""} ${q.ref || ""}`.toLowerCase();
+        if (!hay.includes(qStr)) return false;
+      }
       return true;
     });
   }
 
-  function renderPractice() {
-    const filtered = getFilteredPractice();
-    const visible = filtered.slice(0, state.practiceLimit);
-
-    document.getElementById("practice-stats").textContent =
-      visible.length < filtered.length
-        ? `Hiện ${visible.length} / ${filtered.length} câu (tổng ${DATA.questions.length})`
-        : `Đang hiển thị: ${filtered.length} / ${DATA.questions.length} câu`;
-
-    const list = document.getElementById("practice-list");
-    const moreWrap = document.getElementById("practice-more-wrap");
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="empty-state"><h3>Không có câu hỏi khớp bộ lọc</h3><p>Thử chọn lại Chuyên đề, Dạng câu hoặc Độ khó khác.</p></div>';
-      moreWrap.classList.add("is-hidden");
-      return;
-    }
-
-    list.innerHTML = visible.map((q, i) => renderQuestionCard(q, i, "practice", true)).join("");
-    moreWrap.classList.toggle("is-hidden", visible.length >= filtered.length);
+  function updateSlidesScore() {
+    const ans = state.answers.slides || {};
+    let done = 0;
+    let right = 0;
+    DATA.banks.slides.forEach((q) => {
+      if (typeof ans[q.id] === "number") {
+        done++;
+        if (ans[q.id] === q.answer) right++;
+      }
+    });
+    const wrong = done - right;
+    const pill = document.getElementById("slides-score-pill");
+    if (pill) pill.textContent = `Done ${done} / ${DATA.banks.slides.length} · ✓ ${right} · ✗ ${wrong}`;
   }
 
-  /* ==================== MOCK EXAM (50 QUESTIONS / 70 MINUTES) ==================== */
-  function generateMockExam() {
-    clearInterval(state.mockInterval);
-    state.mockRunning = false;
-    state.mockSeconds = MOCK_DURATION_SEC;
-    state.mockAnswers = {};
-    state.mockSubmitted = false;
-
-    const isHard = state.mockMode === "hard10";
-    if (isHard) {
-      const hardFirst = shuffle(DATA.questions.filter((q) => q.diff === "hard"));
-      const hotFallback = shuffle(DATA.questions.filter((q) => q.diff !== "hard" && q.hot));
-      state.mockQuestions = shuffle([...hardFirst, ...hotFallback].slice(0, 50));
-    } else {
-      const picked = [];
-      const pickedIds = new Set();
-      DATA.chapters.forEach((c) => {
-        const count = MOCK_WEIGHTS[c.id] || 5;
-        const qs = shuffle(DATA.questions.filter((q) => q.ch === c.id)).slice(0, count);
-        qs.forEach((q) => {
-          picked.push(q);
-          pickedIds.add(q.id);
+  function renderSlidesFilters() {
+    const chWrap = document.getElementById("slides-filter-ch");
+    if (chWrap) {
+      const chips = [`<button type="button" class="chip${state.slidesCh === "all" ? " is-active" : ""}" data-s-ch="all">All (${DATA.banks.slides.length})</button>`];
+      DATA.chapters.forEach((ch) => {
+        const cnt = DATA.banks.slides.filter((q) => q.ch === ch.id).length;
+        const active = String(state.slidesCh) === String(ch.id) ? " is-active" : "";
+        chips.push(`<button type="button" class="chip${active}" data-s-ch="${ch.id}">${esc(ch.badge)} (${cnt})</button>`);
+      });
+      chWrap.innerHTML = chips.join("");
+      chWrap.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.slidesCh = btn.dataset.sCh === "all" ? "all" : Number(btn.dataset.sCh);
+          state.slidesVisible = 30;
+          saveState();
+          renderSlides();
         });
       });
-      if (picked.length < 50) {
-        const extra = shuffle(DATA.questions.filter((q) => !pickedIds.has(q.id)));
-        picked.push(...extra.slice(0, 50 - picked.length));
-      }
-      state.mockQuestions = shuffle(picked.slice(0, 50));
     }
 
-    document.querySelectorAll("[data-mock-mode]").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.mockMode === state.mockMode);
+    document.querySelectorAll("#slides-filter-extra .chip").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.sDiff === state.slidesDiff);
     });
-
-    const railMeta = document.getElementById("mock-rail-meta");
-    const paperTag = document.getElementById("mock-paper-tag");
-    const paperTitle = document.getElementById("mock-paper-title");
-    const paperDesc = document.getElementById("mock-paper-desc");
-    if (railMeta) {
-      railMeta.textContent = isHard
-        ? "50 câu Bẫy thi / Trọng tâm · 70 phút"
-        : "50 câu phân bổ theo ma trận trọng tâm Ch 1–4 · 70 phút";
-    }
-    if (paperTag) {
-      paperTag.textContent = isHard
-        ? "ĐỀ THỬ MỨC 10 ĐIỂM · 50 CÂU HARD · 70 PHÚT"
-        : "ĐỀ THI THỬ CHUẨN · 50 CÂU · 70 PHÚT";
-    }
-    if (paperTitle) {
-      paperTitle.textContent = isHard
-        ? "Đề Thi Thử Thách Mức 10 Điểm Database Systems (50 câu Hard / 70 phút)"
-        : "Trắc nghiệm Tổng hợp Database Systems (50 câu / 70 phút)";
-    }
-    if (paperDesc) {
-      paperDesc.innerHTML = isHard
-        ? "Lọc toàn câu <strong>Đánh đố &amp; Trọng tâm</strong> (Relation Keys, Step 3/6/7 Mapping, Đại số quan hệ &amp; Phép chia, Armstrong/Bao đóng/Tìm khóa, 2NF/3NF/BCNF, SQL Subquery). Nên để <strong>EN</strong> làm như thi thật!"
-        : `Rút 50 câu theo tỉ trọng thầy dặn (ít ở Ch 1, tập trung Khóa, Mapping, Đại số quan hệ, FD/Tìm khóa, Chuẩn hóa 1NF–BCNF và SQL) từ ngân hàng ${DATA.questions.length} câu. Giữ <strong>EN</strong> để luyện đọc đề thật, cần hiểu sâu bấm <strong>VI</strong>.`;
-    }
-
-    document.getElementById("mock-score-summary").classList.add("is-hidden");
-    renderMockTimer();
-    renderMockList();
-    updateMockProgress();
   }
 
-  function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
+  function renderSlides() {
+    renderSlidesFilters();
+    updateSlidesScore();
 
-  function renderMockTimer() {
-    document.getElementById("mock-timer-display").textContent = formatTime(state.mockSeconds);
-    document.getElementById("mock-timer-box").classList.toggle("is-warn", state.mockSeconds <= 600);
-    document.getElementById("mock-timer-toggle").textContent = state.mockRunning ? "Tạm dừng" : "Bắt đầu";
-  }
+    const filtered = getFilteredSlides();
+    const countLabel = document.getElementById("slides-count-label");
+    if (countLabel) countLabel.textContent = `${filtered.length} questions`;
 
-  function toggleMockTimer() {
-    if (state.mockRunning) {
-      clearInterval(state.mockInterval);
-      state.mockRunning = false;
-    } else {
-      if (state.mockSeconds === 0) state.mockSeconds = MOCK_DURATION_SEC;
-      state.mockRunning = true;
-      state.mockInterval = setInterval(() => {
-        if (state.mockSeconds > 0) {
-          state.mockSeconds -= 1;
-          renderMockTimer();
-          if (state.mockSeconds === 0) {
-            clearInterval(state.mockInterval);
-            state.mockRunning = false;
-            renderMockTimer();
-          }
-        }
-      }, 1000);
-    }
-    renderMockTimer();
-  }
+    const listEl = document.getElementById("slides-list");
+    const moreWrap = document.getElementById("slides-more-wrap");
+    if (!listEl) return;
 
-  function renderMockList() {
-    const list = document.getElementById("mock-list");
-    list.innerHTML = state.mockQuestions.map((q, i) => renderQuestionCard(q, i, "mock", false)).join("");
-  }
-
-  function updateMockProgress() {
-    const answered = state.mockQuestions.filter((q) => state.mockAnswers[q.id] !== undefined).length;
-    document.getElementById("mock-progress-text").textContent = `${answered} / ${state.mockQuestions.length}`;
-    document.getElementById("mock-progress-fill").style.width = `${Math.round((answered / state.mockQuestions.length) * 100)}%`;
-  }
-
-  function gradeMockExam() {
-    state.mockSubmitted = true;
-    clearInterval(state.mockInterval);
-    state.mockRunning = false;
-    renderMockTimer();
-
-    let correct = 0;
-    const byCh = {};
-    state.mockQuestions.forEach((q) => {
-      if (!byCh[q.ch]) byCh[q.ch] = [0, 0];
-      byCh[q.ch][1] += 1;
-      if (state.mockAnswers[q.id] === q.answer) {
-        correct += 1;
-        byCh[q.ch][0] += 1;
-      } else {
-        state.mistakes.add(q.id);
-      }
-    });
-
-    saveMistakes();
-    renderMockList();
-
-    const score10 = (correct / state.mockQuestions.length) * 10;
-    document.getElementById("mock-score-summary").classList.remove("is-hidden");
-    document.getElementById("mock-score-total").textContent = `${score10.toFixed(2)} / 10`;
-    document.getElementById("mock-score-note").textContent = `Đúng ${correct} / ${state.mockQuestions.length} câu. Các câu sai đã tự lưu vào Sổ câu sai.`;
-
-    document.getElementById("mock-chapter-bars").innerHTML = Object.keys(byCh)
-      .map(Number)
-      .sort((a, b) => a - b)
-      .map((ch) => {
-        const [ok, tot] = byCh[ch];
-        const p = tot ? Math.round((ok / tot) * 100) : 0;
-        return `
-          <div class="unit-bar-row">
-            <span>C${ch}</span>
-            <div class="unit-bar-track"><div class="unit-bar-fill" style="width:${p}%"></div></div>
-            <span class="mono" style="text-align:right">${ok}/${tot}</span>
-          </div>`;
-      })
-      .join("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /* ==================== MISTAKES VIEW ==================== */
-  function renderMistakes() {
-    const list = DATA.questions.filter((q) => state.mistakes.has(q.id));
-    const wrap = document.getElementById("mistakes-list");
-    if (!list.length) {
-      wrap.innerHTML = '<div class="empty-state"><h3>Sổ câu sai đang trống</h3><p>Tuyệt vời! Bạn chưa có câu sai nào cần ôn lại.</p></div>';
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty-state"><h3>No matching Slide MCQs</h3><p>Try clearing your search keyword or switching topic filters.</p></div>`;
+      if (moreWrap) moreWrap.classList.add("is-hidden");
       return;
     }
-    wrap.innerHTML = `<div class="quiz-surface">${list.map((q, i) => renderQuestionCard(q, i, "mistake", true)).join("")}</div>`;
+
+    const slice = filtered.slice(0, state.slidesVisible);
+    const ans = state.answers.slides || {};
+    listEl.innerHTML = slice.map((q, idx) => renderQuestionCardHtml(q, idx + 1, "slides", ans[q.id])).join("");
+
+    if (moreWrap) {
+      moreWrap.classList.toggle("is-hidden", filtered.length <= state.slidesVisible);
+    }
   }
 
-  /* ==================== NAVIGATION & EVENTS ==================== */
-  function switchView(name) {
-    state.view = name;
-    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.view === name));
-    document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("is-active", p.id === `view-${name}`));
-    if (name === "practice") renderPractice();
-    if (name === "mistakes") renderMistakes();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  function initSlidesControls() {
+    bindQuizContainer("slides-list");
 
-  function bindEvents() {
-    document.querySelectorAll(".nav-tab").forEach((b) => {
-      b.addEventListener("click", () => switchView(b.dataset.view));
-    });
-
-    document.querySelectorAll(".lang-btn").forEach((b) => {
-      b.addEventListener("click", () => setLang(b.dataset.lang));
-    });
-
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
-      const next = cur === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-    });
-
-    const fab = document.getElementById("fab-top");
-    window.addEventListener("scroll", () => {
-      fab.classList.toggle("is-hidden", window.scrollY < 360);
-    }, { passive: true });
-    fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
-    document.getElementById("chapter-nav").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-ch]");
-      if (!btn) return;
-      state.activeChapter = parseInt(btn.dataset.ch, 10);
-      renderChapterNav();
-      renderLecture();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    document.getElementById("lecture-content").addEventListener("click", (e) => {
-      const idx = DATA.chapters.findIndex((c) => c.id === state.activeChapter);
-      if (e.target.id === "lec-prev" && idx > 0) {
-        state.activeChapter = DATA.chapters[idx - 1].id;
-        renderChapterNav();
-        renderLecture();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (e.target.id === "lec-next" && idx >= 0 && idx < DATA.chapters.length - 1) {
-        state.activeChapter = DATA.chapters[idx + 1].id;
-        renderChapterNav();
-        renderLecture();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (e.target.dataset.jumpPractice) {
-        state.filterChapter = e.target.dataset.jumpPractice;
-        state.filterKind = "all";
-        state.filterDiff = "all";
-        state.practiceLimit = PAGE_SIZE;
-        renderChapterChips();
-        document.querySelectorAll("#filter-kind .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.kind === "all"));
-        document.querySelectorAll("#filter-diff .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.diff === "all"));
-        switchView("practice");
-      }
-    });
-
-    document.getElementById("notes-content").addEventListener("click", (e) => {
-      if (e.target.dataset.jumpPractice) {
-        state.filterChapter = e.target.dataset.jumpPractice;
-        state.filterKind = "all";
-        state.filterDiff = "all";
-        state.practiceLimit = PAGE_SIZE;
-        renderChapterChips();
-        document.querySelectorAll("#filter-kind .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.kind === "all"));
-        document.querySelectorAll("#filter-diff .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.diff === "all"));
-        switchView("practice");
-      } else if (e.target.dataset.jumpChapter) {
-        state.activeChapter = parseInt(e.target.dataset.jumpChapter, 10);
-        renderChapterNav();
-        renderLecture();
-        switchView("lecture");
-      }
-    });
-
-    document.getElementById("filter-chapter").addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-fch]");
-      if (!chip) return;
-      state.filterChapter = chip.dataset.fch;
-      state.practiceLimit = PAGE_SIZE;
-      renderChapterChips();
-      renderPractice();
-    });
-
-    document.getElementById("filter-kind").addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-kind]");
-      if (!chip) return;
-      state.filterKind = chip.dataset.kind;
-      state.practiceLimit = PAGE_SIZE;
-      document.querySelectorAll("#filter-kind .chip").forEach((c) => c.classList.toggle("is-active", c === chip));
-      renderPractice();
-    });
-
-    document.getElementById("filter-diff").addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-diff]");
-      if (!chip) return;
-      state.filterDiff = chip.dataset.diff;
-      state.practiceLimit = PAGE_SIZE;
-      document.querySelectorAll("#filter-diff .chip").forEach((c) => c.classList.toggle("is-active", c === chip));
-      renderPractice();
-    });
-
-    document.getElementById("shuffle-practice-btn").addEventListener("click", () => {
-      state.practiceOrder = shuffle(DATA.questions);
-      state.practiceLimit = PAGE_SIZE;
-      renderPractice();
-    });
-
-    const resetPracticeBtn = document.getElementById("reset-practice-btn");
-    if (resetPracticeBtn) {
-      resetPracticeBtn.addEventListener("click", () => {
-        state.practiceAnswers = {};
-        savePractice();
-        renderPractice();
+    const search = document.getElementById("slides-search");
+    if (search) {
+      search.addEventListener("input", (e) => {
+        state.slidesQuery = e.target.value;
+        state.slidesVisible = 30;
+        renderSlides();
       });
     }
 
-    document.getElementById("practice-load-more").addEventListener("click", () => {
-      state.practiceLimit += PAGE_SIZE;
-      renderPractice();
-    });
-
-    document.getElementById("practice-show-all").addEventListener("click", () => {
-      state.practiceLimit = DATA.questions.length;
-      renderPractice();
-    });
-
-    document.querySelectorAll("[data-mock-mode]").forEach((btn) => {
+    document.querySelectorAll("#slides-filter-extra .chip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (state.mockMode === btn.dataset.mockMode) return;
-        state.mockMode = btn.dataset.mockMode;
-        generateMockExam();
+        state.slidesDiff = btn.dataset.sDiff;
+        state.slidesVisible = 30;
+        saveState();
+        renderSlides();
       });
     });
-    document.getElementById("mock-timer-toggle").addEventListener("click", toggleMockTimer);
-    document.getElementById("mock-new-btn").addEventListener("click", generateMockExam);
-    document.getElementById("mock-submit-btn").addEventListener("click", gradeMockExam);
 
-    document.getElementById("clear-mistakes-btn").addEventListener("click", () => {
-      state.mistakes.clear();
-      saveMistakes();
-      renderMistakes();
-    });
+    const shuffleBtn = document.getElementById("slides-shuffle-btn");
+    if (shuffleBtn) {
+      shuffleBtn.addEventListener("click", () => {
+        state.slidesShuffled = true;
+        state.slidesOrder = shuffleArray(DATA.banks.slides);
+        state.slidesVisible = 30;
+        renderSlides();
+      });
+    }
 
-    document.getElementById("main-content").addEventListener("change", (e) => {
-      const radio = e.target.closest('input[type="radio"]');
-      if (!radio) return;
-      const qid = radio.dataset.qid;
-      const scope = radio.dataset.scope;
-      const val = parseInt(radio.value, 10);
+    const resetBtn = document.getElementById("slides-reset-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.answers.slides = {};
+        state.slidesShuffled = false;
+        state.slidesOrder = null;
+        saveState();
+        renderSlides();
+      });
+    }
 
-      if (scope === "mock") {
-        state.mockAnswers[qid] = val;
-        const grid = radio.closest(".options-grid");
-        if (grid) {
-          grid.querySelectorAll(".opt-label").forEach((l) => l.classList.remove("is-selected"));
-          radio.closest(".opt-label").classList.add("is-selected");
-        }
-        updateMockProgress();
-      } else {
-        state.practiceAnswers[qid] = val;
-        savePractice();
-        const q = DATA.questions.find((x) => x.id === qid);
-        if (q) {
-          if (val === q.answer) {
-            if (scope === "mistake") state.mistakes.delete(qid);
-          } else {
-            state.mistakes.add(q.id);
-          }
-          saveMistakes();
-          if (scope === "practice") {
-            const card = radio.closest(".q-item");
-            if (card) {
-              const allCards = [...document.querySelectorAll("#practice-list .q-item")];
-              const idx = allCards.indexOf(card);
-              card.outerHTML = renderQuestionCard(q, idx >= 0 ? idx : 0, "practice", true);
-            } else {
-              renderPractice();
-            }
-          }
-          if (scope === "mistake") renderMistakes();
-        }
+    const loadMore = document.getElementById("slides-load-more");
+    if (loadMore) {
+      loadMore.addEventListener("click", () => {
+        state.slidesVisible += 30;
+        renderSlides();
+      });
+    }
+
+    const showAll = document.getElementById("slides-show-all");
+    if (showAll) {
+      showAll.addEventListener("click", () => {
+        state.slidesVisible = DATA.banks.slides.length;
+        renderSlides();
+      });
+    }
+  }
+
+  /* ==================== VIEWS 3 & 4: SECTION 1 (PDF 345) & SECTION 2 (PDF 250) ==================== */
+  function updatePdfScore(scope, list, pillId) {
+    const ans = state.answers[scope] || {};
+    let done = 0;
+    let right = 0;
+    list.forEach((q) => {
+      if (typeof ans[q.id] === "number") {
+        done++;
+        if (ans[q.id] === q.answer) right++;
       }
     });
+    const wrong = done - right;
+    const pill = document.getElementById(pillId);
+    if (pill) pill.textContent = `Done ${done} / ${list.length} · ✓ ${right} · ✗ ${wrong}`;
   }
 
+  function getUniqueTopics(list) {
+    const counts = {};
+    list.forEach((q) => {
+      const t = q.topic || "General";
+      counts[t] = (counts[t] || 0) + 1;
+    });
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  }
+
+  function filterPdfList(scope, list, ranges) {
+    const is1 = scope === "pdf1";
+    const shuffled = is1 ? state.pdf1Shuffled : state.pdf2Shuffled;
+    const order = is1 ? state.pdf1Order : state.pdf2Order;
+    const rangeKey = is1 ? state.pdf1Range : state.pdf2Range;
+    const topicKey = is1 ? state.pdf1Topic : state.pdf2Topic;
+    const qStr = (is1 ? state.pdf1Query : state.pdf2Query).trim().toLowerCase();
+
+    const base = shuffled && order ? order : list;
+    const rObj = ranges.find((r) => r.key === rangeKey) || ranges[0];
+
+    return base.filter((q) => {
+      if (rObj && rObj.key !== "all") {
+        if (q.num < rObj.min || q.num > rObj.max) return false;
+      }
+      if (topicKey !== "all" && q.topic !== topicKey) return false;
+      if (qStr) {
+        const hay = `q${q.num} ${q.topic} ${q.prompt} ${(q.options || []).join(" ")} ${q.explain || ""}`.toLowerCase();
+        if (!hay.includes(qStr)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderPdfSection(scope, list, ranges, ids) {
+    const is1 = scope === "pdf1";
+    const rangeKey = is1 ? state.pdf1Range : state.pdf2Range;
+    const topicKey = is1 ? state.pdf1Topic : state.pdf2Topic;
+    const visible = is1 ? state.pdf1Visible : state.pdf2Visible;
+
+    updatePdfScore(scope, list, ids.scorePill);
+
+    // Range chips
+    const rWrap = document.getElementById(ids.ranges);
+    if (rWrap) {
+      rWrap.innerHTML = ranges.map((r) =>
+        `<button type="button" class="chip${rangeKey === r.key ? " is-active" : ""}" data-range="${r.key}">${esc(r.label)}</button>`
+      ).join("");
+      rWrap.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (is1) { state.pdf1Range = btn.dataset.range; state.pdf1Visible = 50; }
+          else { state.pdf2Range = btn.dataset.range; state.pdf2Visible = 50; }
+          saveState();
+          is1 ? renderPdf1() : renderPdf2();
+        });
+      });
+    }
+
+    // Topic chips
+    const tWrap = document.getElementById(ids.topics);
+    if (tWrap) {
+      const topics = getUniqueTopics(list);
+      const chips = [`<button type="button" class="chip${topicKey === "all" ? " is-active" : ""}" data-topic="all">All Topics</button>`];
+      topics.forEach(([topic, cnt]) => {
+        chips.push(`<button type="button" class="chip${topicKey === topic ? " is-active" : ""}" data-topic="${esc(topic)}">${esc(topic)} (${cnt})</button>`);
+      });
+      tWrap.innerHTML = chips.join("");
+      tWrap.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (is1) { state.pdf1Topic = btn.dataset.topic; state.pdf1Visible = 50; }
+          else { state.pdf2Topic = btn.dataset.topic; state.pdf2Visible = 50; }
+          saveState();
+          is1 ? renderPdf1() : renderPdf2();
+        });
+      });
+    }
+
+    const filtered = filterPdfList(scope, list, ranges);
+    const cntEl = document.getElementById(ids.countLabel);
+    if (cntEl) cntEl.textContent = `${filtered.length} questions`;
+
+    const listEl = document.getElementById(ids.list);
+    const moreWrap = document.getElementById(ids.moreWrap);
+    if (!listEl) return;
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty-state"><h3>No matching questions</h3><p>Try resetting the range, topic, or search query.</p></div>`;
+      if (moreWrap) moreWrap.classList.add("is-hidden");
+      return;
+    }
+
+    const slice = filtered.slice(0, visible);
+    const ans = state.answers[scope] || {};
+    listEl.innerHTML = slice.map((q) => renderQuestionCardHtml(q, q.num, scope, ans[q.id])).join("");
+
+    if (moreWrap) {
+      moreWrap.classList.toggle("is-hidden", filtered.length <= visible);
+    }
+  }
+
+  function renderPdf1() {
+    renderPdfSection("pdf1", DATA.banks.pdf1, PDF1_RANGES, {
+      scorePill: "pdf1-score-pill",
+      ranges: "pdf1-ranges",
+      topics: "pdf1-topics",
+      countLabel: "pdf1-count-label",
+      list: "pdf1-list",
+      moreWrap: "pdf1-more-wrap"
+    });
+  }
+
+  function renderPdf2() {
+    renderPdfSection("pdf2", DATA.banks.pdf2, PDF2_RANGES, {
+      scorePill: "pdf2-score-pill",
+      ranges: "pdf2-ranges",
+      topics: "pdf2-topics",
+      countLabel: "pdf2-count-label",
+      list: "pdf2-list",
+      moreWrap: "pdf2-more-wrap"
+    });
+  }
+
+  function initPdfControls(scope) {
+    const is1 = scope === "pdf1";
+    const list = is1 ? DATA.banks.pdf1 : DATA.banks.pdf2;
+    const renderFn = is1 ? renderPdf1 : renderPdf2;
+
+    bindQuizContainer(`${scope}-list`);
+
+    const search = document.getElementById(`${scope}-search`);
+    if (search) {
+      search.addEventListener("input", (e) => {
+        if (is1) { state.pdf1Query = e.target.value; state.pdf1Visible = 50; }
+        else { state.pdf2Query = e.target.value; state.pdf2Visible = 50; }
+        renderFn();
+      });
+    }
+
+    const shuffleBtn = document.getElementById(`${scope}-shuffle-btn`);
+    if (shuffleBtn) {
+      shuffleBtn.addEventListener("click", () => {
+        if (is1) { state.pdf1Shuffled = true; state.pdf1Order = shuffleArray(list); state.pdf1Visible = 50; }
+        else { state.pdf2Shuffled = true; state.pdf2Order = shuffleArray(list); state.pdf2Visible = 50; }
+        renderFn();
+      });
+    }
+
+    const resetBtn = document.getElementById(`${scope}-reset-btn`);
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.answers[scope] = {};
+        if (is1) { state.pdf1Shuffled = false; state.pdf1Order = null; }
+        else { state.pdf2Shuffled = false; state.pdf2Order = null; }
+        saveState();
+        renderFn();
+      });
+    }
+
+    const loadMore = document.getElementById(`${scope}-load-more`);
+    if (loadMore) {
+      loadMore.addEventListener("click", () => {
+        if (is1) state.pdf1Visible += 50;
+        else state.pdf2Visible += 50;
+        renderFn();
+      });
+    }
+
+    const showAll = document.getElementById(`${scope}-show-all`);
+    if (showAll) {
+      showAll.addEventListener("click", () => {
+        if (is1) state.pdf1Visible = list.length;
+        else state.pdf2Visible = list.length;
+        renderFn();
+      });
+    }
+  }
+
+  /* ==================== VIEW 5: SECTION 3 — 6 PRACTICE SETS (50 Qs EACH) ==================== */
+  function getActiveSet() {
+    return DATA.banks.sets6.find((s) => s.id === state.activeSetId) || DATA.banks.sets6[0];
+  }
+
+  function updateSets6Header() {
+    const activeSet = getActiveSet();
+    if (!activeSet) return;
+    const ans = state.answers[activeSet.id] || {};
+    let done = 0;
+    let right = 0;
+    activeSet.questions.forEach((q) => {
+      if (typeof ans[q.id] === "number") {
+        done++;
+        if (ans[q.id] === q.answer) right++;
+      }
+    });
+    const wrong = done - right;
+    const pill = document.getElementById("sets6-score-pill");
+    if (pill) {
+      pill.textContent = `${activeSet.label} · ${done} / ${activeSet.questions.length} · ✓ ${right} · ✗ ${wrong}`;
+    }
+    const meta = document.getElementById("sets6-meta");
+    if (meta) {
+      const score10 = done > 0 ? ((right / activeSet.questions.length) * 10).toFixed(1) : "0.0";
+      meta.textContent = `${activeSet.subtitle} · Current estimated score: ${score10} / 10.0 · Answers save automatically on reload.`;
+    }
+  }
+
+  function renderSets6Switcher() {
+    const wrap = document.getElementById("sets6-switcher");
+    if (!wrap) return;
+    wrap.innerHTML = DATA.banks.sets6.map((s) => {
+      const ans = state.answers[s.id] || {};
+      const done = s.questions.filter((q) => typeof ans[q.id] === "number").length;
+      const active = s.id === state.activeSetId ? " is-active" : "";
+      return `<button type="button" class="set-pill${active}" data-set="${s.id}" role="tab" aria-selected="${s.id === state.activeSetId}">
+        <span>${esc(s.label)}</span>
+        <span class="set-pill-prog">${done}/${s.questions.length}</span>
+      </button>`;
+    }).join("");
+
+    wrap.querySelectorAll(".set-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeSetId = btn.dataset.set;
+        saveState();
+        renderSets6();
+      });
+    });
+  }
+
+  function renderSets6() {
+    const activeSet = getActiveSet();
+    if (!activeSet) return;
+    renderSets6Switcher();
+    updateSets6Header();
+
+    const listEl = document.getElementById("sets6-list");
+    if (!listEl) return;
+    const ans = state.answers[activeSet.id] || {};
+    listEl.innerHTML = activeSet.questions
+      .map((q, idx) => renderQuestionCardHtml(q, idx + 1, activeSet.id, ans[q.id]))
+      .join("");
+  }
+
+  function updateTimerButton() {
+    const btn = document.getElementById("sets6-timer-btn");
+    if (!btn) return;
+    btn.classList.toggle("is-running", state.timerRunning);
+    btn.textContent = state.timerRunning
+      ? `⏸ ${formatTime(state.timerRemaining)}`
+      : `⏱ ${formatTime(state.timerRemaining)}`;
+  }
+
+  function initSets6Controls() {
+    bindQuizContainer("sets6-list");
+
+    const timerBtn = document.getElementById("sets6-timer-btn");
+    if (timerBtn) {
+      timerBtn.addEventListener("click", () => {
+        if (state.timerRunning) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          state.timerRunning = false;
+          updateTimerButton();
+        } else {
+          if (state.timerRemaining <= 0) state.timerRemaining = 75 * 60;
+          state.timerRunning = true;
+          updateTimerButton();
+          state.timerId = setInterval(() => {
+            state.timerRemaining--;
+            if (state.timerRemaining <= 0) {
+              state.timerRemaining = 0;
+              clearInterval(state.timerId);
+              state.timerId = null;
+              state.timerRunning = false;
+            }
+            updateTimerButton();
+          }, 1000);
+        }
+      });
+    }
+
+    const resetBtn = document.getElementById("sets6-reset-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        const activeSet = getActiveSet();
+        if (!activeSet) return;
+        state.answers[activeSet.id] = {};
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          state.timerRunning = false;
+        }
+        state.timerRemaining = 75 * 60;
+        updateTimerButton();
+        saveState();
+        renderSets6();
+      });
+    }
+  }
+
+  /* ==================== VIEW 6: MISTAKE NOTEBOOK ==================== */
+  function renderMistakes() {
+    const listEl = document.getElementById("mistakes-list");
+    if (!listEl) return;
+
+    const items = [...state.mistakes]
+      .map((id) => DATA.allById[id])
+      .filter(Boolean);
+
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty-state">
+        <h3>Zero Unresolved Mistakes</h3>
+        <p>Every question you miss across Slides, Section 1 (PDF 345), Section 2 (PDF 250), or Section 3 (6 Sets) will automatically appear here for targeted review.</p>
+      </div>`;
+      return;
+    }
+
+    listEl.innerHTML = `<div class="quiz-surface">
+      ${items.map((q, idx) => renderQuestionCardHtml(q, idx + 1, "mistakes", undefined)).join("")}
+    </div>`;
+  }
+
+  function initMistakesControls() {
+    bindQuizContainer("mistakes-list");
+
+    const clearBtn = document.getElementById("clear-mistakes-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        state.mistakes.clear();
+        saveMistakes();
+        renderMistakes();
+      });
+    }
+  }
+
+  /* ==================== BOOT ==================== */
   function init() {
-    state.practiceOrder = DATA.questions.slice();
-    loadStorage();
-    applyLangUI();
+    initTheme();
+    restoreState();
     saveMistakes();
-    renderChapterNav();
-    renderLecture();
-    renderNotes();
-    renderChapterChips();
-    generateMockExam();
-    bindEvents();
+    initNav();
+    initSlidesControls();
+    initPdfControls("pdf1");
+    initPdfControls("pdf2");
+    initSets6Controls();
+    initMistakesControls();
+    setView(state.view, true);
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

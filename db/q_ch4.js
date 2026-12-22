@@ -476,7 +476,7 @@ window.DB_Q_CH4 = [
   },
   {
     id: "db_c7_29", ch: 7, kind: "code", diff: "medium", hot: true,
-    promptEn: "Which SQL query finds students whose surname starts with 'Ngô' (in Vietnamese lab exercises)?",
+    promptEn: "Which SQL Server query finds students whose Unicode surname starts with 'Ngô'?",
     promptVi: "Câu truy vấn SQL nào tìm sinh viên có họ bắt đầu bằng `'Ngô'` (trong bài thực hành VKU)?",
     optionsEn: [
       "SELECT * FROM SINHVIEN WHERE HoTen = 'Ngô*'",
