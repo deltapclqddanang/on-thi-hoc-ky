@@ -159,6 +159,11 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved) {
         state.answers = saved.answers || {};
+        state.checkedGaps = saved.checkedGaps || {};
+        state.submittedByExam = saved.submittedByExam || {};
+        state.drillAnswers = saved.drillAnswers || {};
+        state.partAnswers = saved.partAnswers || {};
+        state.partCheckedGaps = saved.partCheckedGaps || {};
         state.essays = saved.essays || {};
         if (saved.essayChoice && (DATA.writingPart2 || []).some((w) => w.id === saved.essayChoice)) {
           state.essayChoice = saved.essayChoice;
@@ -168,6 +173,21 @@
         }
         if (typeof saved.instantCheck === "boolean") {
           state.instantCheck = saved.instantCheck;
+        }
+        if (["guide", "drill", "exam", "mistakes"].includes(saved.currentView)) {
+          state.currentView = saved.currentView;
+        }
+        if (SECTIONS.includes(saved.currentSection)) {
+          state.currentSection = saved.currentSection;
+        }
+        if (["l1", "l2", "l3", "g1", "r2", "r3", "r4", "w1", "w2"].includes(saved.activePart)) {
+          state.activePart = saved.activePart;
+        }
+        if (
+          saved.activeTheoryId === "irregulars" ||
+          (DATA.theoryLessons || []).some((l) => l.id === saved.activeTheoryId)
+        ) {
+          state.activeTheoryId = saved.activeTheoryId;
         }
       }
       const savedMistakes = JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
@@ -188,8 +208,17 @@
           activeExamId: state.activeExamId,
           instantCheck: state.instantCheck,
           answers: state.answers,
+          checkedGaps: state.checkedGaps,
+          submittedByExam: state.submittedByExam,
+          drillAnswers: state.drillAnswers,
+          partAnswers: state.partAnswers,
+          partCheckedGaps: state.partCheckedGaps,
           essays: state.essays,
-          essayChoice: state.essayChoice
+          essayChoice: state.essayChoice,
+          currentView: state.currentView,
+          currentSection: state.currentSection,
+          activePart: state.activePart,
+          activeTheoryId: state.activeTheoryId
         })
       );
       localStorage.setItem(MISTAKES_KEY, JSON.stringify([...state.mistakes]));
@@ -1247,7 +1276,7 @@
   }
 
   /* -------------------- NAVIGATION -------------------- */
-  function switchView(viewName) {
+  function switchView(viewName, skipSave) {
     state.currentView = viewName;
     document.querySelectorAll(".nav-tab").forEach((b) => {
       b.classList.toggle("is-active", b.dataset.view === viewName);
@@ -1258,9 +1287,10 @@
     if (viewName === "guide") renderTheoryStudio();
     if (viewName === "drill") renderPartPractice();
     if (viewName === "mistakes") renderMistakes();
+    if (!skipSave) saveState();
   }
 
-  function switchSection(secName) {
+  function switchSection(secName, skipScroll) {
     state.currentSection = secName;
     document.querySelectorAll(".step-btn").forEach((b) => {
       const active = b.dataset.section === secName;
@@ -1273,7 +1303,10 @@
     const idx = SECTIONS.indexOf(secName);
     document.getElementById("prev-section-btn").disabled = idx === 0;
     document.getElementById("next-section-btn").disabled = idx === SECTIONS.length - 1;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!skipScroll) {
+      saveState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   /* -------------------- EVENT DELEGATION -------------------- */
@@ -1362,6 +1395,7 @@
         const btn = e.target.closest("[data-theory-id]");
         if (!btn) return;
         state.activeTheoryId = btn.dataset.theoryId;
+        saveState();
         renderTheoryStudio();
         const paper = document.getElementById("theory-content");
         if (paper && window.innerWidth <= 960) {
@@ -1453,6 +1487,7 @@
         const jumpTheoryBtn = e.target.closest("[data-jump-theory]");
         if (jumpTheoryBtn) {
           state.activeTheoryId = jumpTheoryBtn.dataset.jumpTheory;
+          saveState();
           renderTheoryStudio();
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
@@ -1478,6 +1513,44 @@
         if (!btn) return;
         state.activePart = btn.dataset.part;
         stopAudio();
+        saveState();
+        renderPartPractice();
+      });
+    }
+
+    const resetPartBtn = document.getElementById("reset-part-btn");
+    if (resetPartBtn) {
+      resetPartBtn.addEventListener("click", () => {
+        const ap = state.activePart;
+        if (ap === "g1") {
+          state.drillAnswers = {};
+        } else if (ap === "w2") {
+          state.essays[state.essayChoice] = "";
+        } else {
+          const ids = [];
+          const exams = DATA.exams || [];
+          if (ap === "l1" || ap === "l2" || ap === "l3") {
+            const idx = ap === "l1" ? 0 : ap === "l2" ? 1 : 2;
+            exams.forEach((ex) => {
+              const part = ex.listening && ex.listening[idx];
+              if (part) (part.questions || []).forEach((q) => ids.push(q.id));
+            });
+          } else if (ap === "r2" || ap === "r3" || ap === "r4") {
+            const idx = ap === "r2" ? 0 : ap === "r3" ? 1 : 2;
+            exams.forEach((ex) => {
+              const part = ex.reading && ex.reading[idx];
+              if (part) (part.questions || []).forEach((q) => ids.push(q.id));
+            });
+          } else if (ap === "w1") {
+            getWritingPart1Pool().forEach((q) => ids.push(q.id));
+          }
+          ids.forEach((id) => {
+            delete state.partAnswers[id];
+            delete state.partCheckedGaps[id];
+          });
+        }
+        saveState();
+        updateProgress();
         renderPartPractice();
       });
     }
@@ -1598,6 +1671,7 @@
       const partMatchSelect = e.target.closest("select[data-part-match-qid]");
       if (partMatchSelect) {
         state.partAnswers[partMatchSelect.dataset.partMatchQid] = partMatchSelect.value;
+        saveState();
         renderPartPractice();
         return;
       }
@@ -1619,6 +1693,7 @@
         const qid = partGapInput.dataset.partGapQid;
         state.partAnswers[qid] = partGapInput.value;
         if (state.partCheckedGaps[qid]) delete state.partCheckedGaps[qid];
+        saveState();
         return;
       }
 
@@ -1671,6 +1746,7 @@
       const checkPartBtn = e.target.closest("[data-check-part-gap]");
       if (checkPartBtn) {
         state.partCheckedGaps[checkPartBtn.dataset.checkPartGap] = true;
+        saveState();
         renderPartPractice();
         return;
       }
@@ -1712,6 +1788,7 @@
       if (checkBtn) {
         const qid = checkBtn.dataset.checkGap;
         state.checkedGaps[qid] = true;
+        saveState();
         if (state.currentSection === "listening") renderListening();
         else if (state.currentSection === "reading") renderReading();
         else if (state.currentSection === "writing") renderWriting();
@@ -1772,8 +1849,10 @@
     renderTheoryStudio();
     updateProgress();
     bindEvents();
-    switchSection("listening");
-    switchView("guide");
+    const instantToggle = document.getElementById("instant-check-toggle");
+    if (instantToggle) instantToggle.checked = state.instantCheck;
+    switchSection(state.currentSection || "listening", true);
+    switchView(state.currentView || "guide", true);
   }
 
   document.addEventListener("DOMContentLoaded", init);
