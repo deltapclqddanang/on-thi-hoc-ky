@@ -1227,6 +1227,12 @@
         ${lesson.html}
         <div class="theory-footer-cta">${ctaHtml}</div>
       </div>`;
+
+    const vocabCountEl = document.getElementById("unit-vocab-count");
+    if (vocabCountEl) {
+      const totalRows = content.querySelectorAll("tr[data-vocab-row]").length;
+      vocabCountEl.textContent = `Tổng ${totalRows} mục từ vựng`;
+    }
   }
 
   function renderGuide() {
@@ -1375,10 +1381,33 @@
           const total = (DATA.irregularVerbs || []).length;
           if (tbody) tbody.innerHTML = buildIrregularRowsHtml(filtered);
           if (countEl) countEl.textContent = `Đang hiển thị ${filtered.length} / ${total} động từ`;
+          return;
+        }
+        if (e.target.id === "unit-vocab-search") {
+          const q = (e.target.value || "").trim().toLowerCase();
+          const rows = theoryContent.querySelectorAll("tr[data-vocab-row]");
+          let shown = 0;
+          rows.forEach((row) => {
+            const matched = !q || row.textContent.toLowerCase().includes(q);
+            row.classList.toggle("is-hidden", !matched);
+            if (matched) shown += 1;
+          });
+          const countEl = document.getElementById("unit-vocab-count");
+          if (countEl) {
+            countEl.textContent = q
+              ? `Hiển thị ${shown} / ${rows.length} từ`
+              : `Tổng ${rows.length} mục từ vựng`;
+          }
         }
       });
 
       theoryContent.addEventListener("click", (e) => {
+        const anchorBtn = e.target.closest("[data-unit-anchor]");
+        if (anchorBtn) {
+          const targetEl = document.getElementById(anchorBtn.dataset.unitAnchor);
+          if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
         const grpBtn = e.target.closest("[data-iv-group]");
         if (grpBtn) {
           state.ivFilter = grpBtn.dataset.ivGroup;
