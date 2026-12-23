@@ -9,12 +9,19 @@
 
   const DATA = window.EXAM_DATA;
   const DRILL_BANK = window.A2_DRILL_BANK || [];
-  const STORAGE_KEY = "udn_a22_state_v2";
-  const MISTAKES_KEY = "udn_a22_mistakes_v1";
+  const STORAGE_KEY = "udn_a22_state_v3";
+  const MISTAKES_KEY = "udn_a22_mistakes_v3";
   const THEME_KEY = "udn_a22_theme_v1";
   const SECTIONS = ["listening", "grammar", "reading", "writing"];
   const DRILL_PAGE_SIZE = 20;
   const EXAM_SECONDS = 65 * 60;
+  const AUDIO_VER = "20261223-17";
+
+  const audioPlayer = {
+    el: null,
+    partId: null,
+    freeMode: false
+  };
 
   const state = {
     currentView: "guide",
@@ -62,11 +69,17 @@
   function getWritingPart1Pool() {
     const list = [];
     (DATA.exams || []).forEach((ex) => {
-      const fmt = ex.id === "exam1" ? "building" : ex.id === "exam2" ? "reordering" : "transformation";
-      (ex.writingPart1 || []).forEach((q) => list.push({ ...q, format: q.format || fmt }));
+      if (ex.writingPart1Type === "mcq") return;
+      (ex.writingPart1 || []).forEach((q) => list.push({ ...q, format: q.format || "transformation" }));
     });
     (DATA.writingExtra || []).forEach((q) => list.push(q));
     return list;
+  }
+
+  function getActiveExamEssayPrompt() {
+    const ex = getActiveExam();
+    if (ex && ex.writingPart2) return ex.writingPart2;
+    return DATA.writingPart2.find((p) => p.id === state.essayChoice) || DATA.writingPart2[0];
   }
 
   function getActiveExam() {
@@ -137,6 +150,9 @@
       ex.reading.forEach((p) => {
         if (p.type === "mcq" || p.type === "tf") p.questions.forEach((q) => list.push(q));
       });
+      if (ex.writingPart1Type === "mcq") {
+        (ex.writingPart1 || []).forEach((q) => list.push(q));
+      }
     });
     DRILL_BANK.forEach((q) => list.push(q));
     return list;
@@ -149,7 +165,8 @@
     ex.listening.forEach((p) => p.questions.forEach((q) => list.push({ ...q, section: "listening", qType: p.type })));
     ex.grammar.forEach((q) => list.push({ ...q, section: "grammar", qType: "mcq" }));
     ex.reading.forEach((p) => p.questions.forEach((q) => list.push({ ...q, section: "reading", qType: p.type })));
-    ex.writingPart1.forEach((q) => list.push({ ...q, section: "writing", qType: "gap" }));
+    const wType = ex.writingPart1Type === "mcq" ? "mcq" : "gap";
+    ex.writingPart1.forEach((q) => list.push({ ...q, section: "writing", qType: wType }));
     return list;
   }
 
@@ -276,32 +293,52 @@
     renderTimer();
   }
 
-  /* -------------------- WEB SPEECH API (LISTENING) -------------------- */
+  /* -------------------- STUDIO MP3 AUDIO PLAYER (CAMBRIDGE / IELTS) -------------------- */
   function initVoices() {
-    const select = document.getElementById("tts-voice-select");
-    if (!("speechSynthesis" in window)) {
-      select.innerHTML = '<option value="">Trình duyệt không hỗ trợ TTS</option>';
-      return;
+    const rateSel = document.getElementById("tts-rate-select");
+    if (rateSel) {
+      rateSel.addEventListener("change", () => {
+        if (audioPlayer.el) {
+          audioPlayer.el.playbackRate = parseFloat(rateSel.value) || 1;
+        }
+      });
     }
-    function populate() {
-      const all = window.speechSynthesis.getVoices();
-      const enVoices = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-      state.voices = enVoices.length ? enVoices : all;
-      if (!state.voices.length) {
-        select.innerHTML = '<option value="">Giọng mặc định hệ thống</option>';
-        return;
-      }
-      select.innerHTML = state.voices
-        .map((v, idx) => `<option value="${idx}">${escapeHtml(v.name)} (${v.lang})</option>`)
-        .join("");
-      const ukIdx = state.voices.findIndex((v) => /en-gb|british|uk/i.test(v.lang + " " + v.name));
-      if (ukIdx >= 0) select.value = String(ukIdx);
-    }
-    populate();
-    window.speechSynthesis.onvoiceschanged = populate;
+  }
+
+  function formatAudioTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "00:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function getAudioIds(partId, freeMode) {
+    const pfx = freeMode ? "part-" : "";
+    return {
+      statusId: `${pfx}audio-status-${partId}`,
+      countId: `${pfx}play-count-${partId}`,
+      playBtnId: `${pfx}play-btn-${partId}`,
+      seekId: `${pfx}audio-seek-${partId}`,
+      timeId: `${pfx}audio-time-${partId}`
+    };
   }
 
   function stopAudio() {
+    if (audioPlayer.el) {
+      try {
+        audioPlayer.el.pause();
+        audioPlayer.el.currentTime = 0;
+      } catch (_) {}
+      if (audioPlayer.partId) {
+        const ids = getAudioIds(audioPlayer.partId, audioPlayer.freeMode);
+        const btn = document.getElementById(ids.playBtnId);
+        if (btn) btn.textContent = "▶ Phát bài nghe";
+        const seek = document.getElementById(ids.seekId);
+        if (seek) seek.value = "0";
+      }
+      audioPlayer.el = null;
+      audioPlayer.partId = null;
+    }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -313,53 +350,131 @@
     });
   }
 
-  function playListeningPart(partId, scriptText, freeMode) {
+  function playListeningPart(partObj, freeMode) {
+    if (!partObj) return;
+    const partId = partObj.id;
     const strict = !freeMode && document.getElementById("strict-listening-toggle").checked;
-    const statusId = freeMode ? `part-audio-status-${partId}` : `audio-status-${partId}`;
-    const countId = freeMode ? `part-play-count-${partId}` : `play-count-${partId}`;
+    const ids = getAudioIds(partId, freeMode);
     const countStore = freeMode ? state.partPlayCounts : state.playCounts;
-    const statusEl = document.getElementById(statusId);
+    const statusEl = document.getElementById(ids.statusId);
+    const playBtn = document.getElementById(ids.playBtnId);
+    const seekEl = document.getElementById(ids.seekId);
+    const timeEl = document.getElementById(ids.timeId);
     const submitted = isExamSubmitted();
+
+    // Pause / Resume if already loaded on this exact track
+    if (audioPlayer.el && audioPlayer.partId === partId && audioPlayer.freeMode === Boolean(freeMode)) {
+      if (!audioPlayer.el.paused) {
+        audioPlayer.el.pause();
+        if (playBtn) playBtn.textContent = "▶ Tiếp tục";
+        if (statusEl) {
+          statusEl.dataset.playing = "false";
+          statusEl.textContent = "Đang tạm dừng...";
+        }
+        return;
+      } else {
+        audioPlayer.el.play().catch(() => {});
+        if (playBtn) playBtn.textContent = "⏸ Tạm dừng";
+        if (statusEl) {
+          statusEl.dataset.playing = "true";
+          statusEl.textContent = "Đang phát audio chuẩn phòng thi...";
+        }
+        return;
+      }
+    }
 
     if (strict && !submitted && (countStore[partId] || 0) >= 2) {
       if (statusEl) statusEl.textContent = "Đã hết 2 lượt nghe chuẩn phòng thi (bỏ tích giới hạn ở cột trái nếu muốn nghe thêm).";
       return;
     }
-    if (!("speechSynthesis" in window)) {
-      if (statusEl) statusEl.textContent = "Trình duyệt không hỗ trợ phát giọng nói. Hãy mở Transcript để luyện đọc.";
-      return;
-    }
 
     stopAudio();
     countStore[partId] = (countStore[partId] || 0) + 1;
-    const countEl = document.getElementById(countId);
+    const countEl = document.getElementById(ids.countId);
     if (countEl) countEl.textContent = `Lượt nghe: ${countStore[partId]}${strict && !submitted ? "/2" : ""}`;
 
-    const utter = new SpeechSynthesisUtterance(scriptText);
-    const voiceIdx = parseInt(document.getElementById("tts-voice-select").value, 10);
-    if (!isNaN(voiceIdx) && state.voices[voiceIdx]) {
-      utter.voice = state.voices[voiceIdx];
-      utter.lang = state.voices[voiceIdx].lang;
-    } else {
-      utter.lang = "en-GB";
-    }
-    utter.rate = parseFloat(document.getElementById("tts-rate-select").value) || 0.95;
+    const rateSel = document.getElementById("tts-rate-select");
+    const rate = rateSel ? (parseFloat(rateSel.value) || 1) : 1;
 
-    if (statusEl) {
-      statusEl.dataset.playing = "true";
-      statusEl.textContent = "Đang đọc bài nghe...";
+    if (partObj.audioFile) {
+      const audio = new Audio(`${partObj.audioFile}?v=${AUDIO_VER}`);
+      audio.playbackRate = rate;
+      audioPlayer.el = audio;
+      audioPlayer.partId = partId;
+      audioPlayer.freeMode = Boolean(freeMode);
+
+      if (playBtn) playBtn.textContent = "⏸ Tạm dừng";
+      if (statusEl) {
+        statusEl.dataset.playing = "true";
+        statusEl.textContent = "Đang tải & phát audio chuẩn phòng thi...";
+      }
+
+      audio.addEventListener("loadedmetadata", () => {
+        if (timeEl) timeEl.textContent = `00:00 / ${formatAudioTime(audio.duration)}`;
+      });
+
+      audio.addEventListener("timeupdate", () => {
+        if (audioPlayer.el !== audio) return;
+        const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+        if (seekEl) seekEl.value = String(pct);
+        if (timeEl) timeEl.textContent = `${formatAudioTime(audio.currentTime)} / ${formatAudioTime(audio.duration)}`;
+      });
+
+      audio.addEventListener("playing", () => {
+        if (statusEl) {
+          statusEl.dataset.playing = "true";
+          statusEl.textContent = "Đang phát audio bản xứ (Anh–Úc–Mỹ)...";
+        }
+      });
+
+      audio.addEventListener("ended", () => {
+        if (audioPlayer.el === audio) {
+          audioPlayer.el = null;
+          audioPlayer.partId = null;
+        }
+        if (playBtn) playBtn.textContent = "▶ Phát lại";
+        if (seekEl) seekEl.value = "100";
+        if (statusEl) {
+          statusEl.dataset.playing = "false";
+          statusEl.textContent = "Đã phát xong lượt nghe.";
+        }
+      });
+
+      audio.addEventListener("error", () => {
+        if (audioPlayer.el === audio) {
+          audioPlayer.el = null;
+          audioPlayer.partId = null;
+        }
+        if (playBtn) playBtn.textContent = "▶ Phát bài nghe";
+        if (statusEl) {
+          statusEl.dataset.playing = "false";
+          statusEl.textContent = "Không tải được MP3 — đang chuyển giọng dự phòng...";
+        }
+        playFallbackSpeech(partObj.script, rate, statusEl);
+      });
+
+      audio.play().catch(() => {
+        if (statusEl) statusEl.textContent = "Bấm lại nút Phát để trình duyệt cho phép phát âm thanh.";
+        if (playBtn) playBtn.textContent = "▶ Phát bài nghe";
+      });
+      return;
     }
 
+    playFallbackSpeech(partObj.script, rate, statusEl);
+  }
+
+  function playFallbackSpeech(scriptText, rate, statusEl) {
+    if (!("speechSynthesis" in window)) {
+      if (statusEl) statusEl.textContent = "Trình duyệt không hỗ trợ âm thanh. Hãy mở Transcript.";
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(scriptText || "");
+    utter.lang = "en-GB";
+    utter.rate = rate || 0.95;
     utter.onend = () => {
       if (statusEl) {
         statusEl.dataset.playing = "false";
         statusEl.textContent = "Đã đọc xong đoạn nghe.";
-      }
-    };
-    utter.onerror = () => {
-      if (statusEl) {
-        statusEl.dataset.playing = "false";
-        statusEl.textContent = "Không thể phát giọng nói trên trình duyệt này.";
       }
     };
     window.speechSynthesis.speak(utter);
@@ -536,6 +651,7 @@
           bodyHtml = `<div class="question-list">${qsHtml}</div>`;
         }
         const countText = `Lượt nghe: ${state.playCounts[part.id] || 0}${strict && !submitted ? "/2" : ""}`;
+        const seekDisabled = strict && !submitted ? "disabled" : "";
         return `
           <div class="part-block">
             <div class="part-header">
@@ -543,16 +659,22 @@
               <span class="part-rule">${escapeHtml(part.rule)}</span>
             </div>
             <div class="audio-bar">
-              <div class="audio-left">
-                <button type="button" class="btn-primary" data-play-part="${part.id}">▶ Phát bài nghe</button>
-                <button type="button" class="btn-subtle" data-stop-audio>■ Dừng</button>
-                <span class="mono" id="play-count-${part.id}" style="font-size:0.8rem;color:var(--ink-muted)">${countText}</span>
+              <div class="audio-top-row">
+                <div class="audio-left">
+                  <button type="button" class="btn-primary" id="play-btn-${part.id}" data-play-part="${part.id}">▶ Phát bài nghe</button>
+                  <button type="button" class="btn-subtle" data-stop-audio>■ Dừng</button>
+                  <span class="mono" id="play-count-${part.id}" style="font-size:0.8rem;color:var(--ink-muted)">${countText}</span>
+                </div>
+                <div class="audio-left">
+                  <span class="audio-status" id="audio-status-${part.id}">Audio MP3 chuẩn phòng thi · Sẵn sàng</span>
+                  <button type="button" class="btn-subtle" data-toggle-transcript="${part.id}">
+                    ${submitted || !strict ? "Hiện / Ẩn Transcript" : "Transcript (tắt giới hạn để xem)"}
+                  </button>
+                </div>
               </div>
-              <div class="audio-left">
-                <span class="audio-status" id="audio-status-${part.id}">Sẵn sàng phát</span>
-                <button type="button" class="btn-subtle" data-toggle-transcript="${part.id}">
-                  ${submitted || !strict ? "Hiện / Ẩn Transcript" : "Transcript (tắt giới hạn để xem trước)"}
-                </button>
+              <div class="audio-seek-row">
+                <input type="range" class="audio-seek" id="audio-seek-${part.id}" data-seek-part="${part.id}" data-seek-free="0" min="0" max="100" step="0.5" value="0" ${seekDisabled} aria-label="Tiến độ bài nghe" />
+                <span class="audio-time" id="audio-time-${part.id}">00:00 / --:--</span>
               </div>
             </div>
             <div class="transcript-box is-hidden" id="transcript-${part.id}">
@@ -601,49 +723,44 @@
     const container = document.getElementById("writing-container");
     const submitted = isExamSubmitted();
 
-    const p1Html = ex.writingPart1
-      .map((q, idx) => {
-        const val = state.answers[q.id] || "";
-        const reveal = submitted || Boolean(state.checkedGaps[q.id]);
-        const ok = reveal ? isGapCorrect(val, q.accepted) : false;
-        const inputCls = reveal ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
-        const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
-        const checkBtnHtml = state.instantCheck
-          ? `<button type="button" class="check-one-btn" data-check-gap="${q.id}">Kiểm tra</button>`
-          : "";
-        return `
-          <article class="q-item" data-qid="${q.id}">
-            <div class="q-top">
-              <div class="q-badges">
-                <span class="q-num">Câu ${46 + idx}</span>
-                <span class="q-unit">Unit ${q.unit}</span>
-                <span class="q-trap-badge">${escapeHtml(q.kind)}</span>
-              </div>
-            </div>
-            <div class="cue-box">${escapeHtml(q.cue).replace(/\n/g, "<br>")}</div>
-            <div class="gap-row">
-              <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Viết câu hoàn chỉnh vào đây..." data-gap-qid="${q.id}" aria-label="Câu viết ${46 + idx}" />
-              ${checkBtnHtml}
-            </div>
-            <div class="${explainCls}">
-              <strong>${ok ? "Chính xác!" : `Đáp án chuẩn: ${escapeHtml(q.displayAnswer)}`}</strong>
-              <div>${escapeHtml(q.explain)}</div>
-              <span class="explain-ref">${escapeHtml(q.ref)}</span>
-            </div>
-          </article>`;
-      })
-      .join("");
+    const p1Html = ex.writingPart1Type === "mcq"
+      ? ex.writingPart1.map((q) => renderMcqItem(q, "exam", state.instantCheck)).join("")
+      : ex.writingPart1
+          .map((q, idx) => {
+            const val = state.answers[q.id] || "";
+            const reveal = submitted || Boolean(state.checkedGaps[q.id]);
+            const ok = reveal ? isGapCorrect(val, q.accepted) : false;
+            const inputCls = reveal ? `text-input ${ok ? "is-correct" : "is-wrong"}` : "text-input";
+            const explainCls = reveal ? `explain-box is-visible ${ok ? "is-ok" : "is-err"}` : "explain-box";
+            const checkBtnHtml = state.instantCheck
+              ? `<button type="button" class="check-one-btn" data-check-gap="${q.id}">Kiểm tra</button>`
+              : "";
+            return `
+              <article class="q-item" data-qid="${q.id}">
+                <div class="q-top">
+                  <div class="q-badges">
+                    <span class="q-num">Câu ${46 + idx}</span>
+                    <span class="q-unit">Unit ${q.unit}</span>
+                    <span class="q-trap-badge">${escapeHtml(q.kind)}</span>
+                  </div>
+                </div>
+                <div class="cue-box">${escapeHtml(q.cue).replace(/\n/g, "<br>")}</div>
+                <div class="gap-row">
+                  <input type="text" class="${inputCls}" value="${escapeHtml(val)}" placeholder="Viết câu hoàn chỉnh vào đây..." data-gap-qid="${q.id}" aria-label="Câu viết ${46 + idx}" />
+                  ${checkBtnHtml}
+                </div>
+                <div class="${explainCls}">
+                  <strong>${ok ? "Chính xác!" : `Đáp án chuẩn: ${escapeHtml(q.displayAnswer)}`}</strong>
+                  <div>${escapeHtml(q.explain)}</div>
+                  <span class="explain-ref">${escapeHtml(q.ref)}</span>
+                </div>
+              </article>`;
+          })
+          .join("");
 
-    const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice) || DATA.writingPart2[0];
+    const activePrompt = getActiveExamEssayPrompt();
     const essayText = state.essays[activePrompt.id] || "";
     const wc = countWords(essayText);
-
-    const tabsHtml = DATA.writingPart2
-      .map(
-        (p) =>
-          `<button type="button" class="chip ${p.id === activePrompt.id ? "is-active" : ""}" data-essay-tab="${p.id}">${escapeHtml(p.title)}</button>`
-      )
-      .join("");
 
     const rubricHtml = activePrompt.rubric
       .map((r) => {
@@ -663,12 +780,11 @@
 
       <div class="part-block">
         <div class="part-header">
-          <h3>Phần 2: Viết Email / Đoạn văn ngắn (5 Chủ đề ma trận · Ít nhất 50 từ · 1.5 điểm)</h3>
-          <span class="part-rule">Tự động đếm từ (≥ 50 từ) &amp; kiểm tra tiêu chí ăn điểm Unit 7–12</span>
+          <h3>WRITING · Part 2 · Question 51 — ${escapeHtml(activePrompt.title)} (1.5 điểm)</h3>
+          <span class="part-rule">Ít nhất 50 từ · Tự động đếm từ &amp; chấm 5 tiêu chí email chuẩn đề cô</span>
         </div>
-        <div class="prompt-tabs chip-scroll">${tabsHtml}</div>
-        <div class="essay-prompt-box"><strong>Yêu cầu đề bài:</strong> ${escapeHtml(activePrompt.instruction)}</div>
-        <textarea class="essay-area" id="essay-textarea" placeholder="Viết email hoặc đoạn văn tiếng Anh tại đây (ít nhất 50 từ, khuyên viết 65–85 từ)...">${escapeHtml(essayText)}</textarea>
+        <div class="essay-prompt-box" style="white-space:pre-line"><strong>Yêu cầu đề bài (Q51):</strong>\n${escapeHtml(activePrompt.instruction)}</div>
+        <textarea class="essay-area" id="essay-textarea" placeholder="Start with Hi / Hello / Dear ..., write at least 50 words with full sentences, and finish with Best wishes / See you soon / Love ...">${escapeHtml(essayText)}</textarea>
         <div class="essay-toolbar">
           <span class="word-counter ${wc >= 50 ? "is-ok" : ""}" id="essay-word-counter">Số từ: ${wc} / 50+</span>
           <button type="button" class="btn-subtle" id="toggle-sample-btn">Xem / Ẩn Bài mẫu Band 10</button>
@@ -742,7 +858,7 @@
     // Exact Matrix Weights (Total 10.00):
     // Listening: 15 * 0.1 = 1.50 | TV-NP + Reading: (12 + 18) * 0.2 = 6.00
     // Writing P1: 5 * 0.2 = 1.00 | Writing P2 (>= 50w): 1.50
-    const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice) || DATA.writingPart2[0];
+    const activePrompt = getActiveExamEssayPrompt();
     const essayText = state.essays[activePrompt.id] || "";
     const wc = countWords(essayText);
     const rubricMet = activePrompt.rubric.filter((r) => r.check(essayText, wc)).length;
@@ -926,14 +1042,20 @@
                 <span class="part-rule">${escapeHtml(part.rule)}</span>
               </div>
               <div class="audio-bar">
-                <div class="audio-left">
-                  <button type="button" class="btn-primary" data-play-part-practice="${part.id}">▶ Phát bài nghe</button>
-                  <button type="button" class="btn-subtle" data-stop-audio>■ Dừng</button>
-                  <span class="mono" id="part-play-count-${part.id}" style="font-size:0.8rem;color:var(--ink-muted)">Lượt nghe: ${state.partPlayCounts[part.id] || 0}</span>
+                <div class="audio-top-row">
+                  <div class="audio-left">
+                    <button type="button" class="btn-primary" id="part-play-btn-${part.id}" data-play-part-practice="${part.id}">▶ Phát bài nghe</button>
+                    <button type="button" class="btn-subtle" data-stop-audio>■ Dừng</button>
+                    <span class="mono" id="part-play-count-${part.id}" style="font-size:0.8rem;color:var(--ink-muted)">Lượt nghe: ${state.partPlayCounts[part.id] || 0}</span>
+                  </div>
+                  <div class="audio-left">
+                    <span class="audio-status" id="part-audio-status-${part.id}">Audio MP3 chuẩn phòng thi · Tự do tua &amp; xem Transcript</span>
+                    <button type="button" class="btn-subtle" data-toggle-part-transcript="${part.id}">Hiện / Ẩn Transcript</button>
+                  </div>
                 </div>
-                <div class="audio-left">
-                  <span class="audio-status" id="part-audio-status-${part.id}">Chế độ tự ôn (nghe &amp; xem Transcript tự do)</span>
-                  <button type="button" class="btn-subtle" data-toggle-part-transcript="${part.id}">Hiện / Ẩn Transcript</button>
+                <div class="audio-seek-row">
+                  <input type="range" class="audio-seek" id="part-audio-seek-${part.id}" data-seek-part="${part.id}" data-seek-free="1" min="0" max="100" step="0.5" value="0" aria-label="Tua bài nghe" />
+                  <span class="audio-time" id="part-audio-time-${part.id}">00:00 / --:--</span>
                 </div>
               </div>
               <div class="transcript-box is-hidden" id="part-transcript-${part.id}">
@@ -1707,10 +1829,22 @@
         return;
       }
 
+      if (e.target.matches("input.audio-seek")) {
+        const pid = e.target.dataset.seekPart;
+        const isFree = e.target.dataset.seekFree === "1";
+        if (audioPlayer.el && audioPlayer.partId === pid && audioPlayer.freeMode === isFree && isFinite(audioPlayer.el.duration)) {
+          audioPlayer.el.currentTime = (parseFloat(e.target.value) / 100) * audioPlayer.el.duration;
+        }
+        return;
+      }
+
       if (e.target.id === "essay-textarea" || e.target.id === "part-essay-textarea") {
         const isPart = e.target.id === "part-essay-textarea";
+        const activePrompt = isPart
+          ? (DATA.writingPart2.find((p) => p.id === state.essayChoice) || DATA.writingPart2[0])
+          : getActiveExamEssayPrompt();
         const text = e.target.value;
-        state.essays[state.essayChoice] = text;
+        if (activePrompt) state.essays[activePrompt.id] = text;
         saveState();
         const wc = countWords(text);
         const counter = document.getElementById(isPart ? "part-essay-word-counter" : "essay-word-counter");
@@ -1719,7 +1853,6 @@
           counter.classList.toggle("is-ok", wc >= 50);
         }
 
-        const activePrompt = DATA.writingPart2.find((p) => p.id === state.essayChoice);
         if (activePrompt) {
           const attr = isPart ? "data-part-rubric-id" : "data-rubric-id";
           activePrompt.rubric.forEach((r) => {
@@ -1759,7 +1892,7 @@
           const p = (ex.listening || []).find((x) => x.id === pid);
           if (p) foundPart = p;
         });
-        if (foundPart) playListeningPart(pid, foundPart.script, true);
+        if (foundPart) playListeningPart(foundPart, true);
         return;
       }
 
@@ -1800,7 +1933,7 @@
         const pid = playBtn.dataset.playPart;
         const ex = getActiveExam();
         const part = ex && ex.listening.find((p) => p.id === pid);
-        if (part) playListeningPart(pid, part.script);
+        if (part) playListeningPart(part, false);
         return;
       }
 

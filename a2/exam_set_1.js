@@ -1,216 +1,239 @@
 /* ==========================================================================
-   UDN Tiếng Anh A2.2 — ĐỀ SỐ 1 (Chuẩn Ma Trận 65 phút · 10 điểm)
-   Cấu trúc: Nghe 15 câu (1.5đ: P1 5 MCQ A/B/C · P2 5 Gap-fill · P3 5 True/False)
-           + TV-NP 12 câu A/B/C + Đọc 18 câu (P2 5 Note Gap · P3 6 T/F · P4 7 MCQ) = 6.0đ
-           + Viết P1 5 câu Sentence Building (1.0đ) + Viết P2 Email/Đoạn >=50 từ (1.5đ)
+   UDN Tiếng Anh A2.2 — ĐỀ SỐ 1 (Chuẩn Cấu Trúc Đề Cô Giáo · 65 phút · 51 câu)
+   - Listening (15 câu · 1.5đ): P1 5 MCQ (A/B/C) · P2 5 Note Gap (1 word/number) · P3 5 True/False
+   - Vocab & Grammar (12 câu · 2.4đ): Q16–27 (A/B/C, Unit 7–12)
+   - Reading (18 câu · 3.6đ): P2 5 Note Gap (Tin nhắn + Bảng giá) · P3 6 True/False · P4 7 MCQ
+   - Writing (2.5đ): P1 Q46–50 Tự luận hỗn hợp 3 dạng (1.0đ) · P2 Q51 Email >= 50 từ (1.5đ)
    ========================================================================== */
 
 window.A2_EXAM_1 = {
   id: "exam1",
-  shortLabel: "Đề 1 · Building & T/F",
-  title: "Đề Thi Thử Số 1 — Tổng Hợp Unit 7–12 (Nghe T/F · Viết câu Từ khóa)",
-  subtitle: "Nghe P3: True/False · Viết P1: Hoàn thành câu từ từ khóa (Sentence Building — giữ nguyên trật tự từ)",
+  shortLabel: "Đề 1 · Chuẩn Đề Cô",
+  title: "Đề Thi Thử Số 1 — Chuẩn Cấu Trúc Đề Ôn Tập Cô Giáo (Unit 7–12)",
+  subtitle: "Nghe 3 phần MP3 giọng Anh-Anh/Úc · TV-NP 12 câu · Đọc 3 bài (Tin nhắn+Bảng giá, T/F, MCQ) · Viết tự luận 3 dạng + Email Q51",
+  writingPart1Type: "gap",
+  writingPart1Title: "WRITING · Part 1 · Questions 46–50 (5 × 0.2 = 1.0 điểm · Tự luận hỗn hợp 3 dạng)",
+  writingPart1Rule: "Mỗi câu viết MỘT câu hoàn chỉnh theo đúng hướng dẫn ngay bên dưới từng câu (giống Đề 2 của cô).",
   listening: [
     {
       id: "e1_L1",
-      title: "Phần 1: 5 thông báo / hội thoại riêng biệt (5 câu × 0.1 = 0.5đ · Trắc nghiệm A, B, C)",
-      rule: "NGHE HAI LẦN. Cẩn thận bẫy tự đính chính (self-correction) — đáp án nói đầu tiên thường là bẫy!",
+      audioFile: "audio/e1_L1.mp3",
+      title: "LISTENING · Part 1 · Questions 1–5 (5 × 0.1 = 0.5đ · A, B, C)",
+      rule: "You will hear five short recordings. You will hear each recording TWICE. Choose the correct answer.",
       type: "mcq",
       script:
-        "Number 1. Tourist: Excuse me, can I change 200 dollars into euros? Clerk: Sure, the rate is good today. Tourist: Actually, wait — I still have some cash in my hotel safe, so could I change 150 dollars instead? And can I pay the service fee by credit card? Clerk: I'm afraid we only take cash for the fee, sir. " +
-        "Number 2. Anna: Are you free tonight? There is a documentary at the Tallgrass Cinema at seven fifteen. Ben: I'd love to, but I'm working until seven thirty. Is there a later show? Anna: Yes, there is a comedy at eight forty-five, or a thriller at eight fifteen. Ben: Let's watch the thriller at eight fifteen — I can take a taxi straight from the office. " +
-        "Number 3. Receptionist: Good morning, Encasa Hotel. Did you say your email is d-a-v-i-d dot l-e at mail dot com? Caller: Almost! It's not E for England at the end of my surname — it's A for apple, so L-A, not L-E. Receptionist: Got it, thank you. " +
-        "Number 4. Traveller: Do I have to book a tour guide to visit the national park? Officer: No, you don't have to book a guide — independent visitors are welcome. However, you can't camp overnight inside the forest without a special permit. " +
-        "Number 5. Announcement at Da Nang Station: Attention passengers. The 8:15 express train to Hue will not leave from Platform 2 today because of track repairs. Please go to Platform 4. Boarding begins in ten minutes.",
+        "Question 1.\n" +
+        "Man: Hi Lan! Are you ready for your trip to Hue tomorrow morning? Your coach leaves at nine fifteen, right?\n" +
+        "Woman: That was the old timetable! The company texted me last night — because of roadworks, the coach now leaves at nine forty-five. I still want to get to the station by nine thirty so I don't have to rush.\n\n" +
+        "Question 2.\n" +
+        "Woman: Is that your brother in the photo, Anna? The boy with long dark hair?\n" +
+        "Anna: Oh, that photo is two years old! He cut his hair very short last month. Look over there — he's just walked in wearing a green jacket. He's still got dark hair, of course, not fair like mine!\n\n" +
+        "Question 3.\n" +
+        "Woman: Have you ever been to Da Lat, Nam? I'm thinking of going there next holiday.\n" +
+        "Nam: You'll love it! I first went there with my parents when I was ten, and since starting university I've been back twice with my classmates. It's much cooler than Da Nang.\n\n" +
+        "Question 4.\n" +
+        "Man: Congratulations on finishing your final year, Linh! Are you going to work in your father's bank?\n" +
+        "Linh: Thanks! My dad really wanted me to study business and join him, and I thought about teaching English for a while. In the end, I've decided I'm going to study graphic design at a college in Ho Chi Minh City.\n\n" +
+        "Question 5.\n" +
+        "Announcement: Welcome to the City History Museum. Entry is free today, so you don't have to buy a ticket at the desk. You can take photos in most rooms, as long as you turn off the flash. Please remember that all visitors have to leave large backpacks in the free lockers near the entrance before going upstairs.",
       questions: [
         {
           id: "e1_l1_q1",
           unit: 7,
           trap: true,
-          prompt: "1. How much money does the tourist finally decide to change?",
-          options: ["$200", "$150", "$50"],
-          answer: 1,
-          explain: "Bẫy tự sửa: Khách hỏi đổi $200 nhưng ngay sau đó nói 'Actually, wait... could I change 150 dollars instead?'.",
-          ref: "Unit 7 · Travel money (Life 2E, tr. 88)"
+          prompt: "1. What time does the woman's coach to Hue leave?",
+          options: ["at 9.15", "at 9.30", "at 9.45"],
+          answer: 2,
+          explain: "Bẫy tự đính chính: 9.15 là lịch cũ ('old timetable'), 9.30 là giờ cô ấy muốn ra bến, còn xe chạy thật lúc 'nine forty-five' (9.45).",
+          ref: "Listening P1 · Unit 7 (Travel timetable)"
         },
         {
           id: "e1_l1_q2",
-          unit: 9,
+          unit: 8,
           trap: true,
-          prompt: "2. Which film are Anna and Ben going to see tonight?",
-          options: ["A documentary at 7:15", "A comedy at 8:45", "A thriller at 8:15"],
-          answer: 2,
-          explain: "Ben làm tới 7:30 nên bỏ suất 7:15; giữa comedy (8:45) và thriller (8:15), Ben chốt 'Let's watch the thriller at eight fifteen'.",
-          ref: "Unit 9 · Inviting & arrangements (tr. 112)"
+          prompt: "2. What does Anna's brother look like now?",
+          options: [
+            "long dark hair and a green jacket",
+            "short dark hair and a green jacket",
+            "short fair hair and a green jacket"
+          ],
+          answer: 1,
+          explain: "Ảnh cũ mới để tóc dài; tháng trước anh ấy đã cắt ngắn ('cut his hair very short'), mặc áo khoác xanh lá ('wearing a green jacket') và vẫn tóc đen ('still got dark hair, not fair like mine').",
+          ref: "Listening P1 · Unit 8 (Appearance & Clothes)"
         },
         {
           id: "e1_l1_q3",
           unit: 10,
           trap: true,
-          prompt: "3. What is the caller's correct email address?",
-          options: ["david.le@mail.com", "david.la@mail.com", "david-la@mail.com"],
-          answer: 1,
-          explain: "Bẫy đánh vần: 'not E for England... it's A for apple, so L-A' và dấu chấm là 'dot'.",
-          ref: "Unit 10 · Checking & clarifying (tr. 124–125)"
+          prompt: "3. How many times has Nam been to Da Lat?",
+          options: ["once", "twice", "three times"],
+          answer: 2,
+          explain: "Bẫy cộng dồn: đi 1 lần hồi 10 tuổi với bố mẹ + đi lại 2 lần ('been back twice') với bạn đại học = 3 lần (three times).",
+          ref: "Listening P1 · Unit 10 (Present Perfect)"
         },
         {
           id: "e1_l1_q4",
-          unit: 11,
+          unit: 9,
           trap: true,
-          prompt: "4. What is NOT allowed inside the national park?",
+          prompt: "4. What is Linh going to do next?",
           options: [
-            "Visiting the park without a tour guide",
-            "Camping overnight without a special permit",
-            "Entering the forest independently"
+            "study graphic design",
+            "work in a bank",
+            "teach English"
           ],
-          answer: 1,
-          explain: "Bẫy don't have to ≠ can't: 'don't have to book a guide' (không bắt buộc) vs 'can't camp overnight without a permit' (bị cấm).",
-          ref: "Unit 11 · have to vs can't (tr. 130–131)"
+          answer: 0,
+          explain: "Bố muốn Linh học kinh doanh/làm ngân hàng, từng nghĩ đến dạy tiếng Anh, nhưng quyết định cuối cùng: 'I'm going to study graphic design'.",
+          ref: "Listening P1 · Unit 9 (be going to)"
         },
         {
           id: "e1_l1_q5",
-          unit: 7,
+          unit: 11,
           trap: true,
-          prompt: "5. Which platform will the 8:15 express train to Hue leave from?",
-          options: ["Platform 2", "Platform 4", "Platform 10"],
+          prompt: "5. What do visitors have to do at the museum?",
+          options: [
+            "buy a ticket at the entrance desk",
+            "leave large bags in the lockers",
+            "avoid taking any photos inside"
+          ],
           answer: 1,
-          explain: "Thông báo đổi sân ga: 'will not leave from Platform 2 today... Please go to Platform 4'. (10 minutes là thời gian lên tàu).",
-          ref: "Unit 7 · Travel announcements"
+          explain: "Không cần mua vé ('don't have to buy a ticket'), vẫn được chụp ảnh nếu tắt flash; điều bắt buộc là: 'all visitors have to leave large backpacks in the free lockers'.",
+          ref: "Listening P1 · Unit 11 (have to / don't have to)"
         }
       ]
     },
     {
       id: "e1_L2",
-      title: "Phần 2: Điền 5 chỗ trống vào biểu bảng (5 câu × 0.1 = 0.5đ · Gap-Fill)",
-      rule: "NGHE HAI LẦN. Điền KHÔNG QUÁ 3 TỪ và/hoặc 1 CON SỐ để hoàn thành biểu bảng.",
+      audioFile: "audio/e1_L2.mp3",
+      title: "LISTENING · Part 2 · Questions 6–10 (5 × 0.1 = 0.5đ · Note Completion)",
+      rule: "Listen to a message about a charity run. Write ONE WORD or A NUMBER for each answer.",
       type: "gap",
       script:
-        "Host: Welcome to Da Nang Green Club! Are you calling about our Earth Day Celebration? " +
-        "Student: Yes! When and where is it happening this year? " +
-        "Host: Last year we held it on April 20th, but this year it's on April 22nd at East Sea Park. " +
-        "Student: Great! What is the main morning activity? " +
-        "Host: At 7:30 a.m., volunteers will plant 120 trees along the coast. After that, there is a cycling journey to Son Tra Peninsula. The total length of the route is 18 kilometres. " +
-        "Student: Sounds amazing! How much is the entrance ticket? " +
-        "Host: Good news — entrance is completely free! You don't have to pay anything, though you should bring a reusable bottle because we won't give out plastic cups. " +
-        "Student: Thanks! Who should I contact if I have questions? " +
-        "Host: Send an email to green dash club at udn dot vn.",
+        "Hello! Thank you for calling the Da Nang Charity Run information line. Every year we raise money to buy books for village schools.\n" +
+        "Last year our run took place on the eleventh of May, but this year we've moved it to Sunday the eighteenth of May so more university students can join.\n" +
+        "Please meet at six thirty in the morning. We won't start inside the park this time — the starting place is next to the main bridge by the river.\n" +
+        "You don't have to be a fast runner; you can jog or even walk the five kilometres. Remember to wear comfortable trainers and bring a bottle, because we have free water stations along the road and we don't use plastic cups.\n" +
+        "The entry fee is one hundred thousand dong for adults, and for students it's fifty thousand dong.\n" +
+        "If you'd like to help as a volunteer, please email our organiser, Mr Barker. That's spelt B - A - R - K - E - R. See you on Sunday!",
       questions: [
         {
           id: "e1_l2_q1",
           unit: 12,
           trap: true,
-          prompt: "6. Event date this year: ________________",
-          accepted: ["april 22", "april 22nd", "22 april", "22nd april"],
-          displayAnswer: "April 22nd (hoặc April 22)",
-          explain: "Bẫy năm ngoái vs năm nay: 'Last year... April 20th, but this year it's on April 22nd'.",
-          ref: "Unit 12 · Earth Day announcement (tr. 149)"
+          prompt: "6. DA NANG CHARITY RUN — Date: ……… May (number only)",
+          accepted: ["18", "18th"],
+          displayAnswer: "18",
+          explain: "Bẫy năm ngoái vs năm nay: năm ngoái ngày 11, năm nay dời sang Chủ nhật ngày 18 tháng 5 ('moved it to Sunday the eighteenth of May').",
+          ref: "Listening P2 · Dates & Self-correction"
         },
         {
           id: "e1_l2_q2",
-          unit: 12,
-          trap: false,
-          prompt: "7. Morning activity (7:30 a.m.): plant ________________ along the coast",
-          accepted: ["120 trees", "one hundred twenty trees"],
-          displayAnswer: "120 trees",
-          explain: "Nghe trực tiếp: 'volunteers will plant 120 trees along the coast'.",
-          ref: "Unit 12 · Earth Day (tr. 149)"
+          unit: 7,
+          trap: true,
+          prompt: "7. Starting place: the main ………",
+          accepted: ["bridge"],
+          displayAnswer: "bridge",
+          explain: "Loại bẫy 'park': 'We won't start inside the park this time — the starting place is next to the main bridge'.",
+          ref: "Listening P2 · Places in a city"
         },
         {
           id: "e1_l2_q3",
-          unit: 12,
+          unit: 11,
           trap: false,
-          prompt: "8. Length of the cycling route: ________________",
-          accepted: ["18 kilometres", "18 km", "18 kilometers", "18"],
-          displayAnswer: "18 kilometres (hoặc 18 km)",
-          explain: "Nghe đơn vị đo lường Unit 12: 'The total length of the route is 18 kilometres'.",
-          ref: "Unit 12 · Measurements (tr. 142)"
+          prompt: "8. Bring: trainers and a ………",
+          accepted: ["bottle"],
+          displayAnswer: "bottle",
+          explain: "Nghe trực tiếp: 'wear comfortable trainers and bring a bottle'. (Lưu ý chỉ viết ONE WORD).",
+          ref: "Listening P2 · Everyday objects"
         },
         {
           id: "e1_l2_q4",
-          unit: 11,
+          unit: 7,
           trap: true,
-          prompt: "9. Entrance ticket price: ________________",
-          accepted: ["free", "completely free", "0", "nothing"],
-          displayAnswer: "free (hoặc completely free)",
-          explain: "'entrance is completely free! You don't have to pay anything'.",
-          ref: "Unit 11 · don't have to"
+          prompt: "9. Entry fee for students: ……… dong (number only)",
+          accepted: ["50000", "50,000", "50.000"],
+          displayAnswer: "50000",
+          explain: "100,000 dong là vé người lớn; vé sinh viên là 'fifty thousand dong' (50000).",
+          ref: "Listening P2 · Prices & Numbers"
         },
         {
           id: "e1_l2_q5",
-          unit: 11,
+          unit: 10,
           trap: false,
-          prompt: "10. Item participants should bring: a ________________",
-          accepted: ["reusable bottle", "bottle"],
-          displayAnswer: "reusable bottle",
-          explain: "'you should bring a reusable bottle because we won't give out plastic cups'.",
-          ref: "Unit 11 · should / shouldn't (tr. 132)"
+          prompt: "10. Organiser's surname: Mr ………",
+          accepted: ["barker"],
+          displayAnswer: "Barker",
+          explain: "Đánh vần từng chữ cái: B-A-R-K-E-R → Barker.",
+          ref: "Listening P2 · Spelling names"
         }
       ]
     },
     {
       id: "e1_L3",
-      title: "Phần 3: Bài phỏng vấn học ngoại ngữ (5 câu × 0.1 = 0.5đ · True / False)",
-      rule: "NGHE HAI LẦN. Chọn True (Đúng) hoặc False (Sai). Để ý bẫy phủ định và 'instead of'.",
+      audioFile: "audio/e1_L3.mp3",
+      title: "LISTENING · Part 3 · Questions 11–15 (5 × 0.1 = 0.5đ · True / False)",
+      rule: "Listen to Lucy and Hoang talking about his volunteer trip to Thailand. Are the sentences True or False?",
       type: "tf",
       script:
-        "Interviewer: Today we're talking to Minh, a university student in Da Nang who has learned to speak Japanese and English fluently. Minh, have you ever lived in Japan? " +
-        "Minh: Actually, no — I've never been to Japan! I started studying Japanese three years ago because I wanted to understand my favourite animations without subtitles. " +
-        "Interviewer: Many students give up after two weeks. How did you keep going? " +
-        "Minh: I read a study about the 66-day rule. Instead of studying for three hours once a week, I practised for just twenty minutes every single morning before breakfast. " +
-        "Interviewer: Did you memorize long lists of words? " +
-        "Minh: Never! When I memorized isolated lists, I forgot them immediately. I always linked new words to funny pictures and real sentences — just like memory champions do. " +
-        "Interviewer: What are you going to do next? " +
-        "Minh: I'm flying to Tokyo this August to attend a summer exchange programme, and I think it will be the most exciting trip of my life!",
+        "Lucy: Welcome back, Hoang! How was your three-week volunteer trip in northern Thailand?\n" +
+        "Hoang: It was unforgettable, Lucy! I thought it would be really hot like Da Nang in summer, because Thailand is famous for warm weather, right? Actually, we were up in the mountains, so it was much cooler than I expected, especially at night.\n" +
+        "Lucy: Oh, nice! What did you do every day?\n" +
+        "Hoang: In the mornings, I helped local teachers in a primary school — we played English games with the children. Then in the afternoons, all the volunteers worked together to paint the school library and build new bookshelves.\n" +
+        "Lucy: Did you stay with a Thai family?\n" +
+        "Hoang: I wanted to at first, but there weren't any host families near the school. So I stayed in a small wooden guesthouse with five other volunteers from Japan, Korea and Australia. It was still brilliant for my English because we spoke English all the time!\n" +
+        "Lucy: Have you put your photos online yet? I'd love to see them.\n" +
+        "Hoang: Not yet! I took more than four hundred photos, so I haven't had time to sort them out. I'm going to make a short video this weekend and send you the link.\n" +
+        "Lucy: Would you go back next year?\n" +
+        "Hoang: Definitely! Next July I'm going to return for a whole month, and my younger brother wants to come with me.",
       questions: [
         {
           id: "e1_l3_q1",
-          unit: 10,
+          unit: 12,
           trap: true,
-          prompt: "11. Minh has visited Japan once before to practise speaking Japanese.",
+          prompt: "11. The weather in northern Thailand was hotter than Hoang expected.",
           options: ["True", "False"],
           answer: 1,
-          explain: "False. Minh nói rõ bằng Present Perfect: 'Actually, no — I've never been to Japan!'.",
-          ref: "Unit 10 · Present Perfect ever/never (tr. 118)"
+          explain: "False — Hoang tưởng sẽ nóng nhưng vì ở vùng núi nên mát hơn nhiều so với dự đoán ('much cooler than I expected').",
+          ref: "Listening P3 · Unit 7 & 12 (Comparatives)"
         },
         {
           id: "e1_l3_q2",
-          unit: 9,
+          unit: 11,
           trap: false,
-          prompt: "12. Minh began studying Japanese to understand animated films without subtitles.",
+          prompt: "12. Hoang worked with other volunteers on the library in the afternoons.",
           options: ["True", "False"],
           answer: 0,
-          explain: "True. 'because I wanted to understand my favourite animations without subtitles'.",
-          ref: "Unit 9 · Infinitive of purpose (tr. 108)"
+          explain: "True — 'in the afternoons, all the volunteers worked together to paint the school library and build new bookshelves'.",
+          ref: "Listening P3 · Daily routine in Past Simple"
         },
         {
           id: "e1_l3_q3",
           unit: 10,
           trap: true,
-          prompt: "13. Minh usually studied for three hours once a week.",
+          prompt: "13. Hoang stayed with a local Thai family during the trip.",
           options: ["True", "False"],
           answer: 1,
-          explain: "False — bẫy 'Instead of': 'Instead of studying for three hours once a week, I practised for just twenty minutes every single morning'.",
-          ref: "Unit 10 · Good learning habits (tr. 122)"
+          explain: "False — Anh ấy muốn ở với gia đình bản xứ nhưng không có nhà gần trường nên ở nhà khách gỗ với 5 tình nguyện viên khác ('stayed in a small wooden guesthouse').",
+          ref: "Listening P3 · Distractor ('wanted to at first')"
         },
         {
           id: "e1_l3_q4",
           unit: 10,
-          trap: false,
-          prompt: "14. Minh found that memorizing isolated word lists did not work well for him.",
+          trap: true,
+          prompt: "14. Hoang has already shared his photos online.",
           options: ["True", "False"],
-          answer: 0,
-          explain: "True. 'Never! When I memorized isolated lists, I forgot them immediately'.",
-          ref: "Unit 10 · Memory & learning (tr. 120)"
+          answer: 1,
+          explain: "False — Lucy hỏi 'Have you put your photos online yet?', Hoang đáp 'Not yet! ... I haven't had time to sort them out'.",
+          ref: "Listening P3 · Unit 10 (yet / already)"
         },
         {
           id: "e1_l3_q5",
           unit: 9,
           trap: false,
-          prompt: "15. Minh already has a definite plan to travel to Tokyo in August.",
+          prompt: "15. Hoang plans to visit the same project again next summer.",
           options: ["True", "False"],
           answer: 0,
-          explain: "True. 'I'm flying to Tokyo this August to attend a summer exchange programme'.",
-          ref: "Unit 9 · Future plans (tr. 106–107)"
+          explain: "True — 'Definitely! Next July I'm going to return for a whole month'.",
+          ref: "Listening P3 · Unit 9 (be going to)"
         }
       ]
     }
@@ -218,438 +241,499 @@ window.A2_EXAM_1 = {
 
   grammar: [
     {
-      id: "e1_g1",
-      unit: 7,
+      id: "e1_g_q1",
+      unit: 10,
       trap: true,
-      prompt: "16. The mountain road was much ______ than I expected, and the bus ride was ______ journey of my trip.",
-      options: ["more dangerous / the worst", "dangerouser / the worst", "more dangerous / the most bad"],
-      answer: 0,
-      explain: "'dangerous' (tính từ dài) → 'more dangerous'; 'bad' (bất quy tắc) → so sánh nhất là 'the worst'.",
-      ref: "Unit 7 · Comparative & Superlative (tr. 82–85, 170)"
-    },
-    {
-      id: "e1_g2",
-      unit: 7,
-      trap: true,
-      prompt: "17. Excuse me, I left my wallet at the hostel. Could you ______ me 200,000 VND until tomorrow?",
-      options: ["borrow", "lend", "change"],
+      prompt: "16. My sister ______ photography last year, and now she takes amazing portraits.",
+      options: ["gave up", "took up", "went up"],
       answer: 1,
-      explain: "Bẫy borrow vs lend: 'lend + sb + money' (cho ai mượn); còn 'borrow' là mượn từ ai (borrow money from sb).",
-      ref: "Unit 7 · Travel money (tr. 88)"
+      explain: "'take up' = bắt đầu một sở thích/môn thể thao mới (khác 'give up' = từ bỏ; 'go up' = tăng lên).",
+      ref: "Unit 10–11 · Phrasal verbs"
     },
     {
-      id: "e1_g3",
-      unit: 8,
+      id: "e1_g_q2",
+      unit: 11,
       trap: true,
-      prompt: "18. She ______ a recycled jacket today, and I ______ her brand very well.",
-      options: ["wears / am knowing", "is wearing / am knowing", "is wearing / know"],
+      prompt: "17. You ______ use your mobile phone during the final exam. It's strictly against the rules.",
+      options: ["don't have to", "can't", "should"],
+      answer: 1,
+      explain: "'against the rules' (phạm quy/bị cấm) → dùng 'can't'. 'don't have to' chỉ là không bắt buộc!",
+      ref: "Unit 11 · can't vs don't have to"
+    },
+    {
+      id: "e1_g_q3",
+      unit: 12,
+      trap: false,
+      prompt: "18. Lake Baikal in Russia is more than 1,600 metres ______.",
+      options: ["deep", "depth", "deeply"],
+      answer: 0,
+      explain: "Công thức đo lường Unit 12: số đo + đơn vị + TÍNH TỪ (1,600 metres deep / 8,850 metres high).",
+      ref: "Unit 12 · Measurements (Life 2E, tr. 142)"
+    },
+    {
+      id: "e1_g_q4",
+      unit: 10,
+      trap: true,
+      prompt: "19. \"______ you ______ the new coffee shop near the river yet?\" \"Yes, I went there yesterday.\"",
+      options: ["Did / visit", "Have / visited", "Have / visit"],
+      answer: 1,
+      explain: "Câu hỏi có 'yet' dùng Hiện tại hoàn thành: 'Have you visited ... yet?' (dù câu trả lời có 'yesterday' dùng Past Simple 'went').",
+      ref: "Unit 10 · Present Perfect with yet"
+    },
+    {
+      id: "e1_g_q5",
+      unit: 9,
+      trap: true,
+      prompt: "20. That jazz music sounds ______. Who is playing the saxophone?",
+      options: ["wonderfully", "wonder", "wonderful"],
       answer: 2,
-      explain: "Hành động tạm thời ('today') dùng Present Continuous ('is wearing'), nhưng 'know' là state verb → KHÔNG chia tiếp diễn ('know').",
-      ref: "Unit 8 · State verbs (tr. 95, 172)"
+      explain: "Động từ giác quan (look, sound, taste, smell, feel) + TÍNH TỪ ('sounds wonderful'), không dùng trạng từ '-ly'.",
+      ref: "Unit 9 · Sense verbs + Adjective"
     },
     {
-      id: "e1_g4",
-      unit: 8,
-      trap: true,
-      prompt: "19. My grandfather ______ long dark hair when he was at university.",
-      options: ["had got", "had", "has got"],
-      answer: 1,
-      explain: "Bẫy 'have got' quá khứ: Tuyệt đối KHÔNG dùng 'had got' cho thì quá khứ đơn ('when he was...'), phải dùng 'had'.",
-      ref: "Unit 8 · have got in past tense (tr. 173)"
-    },
-    {
-      id: "e1_g5",
-      unit: 9,
-      trap: true,
-      prompt: "20. Why did the wildlife filmmaker hide camera traps in the rainforest? — ______ rare animals.",
-      options: ["For filming", "To film", "Filming"],
-      answer: 1,
-      explain: "Infinitive of purpose: Trả lời cho 'Why?' luôn dùng 'to + V-bare' ('To film'), không dùng 'for + V-ing'.",
-      ref: "Unit 9 · Infinitive of purpose (tr. 108, 175)"
-    },
-    {
-      id: "e1_g6",
-      unit: 9,
-      trap: true,
-      prompt: "21. The seafood noodles looked ______ and tasted ______!",
-      options: ["amazingly / deliciously", "amazing / delicious", "amazed / deliciously"],
-      answer: 1,
-      explain: "Sau động từ giác quan (look, feel, sound, taste, smell) BẮT BUỘC dùng TÍNH TỪ (amazing, delicious), không dùng trạng từ -ly.",
-      ref: "Unit 9 · Sense verbs + Adj (tr. 113)"
-    },
-    {
-      id: "e1_g7",
+      id: "e1_g_q6",
       unit: 10,
-      trap: true,
-      prompt: "22. A: '______ you ever entered a competition?' — B: 'Yes, I ______ a medal in 2024.'",
-      options: ["Have / won", "Did / have won", "Have / have won"],
-      answer: 0,
-      explain: "Hỏi trải nghiệm ('ever') dùng Present Perfect ('Have'); kể chi tiết có mốc quá khứ ('in 2024') bắt buộc chuyển sang Past Simple ('won').",
-      ref: "Unit 10 · Present Perfect vs Past Simple (tr. 120–121)"
-    },
-    {
-      id: "e1_g8",
-      unit: 10,
-      trap: true,
-      prompt: "23. Alexander Fleming ______ penicillin by accident, whereas Tim Berners-Lee ______ the World Wide Web.",
-      options: ["invented / discovered", "discovered / invented", "learned / invented"],
+      trap: false,
+      prompt: "21. My uncle ______ in Da Nang since he finished university in 2016.",
+      options: ["lived", "has lived", "is living"],
       answer: 1,
-      explain: "'discover' = tìm ra thứ đã có sẵn trong tự nhiên (penicillin); 'invent' = sáng chế công nghệ mới (WWW).",
-      ref: "Unit 10 · discover vs invent (tr. 118)"
+      explain: "Có 'since + mốc quá khứ' diễn tả hành động kéo dài tới hiện tại → dùng Present Perfect ('has lived').",
+      ref: "Unit 10 · Present Perfect with since"
     },
     {
-      id: "e1_g9",
-      unit: 11,
-      trap: true,
-      prompt: "24. With a 30-day tourist visa, you ______ work in this country — it is strictly against the law.",
-      options: ["don't have to", "can't", "haven't to"],
-      answer: 1,
-      explain: "'strictly against the law' = bị cấm → dùng 'can't' (KHÔNG dùng 'don't have to' vì don't have to nghĩa là 'không cần thiết').",
-      ref: "Unit 11 · can't vs don't have to (tr. 130, 178)"
-    },
-    {
-      id: "e1_g10",
-      unit: 11,
-      trap: true,
-      prompt: "25. There isn't ______ open after midnight, so we have ______ to eat right now.",
-      options: ["anything / nothing", "nothing / anything", "something / nothing"],
-      answer: 0,
-      explain: "Câu phủ định ('isn't') dùng 'anything'; câu động từ khẳng định ('have') dùng 'nothing' (tránh phủ định kép).",
-      ref: "Unit 11 · Indefinite pronouns (tr. 134, 179)"
-    },
-    {
-      id: "e1_g11",
+      id: "e1_g_q7",
       unit: 12,
       trap: true,
-      prompt: "26. Look at the dark storm clouds. ______ the boat tour will leave on time today.",
-      options: ["I think not", "I don't think", "I think won't"],
-      answer: 1,
-      explain: "Bẫy Unit 12: Phủ định dự đoán với 'think' luôn chuyển 'don't' ra trước: 'I don't think + S + will...' (không viết 'I think ... won't').",
-      ref: "Unit 12 · I don't think ... will (tr. 142, 180)"
+      prompt: "22. I don't think the train ______ on time, so we ______ bring some snacks.",
+      options: ["won't arrive / should", "will arrive / don't have to", "will arrive / should"],
+      answer: 2,
+      explain: "Bẫy kinh điển Unit 12: đã có 'I don't think' ở mệnh đề chính nên vế sau dùng 'will' (không dùng 'won't') + lời khuyên 'should'.",
+      ref: "Unit 12 · I don't think + will & Unit 11 should"
     },
     {
-      id: "e1_g12",
+      id: "e1_g_q8",
+      unit: 12,
+      trap: false,
+      prompt: "23. \"How ______ is it from Da Nang to Hoi An?\" \"About 30 kilometres.\"",
+      options: ["far", "long", "much"],
+      answer: 0,
+      explain: "Hỏi khoảng cách từ A đến B dùng 'How far is it from... to...?' (còn 'How long' hỏi chiều dài vật hoặc thời lượng).",
+      ref: "Unit 12 · How far vs How long"
+    },
+    {
+      id: "e1_g_q9",
+      unit: 9,
+      trap: false,
+      prompt: "24. Sorry, I can't play football this afternoon. I ______ my cousin at the airport. It's all arranged.",
+      options: ["have met", "meet", "'m going to meet"],
+      answer: 2,
+      explain: "Dự định/kế hoạch đã sắp xếp sẵn ('It's all arranged') → dùng 'be going to' ('m going to meet).",
+      ref: "Unit 9 · be going to for plans"
+    },
+    {
+      id: "e1_g_q10",
       unit: 12,
       trap: true,
-      prompt: "27. We flew across ______ Pacific Ocean to visit ______ Lake Baikal in ______ Russia.",
-      options: ["the / - / -", "the / the / -", "- / - / the"],
-      answer: 0,
-      explain: "Đại dương dùng 'the' (the Pacific Ocean); hồ đơn lẻ (Lake Baikal) và quốc gia đơn (Russia) KHÔNG dùng mạo từ.",
-      ref: "Unit 12 · the vs zero article (tr. 145, 180–181)"
+      prompt: "25. Last year we climbed ______ Mount Fuji and sailed across ______ Pacific Ocean.",
+      options: ["the / the", "– / the", "the / –"],
+      answer: 1,
+      explain: "Đỉnh núi đơn lẻ KHÔNG dùng 'the' (Mount Fuji); đại dương BẮT BUỘC dùng 'the' (the Pacific Ocean).",
+      ref: "Unit 12 · Definite article 'the' with geography"
+    },
+    {
+      id: "e1_g_q11",
+      unit: 10,
+      trap: true,
+      prompt: "26. Which sentence is correct?",
+      options: [
+        "I have never been to Singapore, but my brother has gone there last year.",
+        "I never went to Singapore, but my brother has been there last year.",
+        "I have never been to Singapore, but my brother went there last year."
+      ],
+      answer: 2,
+      explain: "'never' (trải nghiệm cả đời) dùng Present Perfect ('have never been'); 'last year' (thời gian xác định đã qua) bắt buộc dùng Past Simple ('went').",
+      ref: "Unit 10 · Present Perfect vs Past Simple"
+    },
+    {
+      id: "e1_g_q12",
+      unit: 7,
+      trap: true,
+      prompt: "27. That's ______ hotel I've ever stayed in, and the food was ______ than at the café outside.",
+      options: [
+        "the worst / much bad",
+        "the worst / much worse",
+        "the most bad / much worse"
+      ],
+      answer: 1,
+      explain: "So sánh bất quy tắc của 'bad': so sánh hơn là 'worse' (nhấn mạnh: 'much worse'), so sánh nhất là 'the worst'.",
+      ref: "Unit 7–8 · Irregular Comparatives & Superlatives"
     }
   ],
 
   reading: [
     {
       id: "e1_R2",
-      title: "Phần 2 (Đọc hiểu): Điền biểu mẫu dạng ghi chú (5 câu × 0.2 = 1.0đ · Gap-Fill)",
-      rule: "Đọc thông báo tour du lịch dưới đây và điền KHÔNG QUÁ 3 TỪ và/hoặc 1 CON SỐ vào 5 chỗ trống.",
+      title: "READING · Part 2 · Questions 28–32 (5 × 0.2 = 1.0đ · Message & Price List)",
+      rule: "Read Khoa's message and the kayak centre price list. Complete Vy's notes. Write ONE WORD or A NUMBER for each answer.",
       type: "gap",
-      passageTitle: "SON TRA & HOI AN ECO-TOUR — VISITOR INFORMATION",
+      passageTitle: "Khoa's message & Han River Kayak Centre",
       paragraphs: [
-        "Join our one-day eco-tour every Tuesday and Saturday! Our electric shuttle bus leaves from Dragon Bridge Gate at 7:45 a.m. Please arrive 15 minutes earlier to check in with your guide.",
-        "In the morning, we visit Son Tra Nature Reserve to observe red-shanked douc langurs in the wild. In the afternoon, we travel south to Hoi An Ancient Town for a traditional lantern-making workshop and a river boat ride.",
-        "The tour costs 450,000 VND for adults and 300,000 VND for students with a valid ID card. The price includes lunch and all entrance tickets, so you don't have to pay extra fees. However, tourists must bring comfortable walking shoes and a hat, and you can't feed any wild monkeys in the reserve. Book online at least two days in advance at www.greenventures.vn."
+        "Hi Vy,\nLet's go kayaking on Sunday morning! My younger brother wants to join us too. He's fourteen. The centre opens at 7.00, but I have to drop him off at his swimming practice first. It finishes at 7.45, and the kayak centre is fifteen minutes from the pool. Standard tours are cheaper, but they don't include a guide and my brother has never been in a kayak before, so let's book the other tour. We'll do the half-day trip. Can you book three places for us? I'll transfer the money to you tonight.\nKhoa",
+        "HAN RIVER KAYAK CENTRE · OPEN 7.00 a.m. – 5.30 p.m.\nStandard tour (no guide): 1 hour 50,000 dong · half day (3 hours) 120,000 dong · full day 200,000 dong\nGuided tour (with instructor): 1 hour 80,000 dong · half day (3 hours) 180,000 dong · full day 300,000 dong\nUnder 16: half price · Life jackets: free"
       ],
       questions: [
         {
           id: "e1_r2_q1",
           unit: 7,
           trap: true,
-          prompt: "28. Bus departure time: ________________",
-          accepted: ["7:45 a.m.", "7:45 am", "7:45", "7.45 am", "7.45 a.m."],
-          displayAnswer: "7:45 a.m.",
-          explain: "Bẫy trừ 15 phút: Xe rời đi lúc 7:45 a.m. (đến sớm 15 phút là giờ check-in, không phải departure time).",
-          ref: "Đọc Phần 2 · Biểu mẫu ghi chú"
+          prompt: "28. Type of tour: ………",
+          accepted: ["guided", "guided tour"],
+          displayAnswer: "Guided",
+          explain: "Khoa nói 'Standard tours are cheaper, but they don't include a guide... so let's book the other tour' → loại còn lại là 'Guided'.",
+          ref: "Reading P2 · Inference from message"
         },
         {
           id: "e1_r2_q2",
-          unit: 11,
-          trap: false,
-          prompt: "29. Afternoon activity in Hoi An: a lantern-making workshop and a ________________",
-          accepted: ["river boat ride", "boat ride"],
-          displayAnswer: "river boat ride",
-          explain: "Đoạn 2: 'for a traditional lantern-making workshop and a river boat ride'.",
-          ref: "Unit 11 · Tourism activities"
+          unit: 7,
+          trap: true,
+          prompt: "29. We arrive at the centre at about: ……… a.m. (e.g. 9.45)",
+          accepted: ["8.00", "8:00", "8", "800"],
+          displayAnswer: "8.00",
+          explain: "Bẫy cộng giờ: lớp bơi xong lúc 7.45 + 15 phút di chuyển = 8.00 a.m.",
+          ref: "Reading P2 · Time calculation"
         },
         {
           id: "e1_r2_q3",
           unit: 7,
           trap: true,
-          prompt: "30. Ticket price for university students: ________________",
-          accepted: ["300,000 vnd", "300000 vnd", "300,000", "300000"],
-          displayAnswer: "300,000 VND",
-          explain: "Bẫy giá người lớn (450,000 VND) vs sinh viên ('300,000 VND for students with a valid ID card').",
-          ref: "Unit 7 · Travel money"
+          prompt: "30. The trip finishes at: ……… a.m. (e.g. 9.45)",
+          accepted: ["11.00", "11:00", "11", "1100"],
+          displayAnswer: "11.00",
+          explain: "Bắt đầu lúc 8.00 + chuyến half-day kéo dài 3 tiếng (3 hours) = 11.00 a.m.",
+          ref: "Reading P2 · Duration calculation"
         },
         {
           id: "e1_r2_q4",
-          unit: 11,
-          trap: false,
-          prompt: "31. Rule in Son Tra Reserve: visitors cannot feed ________________",
-          accepted: ["wild monkeys", "any wild monkeys", "monkeys"],
-          displayAnswer: "wild monkeys",
-          explain: "Đoạn 3: 'you can't feed any wild monkeys in the reserve'.",
-          ref: "Unit 11 · Rules & prohibition"
+          unit: 7,
+          trap: true,
+          prompt: "31. Total price for the three of us: ……… dong (numbers only, no dots or commas)",
+          accepted: ["450000", "450,000", "450.000"],
+          displayAnswer: "450000",
+          explain: "Guided tour half-day = 180,000đ/người lớn. 2 người lớn (Khoa & Vy) = 360,000đ + 1 em trai 14 tuổi (Under 16: half price = 90,000đ) → Tổng = 450000 dong!",
+          ref: "Reading P2 · Price calculation + Discount"
         },
         {
           id: "e1_r2_q5",
           unit: 11,
           trap: false,
-          prompt: "32. Booking deadline: at least ________________ in advance",
-          accepted: ["two days", "2 days"],
-          displayAnswer: "two days (hoặc 2 days)",
-          explain: "Câu cuối: 'Book online at least two days in advance'.",
-          ref: "Unit 11 · book in advance (tr. 132)"
+          prompt: "32. Something we don't have to pay for: life ………",
+          accepted: ["jackets", "life jackets"],
+          displayAnswer: "jackets (hoặc life jackets)",
+          explain: "Cuối bảng giá ghi: 'Life jackets: free' → không phải trả tiền cho áo phao ('jackets').",
+          ref: "Reading P2 · Scanning for 'free'"
         }
       ]
     },
     {
       id: "e1_R3",
-      title: "Phần 3 (Đọc hiểu): Đọc đoạn văn 150–200 từ (6 câu × 0.2 = 1.2đ · True / False)",
-      rule: "Đọc kỹ bài viết (~170 từ) và chọn True (Đúng) hoặc False (Sai). Để ý các câu diễn đạt lại (paraphrase).",
+      title: "READING · Part 3 · Questions 33–38 (6 × 0.2 = 1.2đ · True / False)",
+      rule: "Read the text (185 words). Are the sentences True or False?",
       type: "tf",
-      passageTitle: "HOW THE 66-DAY RULE HELPS MEMORY AND LEARNING",
+      passageTitle: "The Book Bike of Da Nang",
       paragraphs: [
-        "Many university students believe that reading their notes for five hours the night before an exam is the best way to pass. However, memory researchers say that short, daily practice works much better. In a famous study in London, scientists asked 96 volunteers to build one new daily habit, such as drinking water at lunch or running for fifteen minutes.",
-        "On average, the volunteers needed 66 days before the new habit felt automatic. Simple habits took only about 18 days, while harder routines needed more than two months. Interestingly, missing a single day did not stop their progress, as long as they returned to the routine the very next morning.",
-        "Teachers now apply this rule to language learning. Instead of memorizing long vocabulary lists once a week, students should review ten words every day and connect each word to a funny image or a personal story. This method takes less time and helps learners remember vocabulary for years."
+        "Five years ago, when Le Minh Quan was a first-year university student in Da Nang, he noticed that many children near his rented room had no storybooks at home. They spent every evening watching videos on their parents' phones. \"I loved reading when I was their age,\" Quan says. \"I wanted to share that feeling with them.\"",
+        "The next Sunday, Quan put forty second-hand comic books and picture books into a large basket on his old bicycle and rode to a quiet park. He spread a mat under a tree and waited. At first, only three children came over, and some parents looked surprised because he didn't ask for any money.",
+        "Since then, the \"Book Bike\" has grown much bigger. More than 120 university students have joined Quan's project, and people across the city have donated over 3,000 books. Local cafés now let the group keep bookshelves inside when it rains.",
+        "Quan has just finished university, and next month he is going to start a job in Ho Chi Minh City. \"I'm sad to leave,\" he says, \"but the Book Bike won't stop. My best friend Linh is going to run it.\""
       ],
       questions: [
         {
           id: "e1_r3_q1",
           unit: 10,
-          trap: true,
-          prompt: "33. Memory researchers agree that studying for five hours the night before an exam is the most effective method.",
+          trap: false,
+          prompt: "33. Five years ago, Quan saw that local children near his room rarely read storybooks.",
           options: ["True", "False"],
-          answer: 1,
-          explain: "False. Nhiều sinh viên tin vậy, NHƯNG các nhà nghiên cứu nói 'However, memory researchers say that short, daily practice works much better'.",
-          ref: "Unit 10 · Learning & memory (tr. 122)"
+          answer: 0,
+          explain: "True — 'he noticed that many children near his rented room had no storybooks at home. They spent every evening watching videos'.",
+          ref: "Reading P3 · Paragraph 1"
         },
         {
           id: "e1_r3_q2",
-          unit: 10,
-          trap: false,
-          prompt: "34. Nearly one hundred people took part in the habit study in London.",
+          unit: 7,
+          trap: true,
+          prompt: "34. On his first Sunday in the park, Quan sold forty second-hand books.",
           options: ["True", "False"],
-          answer: 0,
-          explain: "True. '96 volunteers' = nearly one hundred people (paraphrase số liệu).",
-          ref: "Đọc Phần 3 · Paraphrase"
+          answer: 1,
+          explain: "False — Quan không bán sách; anh cho đọc miễn phí ('he didn't ask for any money').",
+          ref: "Reading P3 · Paragraph 2"
         },
         {
           id: "e1_r3_q3",
           unit: 10,
           trap: true,
-          prompt: "35. Every volunteer in the study needed exactly 66 days to build their new habit.",
+          prompt: "35. Dozens of children came to read books on Quan's very first day.",
           options: ["True", "False"],
           answer: 1,
-          explain: "False — bẫy từ cực đoan 'Every / exactly': 66 ngày chỉ là mức trung bình ('On average'); thói quen đơn giản chỉ mất 18 ngày, thói quen khó mất hơn 2 tháng.",
-          ref: "Đọc Phần 3 · Extreme words trap"
+          explain: "False — Lúc đầu chỉ có 3 em nhỏ đến ('At first, only three children came over').",
+          ref: "Reading P3 · Paragraph 2"
         },
         {
           id: "e1_r3_q4",
           unit: 10,
           trap: false,
-          prompt: "36. Skipping one day by mistake will not ruin a new habit if you continue the next day.",
+          prompt: "36. People in Da Nang have given thousands of books to Quan's project.",
           options: ["True", "False"],
           answer: 0,
-          explain: "True. 'missing a single day did not stop their progress, as long as they returned to the routine the very next morning'.",
-          ref: "Unit 10 · Good habits (tr. 122)"
+          explain: "True — 'people across the city have donated over 3,000 books' (donated = given; over 3,000 = thousands).",
+          ref: "Reading P3 · Paragraph 3 (Paraphrase)"
         },
         {
           id: "e1_r3_q5",
-          unit: 10,
-          trap: true,
-          prompt: "37. Teachers recommend memorizing long lists of isolated words once a week.",
+          unit: 11,
+          trap: false,
+          prompt: "37. Local cafés have helped the group by offering indoor space in wet weather.",
           options: ["True", "False"],
-          answer: 1,
-          explain: "False — bẫy 'Instead of': Giáo viên khuyên 'Instead of memorizing long vocabulary lists once a week, students should review ten words every day'.",
-          ref: "Unit 10 · Study habits"
+          answer: 0,
+          explain: "True — 'Local cafés now let the group keep bookshelves inside when it rains'.",
+          ref: "Reading P3 · Paragraph 3"
         },
         {
           id: "e1_r3_q6",
-          unit: 10,
-          trap: false,
-          prompt: "38. Linking new vocabulary to images or personal stories helps students keep words in mind longer.",
+          unit: 9,
+          trap: true,
+          prompt: "38. The Book Bike project will end when Quan moves to Ho Chi Minh City.",
           options: ["True", "False"],
-          answer: 0,
-          explain: "True. 'connect each word to a funny image or a personal story... helps learners remember vocabulary for years'.",
-          ref: "Unit 10 · Memory champions (tr. 120)"
+          answer: 1,
+          explain: "False — 'the Book Bike won't stop. My best friend Linh is going to run it'.",
+          ref: "Reading P3 · Paragraph 4"
         }
       ]
     },
     {
       id: "e1_R4",
-      title: "Phần 4 (Đọc hiểu): Đọc đoạn văn 150–200 từ (7 câu × 0.2 = 1.4đ · Trắc nghiệm A, B, C)",
-      rule: "Đọc bài viết (~175 từ) và chọn 1 đáp án đúng nhất A, B hoặc C cho 7 câu hỏi.",
+      title: "READING · Part 4 · Questions 39–45 (7 × 0.2 = 1.4đ · Multiple Choice A, B, C)",
+      rule: "Read the text (210 words). Choose the correct answer.",
       type: "mcq",
-      passageTitle: "LOOKING FOR A SECOND EARTH — OR PROTECTING OUR OWN?",
+      passageTitle: "A Year Without Buying New Clothes",
       paragraphs: [
-        "For decades, astronomers have searched the night sky to discover a planet similar to Earth. In 2010, a team announced Gliese 581g, a rocky world orbiting a star about 20 light years away. Because it sits at the right distance from its star, scientists thought it might have liquid water and temperatures between -31°C and -12°C — cold, yet possibly suitable for life.",
-        "However, reaching even the nearest Earth-like planet is currently impossible. With today's fastest spacecraft, a journey to Gliese 581g would take hundreds of thousands of years. Most astronomers don't think humans will travel to another solar system anytime soon.",
-        "Meanwhile, climate data from the last 30 years shows that our own planet is changing faster than before. Sea levels are rising, and extreme heatwaves are becoming more common worldwide. As Dr. Elena Vance recently said during an Earth Day talk, 'Studying distant planets is exciting because it helps us understand the universe. Still, we shouldn't treat space as a backup home — there is nowhere else we can realistically move to.'"
+        "Two years ago, Claire Morris opened her wardrobe in Manchester and realised she had more than sixty T-shirts, jackets and dresses — yet she wore fewer than half of them. \"Every time I felt bored or stressed, I went online and ordered something cheap,\" she explains. \"Then it stayed in the cupboard with the price tag still on.\"",
+        "So on 1st January last year, Claire made a promise: she wouldn't buy a single new item of clothing for twelve months. She wasn't short of money; she simply wanted to stop wasting things and help the planet.",
+        "The first two months were the hardest. Whenever she walked past colourful shop windows, she wanted to go inside. Instead, she learned to repair small holes with a needle and thread, and she started a \"clothes swap\" evening with six friends. Everyone brought clothes they didn't wear any more and went home with something different for free.",
+        "By December, Claire had saved over £900 — enough to pay for a three-week trip to Vietnam. \"My wardrobe is smaller now, but I love everything in it,\" she laughs. This year she can buy new clothes again, though she has decided to buy no more than five items."
       ],
       questions: [
         {
           id: "e1_r4_q1",
-          unit: 12,
+          unit: 8,
           trap: false,
-          prompt: "39. When did astronomers announce the discovery of Gliese 581g?",
-          options: ["30 years ago", "In 2010", "Last Earth Day"],
+          prompt: "39. What problem did Claire notice two years ago?",
+          options: [
+            "She didn't have enough clothes for work.",
+            "She owned many clothes that she never wore.",
+            "Her wardrobe was too small for her bedroom."
+          ],
           answer: 1,
-          explain: "Đoạn 1: 'In 2010, a team announced Gliese 581g'.",
-          ref: "Unit 12 · Looking for a new Earth (tr. 146)"
+          explain: "Đoạn 1: cô có hơn 60 món đồ nhưng mặc chưa tới một nửa ('wore fewer than half of them', 'price tag still on').",
+          ref: "Reading P4 · Paragraph 1"
         },
         {
           id: "e1_r4_q2",
           unit: 12,
           trap: true,
-          prompt: "40. Why were scientists particularly interested in Gliese 581g?",
+          prompt: "40. Why did Claire decide not to buy new clothes for a year?",
           options: [
-            "Because it is warmer than Earth all year round",
-            "Because its position might allow liquid water to exist",
-            "Because spacecraft can reach it in 20 years"
+            "She didn't have enough money.",
+            "She wanted to create less waste and protect the environment.",
+            "Her friends challenged her to do it."
           ],
           answer: 1,
-          explain: "'Because it sits at the right distance from its star, scientists thought it might have liquid water'. (20 light years là khoảng cách, không phải 20 năm bay!).",
-          ref: "Unit 12 · Space (tr. 146–147)"
+          explain: "Đoạn 2: 'She wasn't short of money; she simply wanted to stop wasting things and help the planet'.",
+          ref: "Reading P4 · Paragraph 2"
         },
         {
           id: "e1_r4_q3",
-          unit: 12,
+          unit: 8,
           trap: false,
-          prompt: "41. What is the temperature range scientists estimated on Gliese 581g?",
-          options: ["Above 31°C", "Between -31°C and -12°C", "Exactly 0°C"],
-          answer: 1,
-          explain: "Đoạn 1 nêu rõ: 'temperatures between -31°C and -12°C — cold, yet possibly suitable for life'.",
-          ref: "Unit 12 · Measurements °C (tr. 142)"
+          prompt: "41. When was the challenge most difficult for Claire?",
+          options: [
+            "at the beginning of the year",
+            "during her holiday in Vietnam",
+            "in December"
+          ],
+          answer: 0,
+          explain: "Đoạn 3: 'The first two months were the hardest' = đầu năm (tháng 1–2).",
+          ref: "Reading P4 · Paragraph 3"
         },
         {
           id: "e1_r4_q4",
-          unit: 12,
-          trap: true,
-          prompt: "42. What do most astronomers predict about human travel to another solar system?",
+          unit: 8,
+          trap: false,
+          prompt: "42. What happened at the 'clothes swap' evening?",
           options: [
-            "It will happen within the next 30 years.",
-            "It won't happen in the near future.",
-            "It is already possible with today's fastest spacecraft."
+            "Claire sold her old jackets to her friends.",
+            "Friends exchanged clothes they no longer wanted without paying.",
+            "Claire taught her friends how to make new dresses."
           ],
           answer: 1,
-          explain: "Paraphrase 'don't think ... will': 'Most astronomers don't think humans will travel to another solar system anytime soon' = won't happen in the near future.",
-          ref: "Unit 12 · will / won't predictions (tr. 142–143)"
+          explain: "Đoạn 3: 'Everyone brought clothes they didn't wear any more and went home with something different for free'.",
+          ref: "Reading P4 · Paragraph 3"
         },
         {
           id: "e1_r4_q5",
-          unit: 12,
+          unit: 7,
           trap: false,
-          prompt: "43. According to paragraph 3, what does climate data from the last 30 years show?",
+          prompt: "43. What did Claire do with the money she saved?",
           options: [
-            "Sea levels are falling rapidly.",
-            "Extreme heatwaves are becoming rarer.",
-            "Earth's climate is changing more quickly than before."
+            "She bought a bigger wardrobe.",
+            "She donated all of it to charity.",
+            "She used it to travel to Vietnam."
           ],
           answer: 2,
-          explain: "Đoạn 3: 'climate data from the last 30 years shows that our own planet is changing faster than before. Sea levels are rising, and extreme heatwaves are becoming more common'.",
-          ref: "Unit 8 & 12 · Changing situations"
+          explain: "Đoạn 4: 'saved over £900 — enough to pay for a three-week trip to Vietnam'.",
+          ref: "Reading P4 · Paragraph 4"
         },
         {
           id: "e1_r4_q6",
-          unit: 12,
+          unit: 9,
           trap: true,
-          prompt: "44. What does Dr. Vance mean by 'a backup home'?",
+          prompt: "44. What is Claire going to do about shopping this year?",
           options: [
-            "Another planet humans can move to if Earth is damaged",
-            "A museum about Earth's history",
-            "An underground shelter for astronauts"
+            "buy only a very small number of new items",
+            "never buy new clothes again",
+            "go back to shopping online every week"
           ],
           answer: 0,
-          explain: "Vế giải thích ngay sau dấu gạch ngang: 'there is nowhere else we can realistically move to'.",
-          ref: "Đọc Phần 4 · Vocabulary in context"
+          explain: "Đoạn 4: 'she has decided to buy no more than five items' = chỉ mua một số lượng rất ít.",
+          ref: "Reading P4 · Paragraph 4"
         },
         {
           id: "e1_r4_q7",
           unit: 12,
-          trap: true,
-          prompt: "45. What is the BEST main message of the passage?",
+          trap: false,
+          prompt: "45. What is the writer's main purpose in this text?",
           options: [
-            "Scientists should stop studying distant planets.",
-            "Space exploration is exciting, but protecting Earth must come first.",
-            "Gliese 581g will soon replace Earth."
+            "to advertise a cheap online clothes shop",
+            "to describe one woman's experience of changing her shopping habits",
+            "to explain how to travel cheaply around Manchester"
           ],
           answer: 1,
-          explain: "Bẫy suy diễn quá đà ở A (tác giả nói 'Studying distant planets is exciting'); thông điệp chính xác nhất là B.",
-          ref: "Đọc Phần 4 · Main idea"
+          explain: "Toàn bài kể lại trải nghiệm 1 năm thay đổi thói quen mua sắm quần áo của Claire và kết quả tích cực.",
+          ref: "Reading P4 · Writer's main purpose"
         }
       ]
     }
   ],
 
-  writingPart1Title: "Phần 1 (Viết câu — Dạng 1: Sentence Building · 5 câu × 0.2 = 1.0đ)",
-  writingPart1Rule: "Hoàn thành 5 câu dựa vào từ khóa cho sẵn (tự thêm từ / chia động từ). KHÔNG thay đổi trật tự của các từ đã cho!",
   writingPart1: [
     {
-      id: "e1_w1",
+      id: "e1_w1_q1",
       unit: 7,
-      kind: "Sentence Building (Giữ nguyên trật tự từ)",
-      cue: "Travelling / train / be / comfortable / than / go / bus.",
+      format: "transformation",
+      kind: "Rewrite (bắt đầu bằng từ cho sẵn)",
+      cue: "The hotel is more expensive than the hostel.  →  The hostel is ………\n(Rewrite the sentence so it means the same as the first one. Write the WHOLE sentence.)",
       accepted: [
-        "travelling by train is more comfortable than going by bus",
-        "traveling by train is more comfortable than going by bus"
+        "the hostel is cheaper than the hotel",
+        "the hostel is less expensive than the hotel",
+        "the hostel is not as expensive as the hotel",
+        "the hostel isn't as expensive as the hotel"
       ],
-      displayAnswer: "Travelling by train is more comfortable than going by bus.",
-      explain: "Unit 7: 'by train', chủ ngữ V-ing chia 'is', so sánh hơn tính từ dài 'more comfortable than', và 'going by bus' song song với 'Travelling'.",
-      ref: "Unit 7 · Comparative + Transport (tr. 82, 84)"
+      displayAnswer: "The hostel is cheaper than the hotel.",
+      explain: "Đảo ngược so sánh hơn: 'more expensive than' ↔ 'cheaper than' (hoặc 'less expensive than / not as expensive as').",
+      ref: "Writing P1 · Unit 7 (Comparatives)"
     },
     {
-      id: "e1_w2",
-      unit: 8,
-      kind: "Sentence Building (Giữ nguyên trật tự từ)",
-      cue: "My sister / wear / blue dress / and / carry / small bag / today.",
-      accepted: [
-        "my sister is wearing a blue dress and carrying a small bag today",
-        "my sister is wearing a blue dress and is carrying a small bag today"
-      ],
-      displayAnswer: "My sister is wearing a blue dress and carrying a small bag today.",
-      explain: "Unit 8: Dấu hiệu 'today' → Present Continuous ('is wearing ... and carrying'); nhớ thêm mạo từ 'a' trước danh từ đếm được số ít ('a blue dress', 'a small bag').",
-      ref: "Unit 8 · Present Continuous & Clothes (tr. 94–95)"
-    },
-    {
-      id: "e1_w3",
-      unit: 9,
-      kind: "Sentence Building (Giữ nguyên trật tự từ)",
-      cue: "She / call / the cinema / yesterday / book / two tickets / the comedy.",
-      accepted: [
-        "she called the cinema yesterday to book two tickets for the comedy",
-        "she called the cinema yesterday to book two tickets to the comedy"
-      ],
-      displayAnswer: "She called the cinema yesterday to book two tickets for the comedy.",
-      explain: "Unit 9: 'yesterday' → Past Simple ('called'); mục đích dùng Infinitive of purpose ('to book'); 'tickets for the comedy'.",
-      ref: "Unit 9 · Infinitive of purpose (tr. 108)"
-    },
-    {
-      id: "e1_w4",
+      id: "e1_w1_q2",
       unit: 10,
-      kind: "Sentence Building (Giữ nguyên trật tự từ)",
-      cue: "You / ever / forget / a friend's birthday / ?",
+      format: "transformation",
+      kind: "Rewrite (bắt đầu bằng từ cho sẵn)",
+      cue: "I started playing the guitar in 2021.  →  I have ………\n(Rewrite the sentence so it means the same as the first one. Write the WHOLE sentence.)",
       accepted: [
-        "have you ever forgotten a friend's birthday",
-        "have you ever forgotten a friends birthday"
+        "i have played the guitar since 2021",
+        "i've played the guitar since 2021",
+        "i have been playing the guitar since 2021"
       ],
-      displayAnswer: "Have you ever forgotten a friend's birthday?",
-      explain: "Unit 10: Hỏi trải nghiệm dùng Present Perfect 'Have you ever + V3?'; cột 3 của 'forget' là 'forgotten'.",
-      ref: "Unit 10 · Present Perfect & Irregular verbs (tr. 118, 182)"
+      displayAnswer: "I have played the guitar since 2021.",
+      explain: "'started + V-ing + in [năm]' chuyển sang Present Perfect: 'have + V3 + since [năm]' (chú ý 'in' đổi thành 'since').",
+      ref: "Writing P1 · Unit 10 (Present Perfect + since)"
     },
     {
-      id: "e1_w5",
-      unit: 12,
-      kind: "Sentence Building (Giữ nguyên trật tự từ)",
-      cue: "Amazon River / be / long / than / River Thames.",
+      id: "e1_w1_q3",
+      unit: 11,
+      format: "building",
+      kind: "Sentence Building (giữ nguyên trật tự từ)",
+      cue: "you / not have to / wear / a tie / but / you / should / wear / smart shoes\n(Write ONE complete sentence. Do not change the order of the words.)",
       accepted: [
-        "the amazon river is longer than the river thames"
+        "you don't have to wear a tie, but you should wear smart shoes",
+        "you do not have to wear a tie, but you should wear smart shoes",
+        "you don't have to wear a tie but you should wear smart shoes",
+        "you do not have to wear a tie but you should wear smart shoes"
       ],
-      displayAnswer: "The Amazon River is longer than the River Thames.",
-      explain: "Unit 7 & 12: Tên sông BẮT BUỘC có mạo từ 'The' trước cả hai con sông ('The Amazon River', 'the River Thames') + so sánh hơn 'longer than'.",
-      ref: "Unit 12 · Articles with rivers (tr. 145, 180)"
+      displayAnswer: "You don't have to wear a tie, but you should wear smart shoes.",
+      explain: "Chia 'not have to' với chủ ngữ 'you' → 'don't have to' + V nguyên mẫu; giữ nguyên thứ tự các từ cho sẵn.",
+      ref: "Writing P1 · Unit 11 (don't have to & should)"
+    },
+    {
+      id: "e1_w1_q4",
+      unit: 9,
+      format: "reordering",
+      kind: "Word Reordering (sắp xếp từ)",
+      cue: "going / is / she / to / next / visit / aunt / her / month\n(Put the words in the correct order to make a sentence.)",
+      accepted: [
+        "she is going to visit her aunt next month",
+        "next month she is going to visit her aunt"
+      ],
+      displayAnswer: "She is going to visit her aunt next month.",
+      explain: "Cấu trúc 'be going to + V': S (She) + is going to + V (visit) + O (her aunt) + thời gian (next month).",
+      ref: "Writing P1 · Unit 9 (be going to)"
+    },
+    {
+      id: "e1_w1_q5",
+      unit: 7,
+      format: "transformation",
+      kind: "Rewrite (dùng từ trong ngoặc)",
+      cue: "Nobody in the team runs faster than Huy.  (FASTEST)\n(Rewrite the sentence using the word in brackets. Keep the same meaning.)",
+      accepted: [
+        "huy is the fastest runner in the team",
+        "huy is the fastest in the team",
+        "huy is the fastest person in the team",
+        "huy is the fastest player in the team",
+        "huy runs the fastest in the team"
+      ],
+      displayAnswer: "Huy is the fastest runner in the team. (hoặc Huy is the fastest in the team.)",
+      explain: "'Nobody ... faster than X' = 'X is the fastest (runner) in...' — nhớ mạo từ 'the' trước so sánh nhất!",
+      ref: "Writing P1 · Unit 7 (Superlatives)"
     }
-  ]
+  ],
+
+  writingPart2: {
+    id: "e1_w2_club",
+    title: "Q51 · Email về một CLB mới tham gia (chuẩn Đề 1 của cô)",
+    instruction:
+      "You joined a club (for example a photography, running or English club) two months ago. Write an email to your friend Alex of at least 50 words.\n" +
+      "In your email:\n" +
+      "– say which club you joined and one thing you have learned there\n" +
+      "– say one thing members have to or don't have to do\n" +
+      "– compare the club with another hobby or activity\n" +
+      "– say what you are going to do in the club next month\n\n" +
+      "Start with Hi / Hello / Dear Alex, and finish with Best wishes / See you soon / Love … Write full sentences with full stops.",
+    rubric: [
+      { id: "len", label: "Đạt tối thiểu 50 từ (khuyên viết 65–85 từ)", check: (t, wc) => wc >= 50 },
+      { id: "frame", label: "Đủ khung Email: Mở đầu (Hi/Hello/Dear) & Kết (Best wishes/See you soon/Love)", check: (t) => /\b(hi|hello|dear)\b/i.test(t) && /\b(best wishes|see you soon|love|best|regards)\b/i.test(t) },
+      { id: "perf", label: "Ý 1: Dùng Present Perfect nêu điều đã học (have learned / learnt / made / improved)", check: (t) => /\b(have|'ve)\s+(learned|learnt|made|improved|taken|practised|practiced|met|tried|done)\b/i.test(t) },
+      { id: "modal", label: "Ý 2: Dùng have to / don't have to / can't / should về quy định CLB", check: (t) => /\b(have to|don't have to|do not have to|can't|should)\b/i.test(t) },
+      { id: "comp_plan", label: "Ý 3 & 4: Có so sánh (-er/more/better) VÀ dự định tháng tới (going to)", check: (t) => /\b(more|better|cheaper|funnier|easier|healthier|exciting|interesting|faster|than)\b/i.test(t) && /\bgoing to\b/i.test(t) }
+    ],
+    sample:
+      "Hi Alex,\n\nI joined a university photography club two months ago, and I really love it! I have learned how to take much clearer portraits in natural light. Members don't have to own an expensive camera, because we can use our phones, but we have to share two photos every Friday. For me, photography is more relaxing and more creative than playing computer games. Next month, we are going to take a weekend trip to Hoi An to photograph the lanterns.\n\nSee you soon,\nTriet",
+    sampleNotes:
+      "84 từ · Khớp trọn 4 gạch đầu dòng & khung Email của cô: 'Hi Alex,' / 'See you soon,' + Present Perfect ('have learned'), 'don't have to / have to', so sánh hơn ('more relaxing and more creative than'), và tương lai 'are going to take'.",
+    template: [
+      "Mở đầu: Hi Alex,",
+      "Ý 1 (Present Perfect): I joined a(n) [tên CLB] club two months ago. I have learned how to [điều đã học].",
+      "Ý 2 (Modals): Members don't have to [không bắt buộc], but they have to [quy định bắt buộc].",
+      "Ý 3 (So sánh): This club is much [more interesting / healthier] than [sở thích khác].",
+      "Ý 4 (Going to) + Kết: Next month, we are going to [hoạt động tháng tới]. See you soon, [Tên]."
+    ],
+    keyVocab: ["joined ... two months ago", "have learned", "don't have to / have to", "more ... than", "are going to"]
+  }
 };

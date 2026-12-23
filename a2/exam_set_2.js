@@ -1,223 +1,241 @@
 /* ==========================================================================
-   UDN Tiếng Anh A2.2 — ĐỀ SỐ 2 (Chuẩn Ma Trận 65 phút · 10 điểm)
-   Chủ điểm trọng tâm: Du lịch, Chuyến đi, Thời trang & Ngoại hình
-   Nghe P3: Dạng NỐI NHÂN VẬT & THÔNG TIN (Matching) · Viết P1: Sắp xếp từ (Word Reordering)
+   UDN Tiếng Anh A2.2 — ĐỀ SỐ 2 (Chuẩn Đề 1 Cô Giáo · Viết P1 Trắc Nghiệm A/B/C)
+   - Listening (15 câu · 1.5đ): P1 5 MCQ · P2 5 Note Gap (1 word/number) · P3 5 True/False
+   - Vocab & Grammar (12 câu · 2.4đ): Q16–27 (A/B/C, Unit 7–12)
+   - Reading (18 câu · 3.6đ): P2 5 Note Gap (Tin nhắn + Lịch chiếu/show) · P3 6 True/False · P4 7 MCQ
+   - Writing (2.5đ): P1 Q46–50 Trắc nghiệm viết câu A/B/C (1.0đ) · P2 Q51 Email >= 50 từ (1.5đ)
    ========================================================================== */
 
 window.A2_EXAM_2 = {
   id: "exam2",
-  shortLabel: "Đề 2 · Matching & Reordering",
-  title: "Đề Thi Thử Số 2 — Du Lịch, Thời Trang & Ngoại Hình (Nghe Matching · Sắp xếp từ)",
-  subtitle: "Nghe P3: Nối 5 nhân vật với thông tin (Matching) · Viết P1: Sắp xếp lại các từ đúng trật tự (Word Reordering)",
+  shortLabel: "Đề 2 · Viết MCQ",
+  title: "Đề Thi Thử Số 2 — Format Trắc Nghiệm Viết Câu (Chuẩn Đề 1 Cô Giáo)",
+  subtitle: "Nghe 3 phần MP3 giọng Anh-Anh/Mỹ · TV-NP 12 câu · Đọc 3 bài chuẩn đề cô · Viết P1 trắc nghiệm A/B/C + Email Q51",
+  writingPart1Type: "mcq",
+  writingPart1Title: "WRITING · Part 1 · Questions 46–50 (5 × 0.2 = 1.0 điểm · Trắc nghiệm A/B/C)",
+  writingPart1Rule: "Q46, 47, 48 & 50: chọn câu đúng ngữ pháp VÀ cùng nghĩa. Q49: chọn câu ghép đúng từ các từ cho sẵn (giống Đề 1 của cô).",
   listening: [
     {
       id: "e2_L1",
-      title: "Phần 1: 5 thông báo / hội thoại riêng biệt (5 câu × 0.1 = 0.5đ · Trắc nghiệm A, B, C)",
-      rule: "NGHE HAI LẦN. Chú ý chi tiết về quần áo, ngoại hình, giá cả và kế hoạch chuyến đi.",
+      audioFile: "audio/e2_L1.mp3",
+      title: "LISTENING · Part 1 · Questions 1–5 (5 × 0.1 = 0.5đ · A, B, C)",
+      rule: "You will hear five short recordings. You will hear each recording TWICE. Choose the correct answer.",
       type: "mcq",
       script:
-        "Number 1. Shop assistant: Can I help you? Customer: Yes, I'm looking for a light cotton jacket for my trip to Da Lat. I liked the green one in the window, but it's too big. Do you have the navy blue one in medium? Shop assistant: Let me check... Yes, here is the medium navy blue jacket. Customer: Perfect, I'll take it! " +
-        "Number 2. Airport announcement: Passengers flying to Singapore on Flight VN627, please note that check-in desks 12 to 15 are now closed. Late passengers with carry-on bags only should go straight to Gate 9 before 10:20. " +
-        "Number 3. Mai: Have you seen our new tour guide, Tom? Huy: Is he the tall man with a short beard and sunglasses? Mai: No, that's the bus driver! Tom is shorter, he's got curly brown hair, and he's wearing a yellow T-shirt today. " +
-        "Number 4. Tourist: Excuse me, how much is a return ticket to Ba Na Hills by shuttle bus? Clerk: A single ticket is 120,000 dong, and a return ticket is 200,000 dong. Tourist: Great, that saves 40,000 dong! I'll buy one return ticket, please. " +
-        "Number 5. Friend 1: What are you going to do this Saturday evening? Friend 2: My brother wanted to watch a horror film, but I hate scary movies. We're going to the outdoor jazz concert by the Han River instead.",
+        "Question 1.\n" +
+        "Man: Good afternoon. I'd like two tickets for the Cham Museum, please.\n" +
+        "Cashier: Certainly, sir. Adult tickets are sixty thousand dong each, so that's one hundred and twenty thousand.\n" +
+        "Man: Oh, wait — my daughter is a university student. Here's her student card!\n" +
+        "Cashier: In that case, her ticket is half price — just thirty thousand. So your total is ninety thousand dong.\n\n" +
+        "Question 2.\n" +
+        "Man: Have you met our new English teacher yet, Hoa?\n" +
+        "Hoa: Yes! He came into the library this morning. I expected an older man with a beard, like Mr Brown, but he's quite young. He's got curly brown hair and wears round glasses.\n\n" +
+        "Question 3.\n" +
+        "Boy: Hey Mai, are you still going to the cinema with us on Sunday afternoon?\n" +
+        "Mai: I'm really sorry, Minh, I can't make it. I wanted to see that new comedy, and I don't have to study for any tests this weekend, but my cousins from Quang Ngai are visiting, so I'm going to stay home and cook lunch with my mum.\n\n" +
+        "Question 4.\n" +
+        "Woman: You're very sporty, David! Have you ever tried water sports in Vietnam?\n" +
+        "David: Well, I went snorkelling on Cham Island last summer and I've been kayaking on the Han River twice. I'd love to try surfing at My Khe Beach next month, because I've never done that before!\n\n" +
+        "Question 5.\n" +
+        "Announcement: Attention all university library users. You don't have to pay any fee to borrow books, and you can keep them for two weeks. Remember that you can't bring hot food into the reading rooms. All students have to scan their student card at the front gate when entering and leaving.",
       questions: [
         {
           id: "e2_l1_q1",
-          unit: 8,
+          unit: 7,
           trap: true,
-          prompt: "1. Which jacket does the customer finally buy?",
-          options: [
-            "A green jacket in large",
-            "A navy blue jacket in medium",
-            "A cotton jacket from the window"
-          ],
+          prompt: "1. How much does the man pay for the museum tickets?",
+          options: ["120,000 dong", "90,000 dong", "60,000 dong"],
           answer: 1,
-          explain: "Áo xanh lá ngoài cửa kính quá rộng; khách hỏi và mua 'the medium navy blue jacket'.",
-          ref: "Unit 8 · Clothes & shopping (tr. 94)"
+          explain: "Bẫy giảm giá sinh viên: ban đầu tính 120,000đ, nhưng con gái có thẻ sinh viên giảm nửa giá còn 30,000đ → tổng là 'ninety thousand dong' (90,000 dong).",
+          ref: "Listening P1 · Prices & Numbers"
         },
         {
           id: "e2_l1_q2",
-          unit: 11,
-          trap: false,
-          prompt: "2. Where should late passengers with carry-on bags go?",
-          options: ["Desk 12", "Desk 15", "Gate 9"],
-          answer: 2,
-          explain: "Quầy 12–15 đã đóng; hành khách trễ chỉ có hành lý xách tay đi thẳng tới 'Gate 9'.",
-          ref: "Unit 11 · Airport & carry-on bag (tr. 132)"
+          unit: 8,
+          trap: true,
+          prompt: "2. What does the new English teacher look like?",
+          options: [
+            "curly brown hair and glasses",
+            "short grey hair and a beard",
+            "curly brown hair and a beard"
+          ],
+          answer: 0,
+          explain: "Hoa chỉ tưởng thầy có râu giống Mr Brown; thực tế thầy còn trẻ: 'He's got curly brown hair and wears round glasses'.",
+          ref: "Listening P1 · Unit 8 (Appearance)"
         },
         {
           id: "e2_l1_q3",
-          unit: 8,
+          unit: 9,
           trap: true,
-          prompt: "3. What does Tom, the new tour guide, look like?",
+          prompt: "3. What is Mai going to do on Sunday?",
           options: [
-            "Tall with a short beard and sunglasses",
-            "Shorter with curly brown hair and a yellow T-shirt",
-            "Tall with straight hair and a uniform"
+            "go to the cinema",
+            "study for a test",
+            "stay at home and cook with her mum"
           ],
-          answer: 1,
-          explain: "Bẫy nhầm nhân vật: Người cao có râu và đeo kính râm là tài xế xe buýt; còn Tom thì 'shorter, he's got curly brown hair, and he's wearing a yellow T-shirt'.",
-          ref: "Unit 8 · Describing appearance (tr. 96–97)"
+          answer: 2,
+          explain: "Không đi xem phim ('can't make it'), không phải ôn thi ('don't have to study'), mà ở nhà nấu ăn vì anh chị họ đến chơi.",
+          ref: "Listening P1 · Unit 9 (be going to)"
         },
         {
           id: "e2_l1_q4",
-          unit: 11,
+          unit: 10,
           trap: true,
-          prompt: "4. How much does the tourist pay for the return ticket?",
-          options: ["120,000 dong", "200,000 dong", "240,000 dong"],
-          answer: 1,
-          explain: "Vé một chiều là 120,000đ, vé khứ hồi ('return ticket') là 200,000đ (tiết kiệm được 40,000đ).",
-          ref: "Unit 11 · single vs return ticket (tr. 132)"
+          prompt: "4. Which sport has David never tried?",
+          options: ["snorkelling", "kayaking", "surfing"],
+          answer: 2,
+          explain: "David đã lặn ống thở ('went snorkelling') và chèo kayak 2 lần ('been kayaking twice'), còn lướt sóng thì chưa từng thử ('try surfing ... never done that before').",
+          ref: "Listening P1 · Unit 10 (Present Perfect + never)"
         },
         {
           id: "e2_l1_q5",
-          unit: 9,
+          unit: 11,
           trap: true,
-          prompt: "5. What are they going to do on Saturday evening?",
+          prompt: "5. What do students have to do at the library?",
           options: [
-            "Watch a horror film at the cinema",
-            "Go to an outdoor jazz concert",
-            "Stay home and watch TV"
+            "pay a small fee to borrow books",
+            "scan their student card at the gate",
+            "return books after one week"
           ],
           answer: 1,
-          explain: "Người anh muốn xem phim kinh dị nhưng người nói ghét phim đáng sợ → chốt 'going to the outdoor jazz concert'.",
-          ref: "Unit 9 · Entertainment plans (tr. 106)"
+          explain: "Không phải trả phí ('don't have to pay'), được giữ 2 tuần; điều bắt buộc là: 'All students have to scan their student card at the front gate'.",
+          ref: "Listening P1 · Unit 11 (have to / don't have to)"
         }
       ]
     },
     {
       id: "e2_L2",
-      title: "Phần 2: Điền 5 chỗ trống vào biểu bảng (5 câu × 0.1 = 0.5đ · Gap-Fill)",
-      rule: "NGHE HAI LẦN. Điền KHÔNG QUÁ 3 TỪ và/hoặc 1 CON SỐ để hoàn thành thông tin lễ hội thời trang.",
+      audioFile: "audio/e2_L2.mp3",
+      title: "LISTENING · Part 2 · Questions 6–10 (5 × 0.1 = 0.5đ · Note Completion)",
+      rule: "Listen to a message from a cooking school. Write ONE WORD or A NUMBER for each answer.",
       type: "gap",
       script:
-        "Presenter: Hello everyone! Today I'm telling you about the Annual Street Fashion Festival in Hoi An. " +
-        "The festival takes place on Sunday, November 16th in the Central Square. " +
-        "Local designers will show colourful eco-friendly outfits made from bamboo silk and recycled cotton. " +
-        "Doors open at 5:30 p.m., and the main fashion parade starts at 6:15 p.m. " +
-        "If you want a front-row seat, you should book online for 85,000 dong, or you can stand along the street for free. " +
-        "After the parade, there will be a photography contest. The winner will receive a traditional tailor-made suit or dress. " +
-        "For more details, visit our website at hoianfashion dot vn.",
+        "Hello! You've reached Fresh Kitchen Cooking School. Here is the information about our popular Summer Cooking Course for beginners.\n" +
+        "We normally open classes on the seventh of June, but because of the holiday, this summer's course starts on the fourteenth of June.\n" +
+        "Classes run twice a week, on Monday and Thursday evenings, starting at six o'clock.\n" +
+        "Each lesson lasts ninety minutes, and you get to taste everything you cook at the end!\n" +
+        "The standard price is sixty pounds, but if you show a student card when you book, you only pay forty-five pounds — and all ingredients are included.\n" +
+        "Your teacher will be our head chef, Ms Turner. That's spelt T - U - R - N - E - R. Please call back between nine and five to reserve your place!",
       questions: [
         {
           id: "e2_l2_q1",
-          unit: 8,
-          trap: false,
-          prompt: "6. Festival date: Sunday, ________________",
-          accepted: ["november 16", "november 16th", "16 november", "16th november"],
-          displayAnswer: "November 16th (hoặc November 16)",
-          explain: "Nghe trực tiếp: 'on Sunday, November 16th'.",
-          ref: "Unit 8 · Festival event"
+          unit: 10,
+          trap: true,
+          prompt: "6. SUMMER COOKING COURSE — Starts on: ……… June (number only)",
+          accepted: ["14", "14th"],
+          displayAnswer: "14",
+          explain: "Bẫy ngày thường lệ (7th) vs mùa hè năm nay ('starts on the fourteenth of June' → 14).",
+          ref: "Listening P2 · Dates"
         },
         {
           id: "e2_l2_q2",
-          unit: 8,
+          unit: 7,
           trap: false,
-          prompt: "7. Location: the ________________",
-          accepted: ["central square", "square"],
-          displayAnswer: "Central Square",
-          explain: "'in the Central Square'.",
-          ref: "Unit 8 · Festival location"
+          prompt: "7. Classes are on Monday and ………",
+          accepted: ["thursday"],
+          displayAnswer: "Thursday",
+          explain: "Nghe trực tiếp: 'on Monday and Thursday evenings'.",
+          ref: "Listening P2 · Days of the week"
         },
         {
           id: "e2_l2_q3",
-          unit: 8,
-          trap: true,
-          prompt: "8. Time the main fashion parade starts: ________________",
-          accepted: ["6:15 p.m.", "6:15 pm", "6:15", "6.15 pm", "6.15 p.m."],
-          displayAnswer: "6:15 p.m.",
-          explain: "Bẫy 2 mốc giờ: 5:30 p.m. là giờ mở cửa ('Doors open'), còn màn diễu hành chính bắt đầu lúc '6:15 p.m.'.",
-          ref: "Unit 8 & 9 · Event timings"
+          unit: 7,
+          trap: false,
+          prompt: "8. Each lesson lasts: ……… minutes (number only)",
+          accepted: ["90", "ninety"],
+          displayAnswer: "90",
+          explain: "Nghe trực tiếp: 'Each lesson lasts ninety minutes'.",
+          ref: "Listening P2 · Duration"
         },
         {
           id: "e2_l2_q4",
           unit: 7,
           trap: true,
-          prompt: "9. Price for a front-row seat: ________________",
-          accepted: ["85,000 dong", "85000 dong", "85,000 vnd", "85000", "85,000"],
-          displayAnswer: "85,000 dong",
-          explain: "'book online for 85,000 dong' (đứng dọc phố mới miễn phí).",
-          ref: "Unit 7 · Prices"
+          prompt: "9. Price for students: £ ……… (number only)",
+          accepted: ["45", "£45"],
+          displayAnswer: "45",
+          explain: "£60 là giá thường; giá sinh viên chỉ còn 'forty-five pounds' (45).",
+          ref: "Listening P2 · Discounts"
         },
         {
           id: "e2_l2_q5",
-          unit: 8,
+          unit: 10,
           trap: false,
-          prompt: "10. Activity after the parade: a ________________",
-          accepted: ["photography contest", "photo contest"],
-          displayAnswer: "photography contest",
-          explain: "'After the parade, there will be a photography contest'.",
-          ref: "Unit 8 · Photos & festivals (tr. 100, 103)"
+          prompt: "10. Chef's surname: Ms ………",
+          accepted: ["turner"],
+          displayAnswer: "Turner",
+          explain: "Đánh vần từng chữ cái: T-U-R-N-E-R → Turner.",
+          ref: "Listening P2 · Spelling names"
         }
       ]
     },
     {
       id: "e2_L3",
-      title: "Phần 3: Nối nhân vật và hoạt động du lịch (5 câu × 0.1 = 0.5đ · Matching)",
-      rule: "NGHE HAI LẦN. Nối mỗi nhân vật (11–15) với hoạt động / sở thích đúng (A–G). Có 2 phương án thừa!",
-      type: "matching",
-      matchOptions: [
-        { code: "A", label: "Going snorkelling to see colourful fish" },
-        { code: "B", label: "Visiting historical museums and ancient temples" },
-        { code: "C", label: "Buying handmade souvenirs at the night market" },
-        { code: "D", label: "Cycling along quiet country roads" },
-        { code: "E", label: "Trying local street food and seafood noodles" },
-        { code: "F", label: "Taking landscape photos at sunrise" },
-        { code: "G", label: "Renting a car to drive across the mountains" }
-      ],
+      audioFile: "audio/e2_L3.mp3",
+      title: "LISTENING · Part 3 · Questions 11–15 (5 × 0.1 = 0.5đ · True / False)",
+      rule: "Listen to Ben and Thao talking about her holiday on Phu Quoc Island. Are the sentences True or False?",
+      type: "tf",
       script:
-        "Guide: Before we plan our three-day group holiday, let's hear what each of you enjoys most on a trip! " +
-        "Lan: I'm not really into museums because I walk enough at work. My favourite thing is tasting street food — I can't wait to try local seafood noodles! " +
-        "Nam: For me, the best part of travelling is waking up early with my camera to take landscape photos at sunrise. " +
-        "Hoa: I've never been good at photography, and I don't like crowded markets. I love riding a bicycle slowly along quiet country roads to enjoy the fresh air. " +
-        "Duc: I'm really interested in history, so I always want to visit ancient temples and old museums to learn about local culture. " +
-        "Vy: My family loves gifts from every city I visit, so I always spend my last evening buying handmade souvenirs at the night market!",
+        "Ben: Hey Thao! I heard you just came back from Phu Quoc Island. How was the weather?\n" +
+        "Thao: Well, it's September, so I expected heavy rain all day! Actually, it was much sunnier than I thought — we only had one short shower on the last afternoon.\n" +
+        "Ben: Lucky you! Did you take the ferry from the mainland?\n" +
+        "Thao: No, my parents didn't want to spend hours on a bus and a boat, so we flew straight from Da Nang. The flight took under two hours and was super comfortable.\n" +
+        "Ben: What was the best part of the trip?\n" +
+        "Thao: Definitely the night market! We tried grilled squid and fresh sea urchin. Everything tasted amazing, though the prices were a bit higher than in Da Nang.\n" +
+        "Ben: Did you go diving to see the coral reefs?\n" +
+        "Thao: My brother did, and he loved it, but I've never tried diving — I'm a little nervous underwater! So I stayed on the boat and took photos instead.\n" +
+        "Ben: Would you like to go back one day?\n" +
+        "Thao: Yes! Next time I want to visit in February during the dry season, when the sea is even clearer.",
       questions: [
         {
           id: "e2_l3_q1",
-          unit: 11,
+          unit: 12,
           trap: true,
-          prompt: "11. Lan",
-          answerCode: "E",
-          explain: "Lan không thích bảo tàng ('not really into museums'); cô thích nhất là 'tasting street food — local seafood noodles' → E.",
-          ref: "Unit 11 · Holiday preferences"
+          prompt: "11. The weather on Phu Quoc Island was sunnier than Thao expected.",
+          options: ["True", "False"],
+          answer: 0,
+          explain: "True — Thảo tưởng sẽ mưa cả ngày nhưng thực tế 'it was much sunnier than I thought'.",
+          ref: "Listening P3 · Weather & Comparatives"
         },
         {
           id: "e2_l3_q2",
-          unit: 9,
-          trap: false,
-          prompt: "12. Nam",
-          answerCode: "F",
-          explain: "Nam thích dậy sớm mang máy ảnh để 'take landscape photos at sunrise' → F.",
-          ref: "Unit 8 & 9 · Landscape photography"
+          unit: 7,
+          trap: true,
+          prompt: "12. Thao and her parents travelled to the island by ferry.",
+          options: ["True", "False"],
+          answer: 1,
+          explain: "False — Họ không đi phà/xe buýt mà bay thẳng từ Đà Nẵng ('we flew straight from Da Nang').",
+          ref: "Listening P3 · Unit 7 (Transport)"
         },
         {
           id: "e2_l3_q3",
           unit: 7,
           trap: true,
-          prompt: "13. Hoa",
-          answerCode: "D",
-          explain: "Hoa loại trừ chụp ảnh và chợ đông; cô thích 'riding a bicycle slowly along quiet country roads' → D.",
-          ref: "Unit 7 · Cycling journeys"
+          prompt: "13. Food at the night market was cheaper than in Da Nang.",
+          options: ["True", "False"],
+          answer: 1,
+          explain: "False — Thảo nói giá đắt hơn một chút so với Đà Nẵng ('the prices were a bit higher than in Da Nang').",
+          ref: "Listening P3 · Comparatives"
         },
         {
           id: "e2_l3_q4",
-          unit: 11,
-          trap: false,
-          prompt: "14. Duc",
-          answerCode: "B",
-          explain: "Duc mê lịch sử và luôn muốn 'visit ancient temples and old museums' → B.",
-          ref: "Unit 11 · Sightseeing"
+          unit: 10,
+          trap: true,
+          prompt: "14. Thao went diving to see the coral reefs.",
+          options: ["True", "False"],
+          answer: 1,
+          explain: "False — Bẫy người khác làm: anh/em trai mới đi lặn ('My brother did'), còn Thảo chưa bao giờ lặn ('I've never tried diving') và chỉ ngồi trên thuyền.",
+          ref: "Listening P3 · Unit 10 (Present Perfect)"
         },
         {
           id: "e2_l3_q5",
-          unit: 11,
+          unit: 12,
           trap: false,
-          prompt: "15. Vy",
-          answerCode: "C",
-          explain: "Vy dành buổi tối cuối cùng 'buying handmade souvenirs at the night market' → C.",
-          ref: "Unit 11 · Souvenirs (tr. 132)"
+          prompt: "15. Thao hopes to visit Phu Quoc again in a different season.",
+          options: ["True", "False"],
+          answer: 0,
+          explain: "True — 'Next time I want to visit in February during the dry season'.",
+          ref: "Listening P3 · Future wishes & Seasons"
         }
       ]
     }
@@ -225,443 +243,504 @@ window.A2_EXAM_2 = {
 
   grammar: [
     {
-      id: "e2_g1",
-      unit: 7,
-      trap: true,
-      prompt: "16. To ______ time during morning traffic, my uncle always ______ the metro to work.",
-      options: ["save / takes", "spend / goes by", "save / takes by"],
-      answer: 0,
-      explain: "Collocation chuẩn Unit 7: 'save time' (tiết kiệm thời gian) + 'take the metro' (KHÔNG dùng 'take by' hay 'go by the metro').",
-      ref: "Unit 7 · Time & transport collocations (tr. 84, 86)"
-    },
-    {
-      id: "e2_g2",
-      unit: 7,
-      trap: false,
-      prompt: "17. July is usually ______ month of the year in Central Vietnam.",
-      options: ["the hotest", "the hottest", "the most hot"],
-      answer: 1,
-      explain: "Tính từ 1 âm tiết dạng phụ âm–nguyên âm–phụ âm ('hot') phải gấp đôi phụ âm cuối trước khi thêm '-est' → 'the hottest'.",
-      ref: "Unit 7 · Superlative spelling (tr. 170)"
-    },
-    {
-      id: "e2_g3",
-      unit: 8,
-      trap: true,
-      prompt: "18. Look at that photo! Who is the woman standing ______ the left with the red scarf?",
-      options: ["in", "on", "at"],
-      answer: 1,
-      explain: "Cụm cố định miêu tả ảnh Unit 8: 'on the left / on the right', 'in the middle', 'at the front / at the back'.",
-      ref: "Unit 8 · Talking about photos (tr. 100)"
-    },
-    {
-      id: "e2_g4",
-      unit: 8,
-      trap: true,
-      prompt: "19. He ______ tall, and he ______ short curly hair and green eyes.",
-      options: ["'s / 's got", "'s got / 's", "has / is got"],
-      answer: 0,
-      explain: "Phân biệt rút gọn `'s`: 'He's tall' (`'s = is` + tính từ) vs 'he's got short curly hair' (`'s = has` + got + danh từ).",
-      ref: "Unit 8 · be vs have got (tr. 96, 173)"
-    },
-    {
-      id: "e2_g5",
-      unit: 8,
-      trap: false,
-      prompt: "20. In the festival parade, dancers wear bright accessories ______ gold masks, gloves and colourful scarves.",
-      options: ["similar", "like", "same"],
-      answer: 1,
-      explain: "Word focus 'like' mang nghĩa 'such as / for example' (ví dụ như) trước một danh sách ví dụ.",
-      ref: "Unit 8 · Word focus: like (tr. 98)"
-    },
-    {
-      id: "e2_g6",
-      unit: 9,
-      trap: true,
-      prompt: "21. I usually ______ documentaries on TV at home, but tonight I'm going to ______ a new thriller at the cinema.",
-      options: ["watch / see", "see / watch", "look / watch"],
-      answer: 0,
-      explain: "Unit 9 phân biệt: 'watch TV/films at home' (xem tại nhà) vs 'see a film at the cinema' (đi xem rạp như 1 sự kiện).",
-      ref: "Unit 9 · see vs watch (tr. 106)"
-    },
-    {
-      id: "e2_g7",
-      unit: 9,
-      trap: true,
-      prompt: "22. Which sentence is the MOST natural way to express a plan to visit the night market tonight?",
-      options: [
-        "We are going to go to the night market tonight.",
-        "We are going to the night market tonight.",
-        "We go to the night market tonight."
-      ],
-      answer: 1,
-      explain: "Sách tr. 174 nhấn mạnh tránh lặp 'going to go to' → rút gọn thành Present Continuous 'are going to + địa điểm'.",
-      ref: "Unit 9 · avoiding 'going to go' (tr. 174)"
-    },
-    {
-      id: "e2_g8",
+      id: "e2_g_q1",
       unit: 10,
       trap: true,
-      prompt: "23. My alarm rang at 6:00 a.m., so I ______ immediately, but I didn't ______ until 6:20!",
-      options: ["got up / wake up", "woke up / get up", "gave up / wake up"],
+      prompt: "16. He ______ to Korea in 2021, and he ______ there three times since then.",
+      options: ["went / went", "went / has been", "has gone / went"],
       answer: 1,
-      explain: "Bẫy phrasal verbs với 'up': 'wake up' = tỉnh giấc/mở mắt, 'get up' = rời khỏi giường.",
-      ref: "Unit 10 · Phrasal verbs with up (tr. 122)"
+      explain: "'in 2021' (mốc quá khứ đóng) → Past Simple ('went'); 'three times since then' (từ đó tới nay) → Present Perfect ('has been').",
+      ref: "Unit 10 · Past Simple vs Present Perfect"
     },
     {
-      id: "e2_g9",
-      unit: 11,
+      id: "e2_g_q2",
+      unit: 9,
       trap: true,
-      prompt: "24. How about ______ a boat tour to the Cham Islands tomorrow morning?",
-      options: ["take", "to take", "taking"],
-      answer: 2,
-      explain: "Cấu trúc gợi ý Unit 11: 'How about + V-ing?' (taking), khác với 'Why don't you + V-bare?' và 'You should + V-bare'.",
-      ref: "Unit 11 · Making suggestions (tr. 136)"
-    },
-    {
-      id: "e2_g10",
-      unit: 11,
-      trap: true,
-      prompt: "25. In this museum, admission is free on Sundays, so visitors ______ buy a ticket.",
-      options: ["can't", "don't have to", "shouldn't"],
-      answer: 1,
-      explain: "Vào cửa miễn phí → không cần thiết phải mua vé = 'don't have to' (KHÔNG phải bị cấm 'can't').",
-      ref: "Unit 11 · don't have to vs can't (tr. 130, 178)"
-    },
-    {
-      id: "e2_g11",
-      unit: 11,
-      trap: false,
-      prompt: "26. You should book your hotel room ______ during the summer holiday season.",
-      options: ["in advance", "on advance", "by advance"],
+      prompt: "17. Those freshly baked cookies smell ______. Can I try one?",
+      options: ["delicious", "deliciously", "like delicious"],
       answer: 0,
-      explain: "Collocation du lịch Unit 11: 'book in advance' = đặt trước.",
-      ref: "Unit 11 · Tourism vocabulary (tr. 132)"
+      explain: "Sense verb 'smell' + TÍNH TỪ ('smell delicious'). Chỉ dùng 'smell like' trước DANH TỪ.",
+      ref: "Unit 9 · Sense verbs + Adj"
     },
     {
-      id: "e2_g12",
+      id: "e2_g_q3",
+      unit: 12,
+      trap: false,
+      prompt: "18. Look at those black clouds and the strong wind! It ______ soon.",
+      options: ["rains", "will to rain", "'s going to rain"],
+      answer: 2,
+      explain: "Dự đoán có bằng chứng nhìn thấy ngay trước mắt (mây đen + gió lớn) → dùng 'be going to'.",
+      ref: "Unit 9 & 12 · be going to for predictions"
+    },
+    {
+      id: "e2_g_q4",
+      unit: 7,
+      trap: false,
+      prompt: "19. This is ______ café on the street, and it's also ______ than the big chains.",
+      options: [
+        "the friendliest / quieter",
+        "the friendliest / more quieter",
+        "the friendlier / quieter"
+      ],
+      answer: 0,
+      explain: "So sánh nhất của 'friendly' là 'the friendliest'; so sánh hơn của 'quiet' là 'quieter' (không ghép 'more quieter').",
+      ref: "Unit 7–8 · Comparatives & Superlatives"
+    },
+    {
+      id: "e2_g_q5",
+      unit: 11,
+      trap: true,
+      prompt: "20. Visitors ______ pay to enter the park, but they ______ put their rubbish in the bins.",
+      options: [
+        "don't have to / have to",
+        "mustn't / have to",
+        "don't have to / don't have to"
+      ],
+      answer: 0,
+      explain: "Không bắt buộc trả tiền ('don't have to pay'), nhưng bắt buộc bỏ rác vào thùng ('have to put').",
+      ref: "Unit 11 · don't have to vs have to"
+    },
+    {
+      id: "e2_g_q6",
+      unit: 11,
+      trap: true,
+      prompt: "21. Nobody ______ the strange noise outside, so everyone kept sleeping.",
+      options: ["didn't hear", "don't hear", "heard"],
+      answer: 2,
+      explain: "Bẫy phủ định kép: 'Nobody' tự nó đã mang nghĩa phủ định nên động từ theo sau PHẢI chia khẳng định ('Nobody heard').",
+      ref: "Unit 11 · Indefinite pronouns (Nobody + V+)"
+    },
+    {
+      id: "e2_g_q7",
+      unit: 11,
+      trap: true,
+      prompt: "22. Could you ______ me your charger for ten minutes? My battery is almost dead.",
+      options: ["borrow", "lend", "take"],
+      answer: 1,
+      explain: "'lend + người + vật' = cho ai mượn cái gì (khác 'borrow + vật + from + người' = mượn từ ai).",
+      ref: "Unit 11 · lend vs borrow"
+    },
+    {
+      id: "e2_g_q8",
       unit: 12,
       trap: true,
-      prompt: "27. ______ Mount Fansipan is the highest mountain in Vietnam, and it is located in ______ north of the country.",
-      options: ["The / the", "- / the", "- / -"],
+      prompt: "23. Which sentence is correct?",
+      options: [
+        "They sailed down Amazon River and visited the Lake Victoria.",
+        "They sailed down the Amazon River and visited Lake Victoria.",
+        "They sailed down the Amazon River and visited the Lake Victoria."
+      ],
       answer: 1,
-      explain: "Đỉnh núi đơn lẻ ('Mount Fansipan') KHÔNG dùng 'the'; phương hướng trong một quốc gia ('the north of...') BẮT BUỘC dùng 'the'.",
-      ref: "Unit 12 · Articles (tr. 145, 180–181)"
+      explain: "Tên sông BẮT BUỘC có 'the' ('the Amazon River'); tên hồ đơn KHÔNG có 'the' ('Lake Victoria').",
+      ref: "Unit 12 · Geography & Articles"
+    },
+    {
+      id: "e2_g_q9",
+      unit: 12,
+      trap: true,
+      prompt: "24. I don't think it ______ cold tonight, so you ______ bring a heavy jacket.",
+      options: [
+        "will be / have to",
+        "won't be / don't have to",
+        "will be / don't have to"
+      ],
+      answer: 2,
+      explain: "'I don't think it will be cold' (không lặp 'won't') + hệ quả 'so you don't have to bring a heavy jacket'.",
+      ref: "Unit 12 · I don't think + will"
+    },
+    {
+      id: "e2_g_q10",
+      unit: 7,
+      trap: false,
+      prompt: "25. \"How ______ does the flight to Bangkok take?\" \"About an hour and a half.\"",
+      options: ["much", "long", "far"],
+      answer: 1,
+      explain: "Hỏi thời lượng chuyến đi dùng 'How long does ... take?'.",
+      ref: "Unit 7 · Travel questions"
+    },
+    {
+      id: "e2_g_q11",
+      unit: 10,
+      trap: false,
+      prompt: "26. Trang has known her best friend ______ primary school, and they've studied together ______ eight years.",
+      options: ["for / since", "since / for", "since / since"],
+      answer: 1,
+      explain: "'since + mốc thời gian' ('since primary school'), 'for + khoảng thời gian' ('for eight years').",
+      ref: "Unit 10 · since vs for"
+    },
+    {
+      id: "e2_g_q12",
+      unit: 10,
+      trap: true,
+      prompt: "27. We ______ booked our hotel room ______, so we don't need to worry.",
+      options: ["have / already", "already / yet", "have / yet"],
+      answer: 0,
+      explain: "Câu khẳng định nói việc đã xong rồi dùng 'have ... already' (tuyệt đối không dùng 'yet' trong câu khẳng định).",
+      ref: "Unit 10 · already vs yet"
     }
   ],
 
   reading: [
     {
       id: "e2_R2",
-      title: "Phần 2 (Đọc hiểu): Điền biểu mẫu dạng ghi chú (5 câu × 0.2 = 1.0đ · Gap-Fill)",
-      rule: "Đọc email đặt phòng khách sạn dưới đây và điền KHÔNG QUÁ 3 TỪ và/hoặc 1 CON SỐ vào 5 chỗ trống.",
+      title: "READING · Part 2 · Questions 28–32 (5 × 0.2 = 1.0đ · Message & Timetable)",
+      rule: "Read Nam's message and the Ocean World timetable. Complete Trang's notes. Write ONE or TWO WORDS or A NUMBER for each answer.",
       type: "gap",
-      passageTitle: "EMAIL — HOTEL BOOKING CONFIRMATION",
+      passageTitle: "Nam's message & Ocean World Park Timetable",
       paragraphs: [
-        "Dear Ms. Tran, Thank you for choosing Seaside Boutique Hotel in Nha Trang! Your reservation is confirmed for three nights, checking in on Friday, July 10th and checking out on Monday, July 13th.",
-        "You have booked one double room with a sea view on the fourth floor. The total cost is 2,400,000 VND, which includes a free buffet breakfast from 6:30 a.m. to 9:30 a.m. in the rooftop restaurant.",
-        "Please remember that check-in starts at 2:00 p.m., and you have to show your passport or national ID card at reception. Guests can borrow free bicycles from the lobby to explore the beach road, but smoking is not allowed anywhere inside the rooms. If you need an airport taxi, call us at 0258-388-9021."
+        "Hi Trang,\nLet's go to Ocean World Park on Saturday afternoon! I don't want to watch the shark feeding — sharks scare me a bit! I know you love sea lions, but I've already seen Sea Lion Fun last month. I finish my English class at 1.30, and the bus to the park takes twenty minutes, so let's catch the first show after I arrive. We're both university students, so bring your student card. You buy both tickets at the gate, and I'll pay for our drinks!\nNam",
+        "OCEAN WORLD PARK · SATURDAY SHOWS\n1.30 p.m. Sea Lion Fun (sea lions) · 1.45 p.m. Shark Tank (sharks) · 2.15 p.m. Blue Dolphins (dolphins) · 2.30 p.m. Penguin Parade (penguins) · 4.00 p.m. Blue Dolphins (dolphins)\nTickets: adults 110,000 dong · students 85,000 dong"
       ],
       questions: [
         {
           id: "e2_r2_q1",
-          unit: 11,
-          trap: false,
-          prompt: "28. Length of stay: ________________",
-          accepted: ["three nights", "3 nights"],
-          displayAnswer: "three nights (hoặc 3 nights)",
-          explain: "Đoạn 1: 'confirmed for three nights'.",
-          ref: "Đọc Phần 2 · Biểu mẫu đặt phòng"
+          unit: 9,
+          trap: true,
+          prompt: "28. Show: Blue ………",
+          accepted: ["dolphins", "blue dolphins"],
+          displayAnswer: "Dolphins",
+          explain: "Không xem Shark Tank, đã xem Sea Lion Fun; Nam tới lúc 1.50 p.m. → suất đầu tiên sau 1.50 là '2.15 p.m. Blue Dolphins'.",
+          ref: "Reading P2 · Elimination & Time matching"
         },
         {
           id: "e2_r2_q2",
-          unit: 11,
+          unit: 7,
           trap: true,
-          prompt: "29. Check-out date: Monday, ________________",
-          accepted: ["july 13", "july 13th", "13 july", "13th july"],
-          displayAnswer: "July 13th (hoặc July 13)",
-          explain: "Bẫy check-in (July 10th) vs check-out ('checking out on Monday, July 13th').",
-          ref: "Đọc Phần 2 · Dates"
+          prompt: "29. The show starts at: ……… p.m. (e.g. 9.45)",
+          accepted: ["2.15", "2:15"],
+          displayAnswer: "2.15",
+          explain: "Suất 'Blue Dolphins' đầu tiên sau khi Nam đến lúc 1.50 là 2.15 p.m. (không phải 4.00 p.m.).",
+          ref: "Reading P2 · Timetable scanning"
         },
         {
           id: "e2_r2_q3",
-          unit: 11,
-          trap: false,
-          prompt: "30. Free meal included: ________________ (6:30–9:30 a.m.)",
-          accepted: ["buffet breakfast", "breakfast", "a buffet breakfast"],
-          displayAnswer: "buffet breakfast (hoặc breakfast)",
-          explain: "Đoạn 2: 'includes a free buffet breakfast from 6:30 a.m. to 9:30 a.m.'.",
-          ref: "Unit 11 · Hotel services"
+          unit: 7,
+          trap: true,
+          prompt: "30. I pay for the tickets: ……… dong (numbers only, no dots or commas)",
+          accepted: ["170000", "170,000", "170.000"],
+          displayAnswer: "170000",
+          explain: "Cả hai đều là sinh viên (85,000đ × 2 vé = 170000 dong).",
+          ref: "Reading P2 · Student ticket calculation"
         },
         {
           id: "e2_r2_q4",
-          unit: 11,
+          unit: 9,
           trap: false,
-          prompt: "31. Document required at reception: passport or ________________",
-          accepted: ["national id card", "id card", "national id"],
-          displayAnswer: "national ID card",
-          explain: "Đoạn 3: 'you have to show your passport or national ID card at reception'.",
-          ref: "Unit 11 · have to"
+          prompt: "31. Nam is going to buy the ………",
+          accepted: ["drinks"],
+          displayAnswer: "drinks",
+          explain: "Cuối tin nhắn: 'and I'll pay for our drinks!'.",
+          ref: "Reading P2 · Detail scanning"
         },
         {
           id: "e2_r2_q5",
           unit: 7,
-          trap: false,
-          prompt: "32. Free transport guests can borrow: ________________",
-          accepted: ["bicycles", "bikes", "free bicycles"],
-          displayAnswer: "bicycles",
-          explain: "Đoạn 3: 'Guests can borrow free bicycles from the lobby'.",
-          ref: "Unit 7 · borrow & transport"
+          trap: true,
+          prompt: "32. Nam gets to the park at about: ……… p.m. (e.g. 9.45)",
+          accepted: ["1.50", "1:50"],
+          displayAnswer: "1.50",
+          explain: "Lớp tiếng Anh xong lúc 1.30 + đi xe buýt 20 phút = 1.50 p.m.",
+          ref: "Reading P2 · Time calculation"
         }
       ]
     },
     {
       id: "e2_R3",
-      title: "Phần 3 (Đọc hiểu): Đọc đoạn văn 150–200 từ (6 câu × 0.2 = 1.2đ · True / False)",
-      rule: "Đọc bài viết về xu hướng thời trang bền vững (~170 từ) và chọn True (Đúng) hoặc False (Sai).",
+      title: "READING · Part 3 · Questions 33–38 (6 × 0.2 = 1.2đ · True / False)",
+      rule: "Read the text (185 words). Are the sentences True or False?",
       type: "tf",
-      passageTitle: "WHY YOUNG PEOPLE ARE CHOOSING SECOND-HAND FASHION",
+      passageTitle: "From Office Worker to Baker",
       paragraphs: [
-        "Ten years ago, most teenagers preferred buying brand-new clothes from big shopping centres. Today, however, second-hand fashion is becoming much more popular among university students around the world. Vintage shops, weekend markets and online apps now make it easy to find unique jackets, jeans, coats and dresses at half the usual price.",
-        "There are two main reasons for this exciting change. First, second-hand clothes help students save money while still creating an original personal style. Instead of wearing the exact same T-shirt as everyone else, young shoppers enjoy mixing old retro items with modern trainers, belts or colourful scarves.",
-        "Second, young shoppers care deeply about protecting the environment. Producing one new pair of cotton jeans uses thousands of litres of water and creates harmful factory waste. By buying pre-loved clothes or swapping clean outfits with friends, people reduce rubbish and protect the planet. Fashion experts believe this green trend will keep growing quickly over the next decade."
+        "Four years ago, Pham Thi Hanh worked as an accountant in a large company in Hanoi. Her salary was higher than most of her classmates', but she was always stressed and rarely had time to cook. \"I sat at a desk for nine hours every day,\" she says. \"I bought nice clothes, yet I never felt excited about Monday mornings.\"",
+        "In 2022, Hanh decided to leave her job and move back to her hometown in Hue. She opened a tiny bread and cake shop with her younger sister. The first six months were really tough. Few people knew about the shop, and Hanh had to borrow money from her aunt to buy a better oven.",
+        "Since then, business has improved a lot. Tourists and local students now queue outside every morning for her warm banana cakes and herbal tea. Hanh and her sister have already paid their aunt back. \"I earn less money than I did in Hanoi,\" Hanh admits, \"but I finish work at three and walk by the river. I'm much happier now.\"",
+        "Next year, Hanh is going to teach weekend baking classes for teenagers. \"Many young people buy cakes every week, but they've never made bread with their own hands!\""
       ],
       questions: [
         {
           id: "e2_r3_q1",
-          unit: 8,
+          unit: 7,
           trap: false,
-          prompt: "33. Ten years ago, most teenagers liked buying new clothes from large shopping centres.",
+          prompt: "33. Hanh earned more than most of her former classmates when she lived in Hanoi.",
           options: ["True", "False"],
           answer: 0,
-          explain: "True. Câu 1: 'Ten years ago, most teenagers preferred buying brand-new clothes from big shopping centres'.",
-          ref: "Unit 8 · Fashion & trends"
+          explain: "True — 'Her salary was higher than most of her classmates''.",
+          ref: "Reading P3 · Paragraph 1"
         },
         {
           id: "e2_r3_q2",
-          unit: 8,
+          unit: 10,
           trap: true,
-          prompt: "34. Second-hand clothes are usually more expensive than brand-new items.",
+          prompt: "34. Hanh moved back to Hue because the company closed down.",
           options: ["True", "False"],
           answer: 1,
-          explain: "False. Bài viết nói tìm đồ ở mức 'half the usual price' (chỉ bằng một nửa giá thường) và giúp 'save money'.",
-          ref: "Unit 7 & 8 · Comparatives & shopping"
+          explain: "False — Cô chủ động xin nghỉ việc ('decided to leave her job'), không phải công ty đóng cửa.",
+          ref: "Reading P3 · Paragraph 2"
         },
         {
           id: "e2_r3_q3",
-          unit: 8,
+          unit: 11,
           trap: false,
-          prompt: "35. Students can now buy vintage clothes both in physical shops and through online apps.",
+          prompt: "35. Hanh needed financial help from a relative during her first year.",
           options: ["True", "False"],
           answer: 0,
-          explain: "True. 'Vintage shops and online apps now make it easy to find unique jackets, jeans and dresses'.",
-          ref: "Đọc Phần 3 · Paraphrase"
+          explain: "True — 'Hanh had to borrow money from her aunt to buy a better oven' (aunt = a relative).",
+          ref: "Reading P3 · Paragraph 2"
         },
         {
           id: "e2_r3_q4",
-          unit: 8,
+          unit: 10,
           trap: true,
-          prompt: "36. Second-hand shoppers refuse to wear modern items like trainers.",
+          prompt: "36. Hanh still hasn't returned the money to her aunt.",
           options: ["True", "False"],
           answer: 1,
-          explain: "False. Ngược lại, họ thích phối đồ cũ với đồ hiện đại: 'enjoy mixing old retro items with modern trainers or colourful scarves'.",
-          ref: "Unit 8 · Clothes vocabulary (tr. 94)"
+          explain: "False — Họ đã trả hết tiền cho dì rồi ('have already paid their aunt back').",
+          ref: "Reading P3 · Paragraph 3"
         },
         {
           id: "e2_r3_q5",
-          unit: 12,
-          trap: false,
-          prompt: "37. Making a single new pair of cotton jeans requires a huge amount of water.",
+          unit: 7,
+          trap: true,
+          prompt: "37. Hanh makes more money from her bakery than she did as an accountant.",
           options: ["True", "False"],
-          answer: 0,
-          explain: "True. 'Producing one new pair of cotton jeans uses thousands of litres of water'.",
-          ref: "Unit 12 · Litres & environment"
+          answer: 1,
+          explain: "False — Hạnh thừa nhận kiếm ít hơn ('I earn less money than I did in Hanoi').",
+          ref: "Reading P3 · Paragraph 3"
         },
         {
           id: "e2_r3_q6",
-          unit: 12,
-          trap: true,
-          prompt: "38. Fashion experts think the second-hand trend will disappear within a few years.",
+          unit: 10,
+          trap: false,
+          prompt: "38. Hanh believes many teenagers have little experience of baking bread themselves.",
           options: ["True", "False"],
-          answer: 1,
-          explain: "False. Câu cuối: 'Fashion experts believe this green trend will keep growing over the next decade'.",
-          ref: "Unit 12 · Future predictions (will)"
+          answer: 0,
+          explain: "True — 'Many young people buy cakes every week, but they've never made bread with their own hands!'.",
+          ref: "Reading P3 · Paragraph 4"
         }
       ]
     },
     {
       id: "e2_R4",
-      title: "Phần 4 (Đọc hiểu): Đọc đoạn văn 150–200 từ (7 câu × 0.2 = 1.4đ · Trắc nghiệm A, B, C)",
-      rule: "Đọc nhật ký du lịch (~180 từ) và chọn đáp án đúng nhất A, B hoặc C cho 7 câu hỏi.",
+      title: "READING · Part 4 · Questions 39–45 (7 × 0.2 = 1.4đ · Multiple Choice A, B, C)",
+      rule: "Read the text (210 words). Choose the correct answer.",
       type: "mcq",
-      passageTitle: "MY UNFORGETTABLE TRAIN JOURNEY THROUGH SWITZERLAND",
+      passageTitle: "The Town Without Cars",
       paragraphs: [
-        "Last winter, I took the Glacier Express across the Swiss Alps — often called the slowest express train in the world. The journey from Zermatt to St. Moritz is only 291 kilometres long, yet it takes almost eight hours because the train climbs slowly over high mountain passes and crosses 291 bridges.",
-        "I had to book my panoramic seat two months in advance because winter tickets sell out quickly. On the morning of the trip, the temperature outside was minus eight degrees Celsius, so I wore a thick coat, a wool scarf and warm boots. Inside the carriage, however, it felt warm and comfortable.",
-        "Through the huge glass windows, the snowy peaks, deep valleys and frozen lakes looked like scenes from a fantasy film. A friendly waiter served hot Swiss cheese fondue right at my table, and it tasted incredible. Although flying across Europe is much faster, I've never experienced a more relaxing journey. If you visit Switzerland, you should definitely take this train at least once!"
+        "Bramley is a small historic town in Wales with around 4,000 residents. Ten years ago, its narrow central streets were always blocked with cars and delivery vans. The air smelled of petrol, pavements were crowded, and parents were afraid to let their children walk to school alone.",
+        "In 2019, the town council introduced a bold plan. Drivers can't take private cars into the town centre between 8 a.m. and 6 p.m. Instead, visitors have to leave their cars in a large car park outside the town and take a free electric shuttle bus, or walk ten minutes along the river.",
+        "At first, many shopkeepers were angry. \"We thought customers would stop coming,\" says Owen Davies, who runs a family bookshop on the High Street. \"Instead, people walk slowly, look in shop windows and stay for coffee. I've actually sold more books since 2019 than ever before!\"",
+        "Not everyone agrees. A few older residents say carrying heavy shopping bags to the bus stop is harder than before. Still, most people feel Bramley is cleaner, safer and friendlier now. \"Streets are for people, not for metal boxes,\" Owen smiles."
       ],
       questions: [
         {
           id: "e2_r4_q1",
           unit: 7,
           trap: false,
-          prompt: "39. Why is the Glacier Express called 'the slowest express train in the world'?",
+          prompt: "39. What was a problem in Bramley ten years ago?",
           options: [
-            "Because it stops for repairs every hour",
-            "Because it takes nearly eight hours to cover 291 kilometres through mountains",
-            "Because it travels only at night"
+            "There were too many vehicles in the narrow streets.",
+            "There were no schools in the town centre.",
+            "The electric buses were always late."
           ],
-          answer: 1,
-          explain: "Đoạn 1: 'only 291 kilometres long, yet it takes almost eight hours because the train climbs slowly over high mountain passes'.",
-          ref: "Unit 7 · Journeys"
+          answer: 0,
+          explain: "Đoạn 1: 'narrow central streets were always blocked with cars and delivery vans'.",
+          ref: "Reading P4 · Paragraph 1"
         },
         {
           id: "e2_r4_q2",
           unit: 11,
-          trap: true,
-          prompt: "40. Why did the writer book a seat two months early?",
+          trap: false,
+          prompt: "40. What do visitors who drive to Bramley have to do during the day?",
           options: [
-            "To get a 50% student discount",
-            "Because winter tickets run out fast",
-            "Because the train runs only once a month"
+            "pay an expensive entry fee in the town centre",
+            "park outside the centre and walk or use a shuttle bus",
+            "visit the town only after 6 p.m."
           ],
           answer: 1,
-          explain: "Đoạn 2: 'because winter tickets sell out quickly' (= run out fast).",
-          ref: "Unit 11 · book in advance"
+          explain: "Đoạn 2: 'leave their cars in a large car park outside the town and take a free electric shuttle bus, or walk'.",
+          ref: "Reading P4 · Paragraph 2"
         },
         {
           id: "e2_r4_q3",
-          unit: 12,
+          unit: 10,
           trap: false,
-          prompt: "41. What was the weather like outside on the morning of the trip?",
-          options: ["Warm and sunny", "Below zero (-8°C)", "Rainy and windy"],
-          answer: 1,
-          explain: "Đoạn 2: 'the temperature outside was minus eight degrees Celsius'.",
-          ref: "Unit 12 · Temperature"
+          prompt: "41. Why was Owen worried when the new rules started?",
+          options: [
+            "He thought he would lose customers.",
+            "He didn't know how to drive the shuttle bus.",
+            "He wanted to move his bookshop out of town."
+          ],
+          answer: 0,
+          explain: "Đoạn 3: 'We thought customers would stop coming'.",
+          ref: "Reading P4 · Paragraph 3"
         },
         {
           id: "e2_r4_q4",
-          unit: 8,
-          trap: true,
-          prompt: "42. How did the writer feel inside the train carriage?",
-          options: ["Freezing cold", "Warm and comfortable", "Crowded and noisy"],
+          unit: 10,
+          trap: false,
+          prompt: "42. What has happened to Owen's bookshop since 2019?",
+          options: [
+            "It has closed on weekdays.",
+            "It has done better business than before.",
+            "It has changed into a coffee shop."
+          ],
           answer: 1,
-          explain: "Bẫy tương phản 'however': Bên ngoài -8°C nhưng 'Inside the carriage, however, it felt warm and comfortable'.",
-          ref: "Unit 9 · Sense verb feel + Adj"
+          explain: "Đoạn 3: 'I've actually sold more books since 2019 than ever before!'.",
+          ref: "Reading P4 · Paragraph 3"
         },
         {
           id: "e2_r4_q5",
-          unit: 9,
+          unit: 7,
           trap: false,
-          prompt: "43. What did the writer compare the mountain scenery to?",
+          prompt: "43. Why are shops on the High Street busier now?",
           options: [
-            "A documentary about space",
-            "Scenes from a fantasy film",
-            "Paintings in a local museum"
+            "Prices in Bramley are half what they used to be.",
+            "People on foot take more time to look around.",
+            "The town now has 40,000 residents."
           ],
           answer: 1,
-          explain: "Đoạn 3: 'looked like scenes from a fantasy film'.",
-          ref: "Unit 8 & 9 · look like + film genres"
+          explain: "Đoạn 3: 'people walk slowly, look in shop windows and stay for coffee'.",
+          ref: "Reading P4 · Paragraph 3"
         },
         {
           id: "e2_r4_q6",
-          unit: 7,
-          trap: false,
-          prompt: "44. What does the writer say about flying compared with taking the Glacier Express?",
+          unit: 11,
+          trap: true,
+          prompt: "44. Who finds the new rules difficult?",
           options: [
-            "Flying is much faster, but the train is the most relaxing journey.",
-            "Flying is cheaper and more relaxing than the train.",
-            "The train is faster than flying across Europe."
+            "all the shopkeepers on the High Street",
+            "most parents of schoolchildren",
+            "some older people carrying heavy bags"
           ],
-          answer: 0,
-          explain: "Đoạn 3: 'Although flying across Europe is much faster, I've never experienced a more relaxing journey'.",
-          ref: "Unit 7 & 10 · Comparatives & Present Perfect"
+          answer: 2,
+          explain: "Đoạn 4: 'A few older residents say carrying heavy shopping bags to the bus stop is harder than before'.",
+          ref: "Reading P4 · Paragraph 4"
         },
         {
           id: "e2_r4_q7",
-          unit: 11,
+          unit: 12,
           trap: false,
-          prompt: "45. What is the writer's final advice to readers?",
+          prompt: "45. What does Owen mean by 'Streets are for people, not for metal boxes'?",
           options: [
-            "Avoid travelling to Switzerland in winter.",
-            "Try taking the Glacier Express at least once.",
-            "Bring your own food instead of ordering on the train."
+            "Town centres should be pleasant for people rather than full of cars.",
+            "The council should remove all rubbish bins from the High Street.",
+            "Delivery vans should use cardboard boxes instead of metal ones."
           ],
-          answer: 1,
-          explain: "Câu cuối: 'If you visit Switzerland, you should definitely take this train at least once!'.",
-          ref: "Unit 11 · Tourist advice (should)"
+          answer: 0,
+          explain: "'metal boxes' ẩn dụ cho ô tô — ý Owen là đường phố nên dành cho con người chứ không phải chật cứng xe hơi.",
+          ref: "Reading P4 · Figurative meaning"
         }
       ]
     }
   ],
 
-  writingPart1Title: "Phần 1 (Viết câu — Dạng 2: Word Reordering · 5 câu × 0.2 = 1.0đ)",
-  writingPart1Rule: "Sắp xếp lại tất cả các từ/cụm từ đã cho theo đúng trật tự ngữ pháp để tạo thành 5 câu hoàn chỉnh (KHÔNG thêm hoặc bỏ từ).",
   writingPart1: [
     {
-      id: "e2_w1",
+      id: "e2_w1_q1",
+      unit: 10,
+      format: "transformation",
+      trap: true,
+      prompt: "46. The last time I visited my aunt was two years ago.",
+      options: [
+        "I haven't visited my aunt for two years.",
+        "I haven't visited my aunt since two years.",
+        "I didn't visit my aunt for two years."
+      ],
+      answer: 0,
+      explain: "'The last time I + V2 ... was [khoảng thời gian] ago' = 'I haven't + V3 ... for [khoảng thời gian]'. (Tuyệt đối không dùng 'since two years').",
+      ref: "Writing P1 · Unit 10 (Present Perfect + for)"
+    },
+    {
+      id: "e2_w1_q2",
       unit: 7,
-      kind: "Word Reordering (Sắp xếp từ)",
-      cue: "by / is / than / Travelling / car / faster / cycling / .",
-      accepted: [
-        "travelling by car is faster than cycling",
-        "cycling is faster than travelling by car"
+      format: "transformation",
+      trap: true,
+      prompt: "47. My laptop is heavier than yours.",
+      options: [
+        "Your laptop is lighter than my.",
+        "Your laptop is lighter than mine.",
+        "Your laptop is heavier than mine."
       ],
-      displayAnswer: "Travelling by car is faster than cycling.",
-      explain: "Cấu trúc so sánh hơn Unit 7: S (Travelling by car) + is + faster + than + cycling.",
-      ref: "Unit 7 · Comparatives (tr. 82)"
+      answer: 1,
+      explain: "Đảo ngược so sánh ('heavier' ↔ 'lighter') và dùng đại từ sở hữu 'mine' (= my laptop), không đứng trơ 'my' ở cuối câu.",
+      ref: "Writing P1 · Unit 7 (Comparatives & Possessive pronouns)"
     },
     {
-      id: "e2_w2",
-      unit: 8,
-      kind: "Word Reordering (Sắp xếp từ)",
-      cue: "wearing / is / a / today / white / uniform / She / .",
-      accepted: [
-        "she is wearing a white uniform today",
-        "today she is wearing a white uniform"
-      ],
-      displayAnswer: "She is wearing a white uniform today.",
-      explain: "Unit 8: Hiện tại tiếp diễn (S + is wearing + a + adj + N + today).",
-      ref: "Unit 8 · Present Continuous (tr. 94–95)"
-    },
-    {
-      id: "e2_w3",
-      unit: 9,
-      kind: "Word Reordering (Sắp xếp từ)",
-      cue: "are / tonight / going / We / see / a / comedy / to / .",
-      accepted: [
-        "we are going to see a comedy tonight",
-        "tonight we are going to see a comedy"
-      ],
-      displayAnswer: "We are going to see a comedy tonight.",
-      explain: "Unit 9: Cấu trúc 'be going to + V-bare' (We are going to see a comedy tonight).",
-      ref: "Unit 9 · be going to (tr. 106–107)"
-    },
-    {
-      id: "e2_w4",
+      id: "e2_w1_q3",
       unit: 11,
-      kind: "Word Reordering (Sắp xếp từ)",
-      cue: "have / You / book / don't / to / guide / a / tour / .",
-      accepted: [
-        "you don't have to book a tour guide",
-        "you do not have to book a tour guide"
+      format: "transformation",
+      trap: true,
+      prompt: "48. It isn't necessary to bring your own helmet.",
+      options: [
+        "You can't bring your own helmet.",
+        "You shouldn't bring your own helmet.",
+        "You don't have to bring your own helmet."
       ],
-      displayAnswer: "You don't have to book a tour guide.",
-      explain: "Unit 11: Phủ định của 'have to' là 'don't have to + V-bare' (You don't have to book a tour guide).",
-      ref: "Unit 11 · don't have to (tr. 130)"
+      answer: 2,
+      explain: "'It isn't necessary to V' đồng nghĩa 100% với 'You don't have to V' (không bắt buộc).",
+      ref: "Writing P1 · Unit 11 (don't have to)"
     },
     {
-      id: "e2_w5",
-      unit: 12,
-      kind: "Word Reordering (Sắp xếp từ)",
-      cue: "think / I / will / it / don't / tomorrow / rain / .",
-      accepted: [
-        "i don't think it will rain tomorrow",
-        "i do not think it will rain tomorrow"
+      id: "e2_w1_q4",
+      unit: 10,
+      format: "building",
+      trap: true,
+      prompt: "49. Choose the correct sentence: She / never / eat / Korean food / but / she / want / try / it / next week",
+      options: [
+        "She has never eaten Korean food, but she wants trying it next week.",
+        "She has never eat Korean food, but she wants to try it next week.",
+        "She has never eaten Korean food, but she wants to try it next week."
       ],
-      displayAnswer: "I don't think it will rain tomorrow.",
-      explain: "Unit 12: Cấu trúc phủ định dự đoán chuẩn: 'I don't think + it will rain tomorrow'.",
-      ref: "Unit 12 · I don't think ... will (tr. 142, 180)"
+      answer: 2,
+      explain: "Present Perfect cần V3 bất quy tắc 'eaten' (eat–ate–eaten), và sau 'want' bắt buộc dùng 'to + V' ('wants to try').",
+      ref: "Writing P1 · Unit 9–10 (V3 & want to V)"
+    },
+    {
+      id: "e2_w1_q5",
+      unit: 11,
+      format: "transformation",
+      trap: true,
+      prompt: "50. Let's not walk to the station. It is raining heavily today.",
+      options: [
+        "We shouldn't walk to the station because it is raining heavily today.",
+        "We shouldn't walk to the station, so it is raining heavily today.",
+        "We don't have to walk to the station because it is raining heavily today."
+      ],
+      answer: 0,
+      explain: "'Let's not...' (khuyên không nên) → 'We shouldn't...', nối nguyên nhân bằng 'because' (không dùng 'so' vì sẽ ngược nguyên nhân–kết quả).",
+      ref: "Writing P1 · Unit 11 (shouldn't + because)"
     }
-  ]
+  ],
+
+  writingPart2: {
+    id: "e2_w2_trip",
+    title: "Q51 · Email kể về một chuyến đi mới về (chuẩn Đề 2 của cô)",
+    instruction:
+      "You have just come back from a trip. Write an email to your friend Sam of at least 50 words.\n" +
+      "In your email:\n" +
+      "– say where you went and how you travelled\n" +
+      "– say one thing you did on this trip that you have never done before\n" +
+      "– compare the place with your city\n" +
+      "– say what you are going to do next holiday\n\n" +
+      "Start with Hi / Hello / Dear Sam, and finish with Best wishes / See you soon / Love … Write full sentences with full stops.",
+    rubric: [
+      { id: "len", label: "Đạt tối thiểu 50 từ (khuyên viết 65–85 từ)", check: (t, wc) => wc >= 50 },
+      { id: "frame", label: "Đủ khung Email: Mở đầu (Hi/Hello/Dear) & Kết (Best wishes/See you soon/Love)", check: (t) => /\b(hi|hello|dear)\b/i.test(t) && /\b(best wishes|see you soon|love|best|regards)\b/i.test(t) },
+      { id: "past", label: "Ý 1: Nêu địa điểm & phương tiện bằng Past Simple (went / travelled / took / flew)", check: (t) => /\b(went|travelled|traveled|took|flew|drove|rode)\b/i.test(t) && /\b(train|bus|plane|car|motorbike|boat|coach|bike)\b/i.test(t) },
+      { id: "never", label: "Ý 2: Trải nghiệm lần đầu (never ... before / first time)", check: (t) => /\b(never|first time)\b/i.test(t) },
+      { id: "comp_plan", label: "Ý 3 & 4: So sánh với thành phố mình VÀ kế hoạch kỳ nghỉ tới (going to)", check: (t) => /\b(more|quieter|cooler|cleaner|bigger|smaller|cheaper|better|warmer|busier|than)\b/i.test(t) && /\bgoing to\b/i.test(t) }
+    ],
+    sample:
+      "Dear Sam,\n\nI have just come back from a wonderful weekend trip to Da Lat with my classmates! We travelled there by night coach because it was cheaper than flying. On Saturday morning, I went kayaking on Tuyen Lam Lake — I had never tried kayaking before, and it was amazing! Da Lat is much cooler and quieter than Da Nang, and the pine forests look beautiful. Next holiday, I am going to visit Phu Quoc Island with my family.\n\nBest wishes,\nTriet",
+    sampleNotes:
+      "81 từ · Đủ trọn 4 gạch đầu dòng đề cô: Past Simple + phương tiện ('travelled by night coach'), trải nghiệm lần đầu ('never tried kayaking before'), so sánh ('much cooler and quieter than Da Nang'), và kế hoạch ('am going to visit').",
+    template: [
+      "Mở đầu: Dear Sam,",
+      "Ý 1 (Past Simple + Transport): I just came back from a trip to [địa điểm]. We travelled there by [train/bus/plane].",
+      "Ý 2 (First time / never): On the trip, I [hoạt động] — I have never done that before!",
+      "Ý 3 (So sánh): [Địa điểm] is much [cooler / quieter / more crowded] than my city.",
+      "Ý 4 (Going to) + Kết: Next holiday, I am going to [dự định]. Best wishes, [Tên]."
+    ],
+    keyVocab: ["travelled by", "never ... before", "much cooler / quieter than", "am going to visit"]
+  }
 };

@@ -722,27 +722,78 @@ body {
   font-weight: 600;
 }
 
-/* Audio Player Bar */
+/* Audio Player Bar (Studio MP3 Cambridge/IELTS Style) */
+.studio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 6px 11px;
+  border-radius: 999px;
+}
+
 .audio-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.audio-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
-  background: var(--bg-subtle);
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  margin-bottom: 16px;
 }
 
 .audio-left {
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.audio-seek-row {
+  display: flex;
+  align-items: center;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.audio-seek {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 6px;
+}
+
+.audio-seek:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.audio-time {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .audio-status {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--ink-secondary);
 }
 
@@ -755,6 +806,10 @@ body {
   font-size: 0.88rem;
   color: var(--ink-secondary);
   line-height: 1.65;
+}
+.transcript-box p {
+  white-space: pre-line;
+  margin: 8px 0 0;
 }
 
 .transcript-box.is-hidden {

@@ -24,28 +24,28 @@ window.EXAM_DATA = {
       tip: "Lần nghe 1: Đừng chọn vội đáp án đầu tiên nghe thấy! Các câu A2.2 thường có bẫy tự đính chính ('Actually, wait...', 'not E... it's A', 'Platform 2 → Platform 4', 'can't vs don't have to'). Lần nghe 2: Xác nhận lại phương án chốt cuối cùng."
     },
     l2: {
-      title: "Nghe Phần 2 — Điền 5 chỗ trống vào biểu bảng (Gap-Fill)",
+      title: "Nghe Phần 2 — Điền 5 chỗ trống vào biểu bảng (ONE WORD / NUMBER)",
       badge: "5 câu × 0.1 = 0.5đ",
-      weight: "Nghe 2 lần · 15 chỗ trống từ 3 biểu bảng",
-      tip: "Đọc trước nhãn của cả 5 dòng để đoán loại từ cần điền (ngày tháng, giờ giấc, giá tiền, vật dụng). Luôn kiểm tra giới hạn KHÔNG QUÁ 3 TỪ và/hoặc 1 CON SỐ, chú ý số nhiều ('trees', 'kilometres') và đơn vị (VND, dong)."
+      weight: "Nghe 2 lần · Audio MP3 chuẩn phòng thi · 15 chỗ trống",
+      tip: "Đọc trước cả 5 dòng để đoán loại từ (ngày chỉ ghi số, địa điểm/ngày thứ, vật dụng 1 từ, giá tiền/số người, họ tên đánh vần từng chữ cái như B-A-R-K-E-R / T-U-R-N-E-R / W-I-L-S-O-N). Cẩn thận bẫy ngày/số năm ngoái vs năm nay!"
     },
     l3: {
-      title: "Nghe Phần 3 — True / False & Matching (Nối nhân vật)",
+      title: "Nghe Phần 3 — Hội thoại dài (True / False)",
       badge: "5 câu × 0.1 = 0.5đ",
-      weight: "Nghe 2 lần · 2 bài T/F + 1 bài Matching A–G",
-      tip: "Với True/False: Cảnh giác từ nối tương phản ('Instead of...', 'However...', 'Actually, no') và bẫy 'I don't think... will'. Với Matching: Đọc hết 7 lựa chọn A–G trước khi bấm phát; gạch bỏ phương án người nói phủ nhận ('I'm not really into museums')."
+      weight: "Nghe 2 lần · Audio MP3 đa giọng · 3 bài T/F (15 câu)",
+      tip: "Cả 3 bài đều bám sát format đề cô giáo (hội thoại 2 người kể trải nghiệm du lịch/tình nguyện/làm thêm). Cảnh giác bẫy so sánh ngược ('cooler than I expected'), 'already / not yet' và 'người khác làm chứ không phải nhân vật chính'."
     },
     g1: {
       title: "Từ vựng & Ngữ pháp Phần 1 — Trắc nghiệm 3 lựa chọn (A, B, C)",
       badge: "12 câu × 0.2 = 2.4đ",
-      weight: "156 câu (120 bẫy sách + 36 câu trong 3 đề)",
-      tip: "Mỗi câu ở phần này gấp ĐÔI điểm 1 câu Nghe! Ôn sạch 7 nhóm bẫy chí mạng: (1) State verbs không chia -ing, (2) Quá khứ của have got là had, (3) lend vs borrow, (4) to+V chỉ mục đích & sense verb + Adj, (5) Present Perfect vs Past Simple, (6) can't ≠ don't have to & nothing/anything, (7) I don't think... will & mạo từ the."
+      weight: "156 câu (120 bẫy sách + 36 câu chuẩn đề cô trong 3 đề)",
+      tip: "Mỗi câu ở phần này gấp ĐÔI điểm 1 câu Nghe! Ôn sạch 7 nhóm bẫy cô hay ra: (1) Present Perfect vs Past Simple ('yet/already/since/for/ever' vs 'in 2021/last year'), (2) Sense verbs + Adj ('looks/tastes/smells/sounds'), (3) lend vs borrow & give up/take up, (4) can't ≠ don't have to, (5) I don't think ... will (không dùng won't), (6) mạo từ 'the' địa danh (Mount vs Pacific Ocean/Amazon River/Himalayas), (7) Nobody + V khẳng định."
     },
     r2: {
-      title: "Đọc Phần 2 — Điền biểu mẫu dạng ghi chú (Gap-Fill)",
+      title: "Đọc Phần 2 — Tin nhắn + Bảng giá / Lịch trình (ONE WORD / NUMBER)",
       badge: "5 câu × 0.2 = 1.0đ",
-      weight: "15 chỗ trống từ 3 biểu mẫu du lịch / CLB / khách sạn",
-      tip: "Dùng kỹ năng Scan tìm từ khóa (tên riêng, giờ, tiền, ngày). Cẩn thận bẫy hai con số gần nhau trong cùng một đoạn (giờ mở cửa vs giờ diễn ra chính, giá vé thường vs giá sinh viên, ngày nhận phòng vs ngày trả phòng)."
+      weight: "15 chỗ trống · Có tính giờ giấc & giảm giá sinh viên/dưới 16 tuổi",
+      tip: "Đây là dạng đặc sản đề cô giáo! Đọc kỹ 3 phép tính: (1) giờ kết thúc hoạt động trước + thời gian di chuyển = giờ đến, (2) giờ đến + thời lượng gói half-day (3 tiếng) = giờ trả/về, (3) tổng tiền nhớ kiểm tra giảm nửa giá 'Under 16: half price' hoặc vé sinh viên 'students'!"
     },
     r3: {
       title: "Đọc Phần 3 — Bài đọc 150–200 từ (True / False)",
@@ -74,6 +74,9 @@ window.EXAM_DATA = {
   },
 
   writingPart2: [
+    window.A2_EXAM_1 && window.A2_EXAM_1.writingPart2,
+    window.A2_EXAM_2 && window.A2_EXAM_2.writingPart2,
+    window.A2_EXAM_3 && window.A2_EXAM_3.writingPart2,
     {
       id: "essay_dest",
       title: "Chủ đề 1: Mô tả địa điểm du lịch (Unit 7, 11, 12)",
@@ -189,7 +192,7 @@ window.EXAM_DATA = {
         "4. Phủ định dự đoán (I don't think... will — U12): However, I don't think [điều gì] will replace human teachers."
       ]
     }
-  ],
+  ].filter(Boolean),
 
   matrixGuide: {
     summary: [
