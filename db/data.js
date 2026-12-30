@@ -30,11 +30,12 @@
     if (!explain || VN_REGEX.test(explain)) {
       explain = `Key concept: "${options[ans] || ""}". Review this keyword and rule in ${ref}.`;
     }
+    const chVal = typeof raw.ch === "number" ? raw.ch : 7;
     return {
       id: raw.id,
       bank: "slides",
-      ch: raw.ch || 7,
-      topic: "Ch " + (raw.ch || 7),
+      ch: chVal,
+      topic: chVal === 0 ? "Teacher's Review Guide" : "Ch " + chVal,
       kind: raw.kind || "theory",
       diff: raw.diff || "medium",
       hot: Boolean(raw.hot),
@@ -68,6 +69,7 @@
   }
 
   const slidesBase = [
+    ...(window.DB_Q_TEACHER || []),
     ...(window.DB_Q_CH1_2 || []),
     ...(window.DB_Q_CH3 || []),
     ...(window.DB_Q_CH4 || []),
@@ -86,8 +88,8 @@
 
   // Build Section 3: 6 Curated 50-Question Practice Sets (LetQA 6-Set Blueprint + Slides + PDF 2 + VKU SQL Traps)
   // Zero question overlap across the 6 sets (6 x 50 = 300 distinct questions).
-  const extraOnly = slidesBase.filter((q) => q.id.startsWith("db_ex_"));
-  const slideCore = slidesBase.filter((q) => !q.id.startsWith("db_ex_"));
+  const extraOnly = slidesBase.filter((q) => q.id.startsWith("db_tg_") || q.id.startsWith("db_ex_"));
+  const slideCore = slidesBase.filter((q) => !q.id.startsWith("db_tg_") && !q.id.startsWith("db_ex_"));
 
   const setTitles = [
     { id: "set1", label: "Set 1", subtitle: "LetQA Exam 1 + Ch 1–4 & SQL Traps (50 Qs)" },

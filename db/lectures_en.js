@@ -377,5 +377,15 @@ window.DB_KEYWORDS = [
   ["DDL Trigger", "Ch 4", "Fires on schema events (e.g., preventing DROP/ALTER on Views via a database-level trigger)."],
   ["ON DELETE CASCADE / SET NULL", "Ch 4", "Referential actions: CASCADE deletes child rows; SET NULL sets child FK to NULL (if nullable)."],
   ["DECIMAL(p, s)", "Ch 4", "Exact numeric type with up to p total digits and s digits after the decimal point (e.g., DECIMAL(7,4))."],
-  ["Query Optimization", "Ch 4", "Transforming a relational expression into an equivalent one with minimal time and memory cost (early σ and π)."]
+  ["Query Optimization", "Ch 4", "Transforming a relational expression into an equivalent one with minimal time and memory cost (early σ and π)."],
+  ["RDBMS vs. NoSQL DBMS", "Ch 1", "RDBMS = table-based (SQL Server, MySQL, Oracle, PostgreSQL); Non-relational / NoSQL = MongoDB, Redis, Cassandra, Neo4j."],
+  ["Procedural Query Language", "Ch 2.3", "Relational Algebra is procedural (specifies step-by-step operations), whereas SQL is nonprocedural (declarative)."],
+  ["Selection Predicate (p)", "Ch 2.3", "The Boolean selection condition p inside σ_p(R) used to filter tuples."],
+  ["Operator Precedence", "Ch 2.3", "Evaluation priority: Unary operators (σ, π, ρ) have higher precedence than Binary operators (×, ⋈, ∪, ∩, −)."],
+  ["BLOB & VARBINARY(MAX)", "Ch 4", "BLOB (Binary Large Object) stores large raw binary data (images, audio, video, PDF). SQL Server does NOT use 'BLOB' (uses VARBINARY(MAX))."],
+  ["Referencing vs. Referenced Relation", "Ch 4", "Referencing Relation = child table holding the Foreign Key; Referenced Relation = parent table holding the PK/UNIQUE key."],
+  ["SQL Comments", "Ch 4", "Single-line comment uses '--' and multi-line block comment uses '/* ... */' in standard SQL / SQL Server."],
+  ["COALESCE(e1, e2, ..., eN)", "Ch 4", "SQL Server function returning the FIRST non-NULL expression in the argument list."],
+  ["DATEADD / CAST / GETDATE()", "Ch 4", "SQL Server functions: DATEADD adds an interval to a date; CAST converts data types; GETDATE() returns current system date/time."],
+  ["Transaction & ACID", "Ch 4", "Logical unit of work (BEGIN TRAN / COMMIT / ROLLBACK = undo) guaranteeing Atomicity, Consistency, Isolation, Durability."]
 ];

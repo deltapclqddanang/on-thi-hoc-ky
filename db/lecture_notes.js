@@ -4,8 +4,50 @@
    ========================================================================== */
 
 window.DB_LECTURE_NOTES = {
-  title: "Note Buổi Giảng Thầy Dặn — Bản Đồ Ra Thi & 12 Bài Tập 10 Điểm",
-  subtitle: "Tổng hợp ghi chú từ các buổi 9/10, 16/10, 23/10, 30/10, 13/11 cùng các ảnh bảng thầy chữa: chỉ rõ phần nào thầy dặn RA RẤT NHIỀU, phần nào RA ÍT / TỰ ĐỌC, đính chính 4 chỗ dễ mất điểm và 12 bài tập tự giải chi tiết.",
+  title: "Thầy Dặn Dò — Đề Cương Ôn Tập 3 Trang + Note Buổi Giảng & 12 Bài Tập",
+  subtitle: "Tổng hợp đầy đủ 100% file Đề cương Ôn tập thầy mới gửi (Ch 1–4 + mọi mục thầy tô vàng + 8 từ vựng tiếng Anh + SQL Server BLOB, COALESCE, DATEADD, CAST, GETDATE, Transaction) kèm Note buổi giảng 9/10–13/11, 4 đính chính và 12 bài tập tự giải.",
+  reviewChecklist: [
+    [
+      "Ch 1 · RDBMS vs NoSQL",
+      "Ra thi · Đề cương",
+      "Nêu tên Hệ quản trị CSDL quan hệ (SQL Server, MySQL, Oracle, PostgreSQL) và Hệ quản trị CSDL phi quan hệ / NoSQL (MongoDB, Redis, Cassandra, Neo4j)."
+    ],
+    [
+      "Ch 2 · Mô hình & Ký hiệu ERD (⭐ Tô vàng)",
+      "Ra rất nhiều",
+      "Design process (ERM = conceptual, Relational = logical); tuple=record=row, relation=TABLE, domain, schema; KÝ HIỆU ERD (Weak entity, double rectangle/diamond, double/dashed oval, Crow's foot | O <), Ternary, EERM, 5 loại thuộc tính (Multivalued, Derived, Composite, Required, Stored), đệ quy, bản số, tích Đề-các."
+    ],
+    [
+      "Ch 2 · Relational Algebra (⭐ Tô vàng: NHIỀU CÂU HỎI)",
+      "Ra rất nhiều",
+      "Ký hiệu (σ, π, ρ, ⋈, ×, ÷, ⟕, ⟖, ⟗), Rename (ρ), Natural Join (⋈). Thuộc nguyên văn: 'Relational algebra is a procedural query language' & 'predicate (selection condition)'."
+    ],
+    [
+      "Ch 3 · Armstrong, FD, Keys & 8 Từ vựng tiếng Anh",
+      "Ra rất nhiều",
+      "Armstrong (Reflexivity, Augmentation, Transitivity...); A→B (1 A chỉ có 1 B); PK(1), FK(n) tham chiếu Candidate Key hoặc UNIQUE key. Học thuộc 8 từ đề EN: Eliminate (loại bỏ), reduces (giảm), duplication (trùng lặp), redundant data (dữ liệu thừa), term (thuật ngữ), Unary (nhất nguyên), identical (giống hệt nhau), precedence (thứ tự ưu tiên)."
+    ],
+    [
+      "Ch 3 · Tìm tất cả Khóa, Bao đóng & Dạng chuẩn (⭐ Tô vàng)",
+      "Ra rất nhiều",
+      "Bắt buộc tìm TẤT CẢ khóa bằng (R−P)+ = R (1 khóa) hoặc ghép (T∩P). Kiểm tra AB→EF bằng AB+ chứa EF. Ví dụ thầy cho: R(ABCDE), khóa AB, BC, có A→D ⇒ vi phạm 2NF. Chuẩn 3: X là siêu khóa HOẶC A là prime attribute. BCNF: X là candidate key."
+    ],
+    [
+      "Ch 4 · SQL DDL/DML/DCL, BLOB, Comment, View & Hàm SQL Server (⭐ Tô vàng)",
+      "Ra rất nhiều",
+      "Nhớ rõ cú pháp DDL (ALTER TABLE thêm/xóa cột, CHECK, UNIQUE, PK, FK) & DML (INSERT, UPDATE, DELETE). BLOB lưu nhị phân lớn — SQL Server KHÔNG dùng tên BLOB chuẩn (dùng VARBINARY(MAX)). Referencing Relation (FK/con) vs Referenced Relation (PK/cha). Comment SQL (-- và /* */). TRUNCATE vs DELETE; ROLLBACK = undo; 'by each' → GROUP BY; lý thuyết VIEW + WITH CHECK OPTION; hàm COALESCE, DATEADD, CAST, GETDATE(); CASCADE; Transaction (ACID)."
+    ]
+  ],
+  vocabHighlight: [
+    ["Eliminate", "Loại bỏ hoàn toàn", "VD: Normalization eliminates update anomalies / duplicate data"],
+    ["Reduces", "Giảm thiểu", "VD: Reduces data redundancy"],
+    ["Duplication", "Sự trùng lặp", "VD: Duplication of rows / data"],
+    ["Redundant data", "Dữ liệu dư thừa", "Nguyên nhân sinh 3 Update Anomalies"],
+    ["Term", "Thuật ngữ", "VD: Relational term for a row is 'tuple'"],
+    ["Unary", "Nhất nguyên (1 ngôi)", "Phép toán 1 bảng (σ, π, ρ) hoặc quan hệ đệ quy 1 thực thể"],
+    ["Identical", "Giống hệt nhau", "VD: Two tuples with identical values on attribute X"],
+    ["Precedence", "Thứ tự / Quyền ưu tiên", "Unary operators (σ, π, ρ) có precedence cao hơn Binary (×, ⋈, ∪)"]
+  ],
   examMap: [
     ["Relation Keys (Super, Candidate, Primary, Alternate, Foreign)", "Ra rất nhiều", "Buổi 9/10: Phải hiểu rõ bản chất và làm nhuần nhuyễn bài tập xác định các loại khóa của bảng."],
     ["9 Bước ER → Relational Mapping (đặc biệt Step 3, 5, 6, 7, 8, 9)", "Ra rất nhiều", "Buổi 9/10 & 16/10: Hay hỏi mô hình ER này chuyển sang quan hệ tạo thành bao nhiêu bảng, thuộc tính đa trị Ngoại ngữ/Tác giả xử lý thế nào."],

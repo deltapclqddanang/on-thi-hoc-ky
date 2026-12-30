@@ -246,10 +246,10 @@
     if (DATA.lectureNotes) {
       const noteActive = state.activeChapter === "notes" ? " is-active" : "";
       buttons.push(`<button type="button" class="ch-btn${noteActive}" data-ch="notes" role="tab" aria-selected="${state.activeChapter === "notes"}">
-        <span class="ch-num">Note</span>
+        <span class="ch-num">Dặn</span>
         <span class="ch-btn-text">
-          <span>Note buổi giảng thầy dặn</span>
-          <span class="exam-tick is-hot">Bản đồ thi · 12 BT</span>
+          <span>Thầy dặn dò (Đề cương + Note)</span>
+          <span class="exam-tick is-hot">60 câu EN · 12 BT</span>
         </span>
       </button>`);
     }
@@ -319,6 +319,21 @@
     const notes = DATA.lectureNotes;
     if (!notes) return;
 
+    const checklistRows = (notes.reviewChecklist || []).map(([sec, freq, detail]) => {
+      const cls = examTagClass(freq);
+      return `<tr>
+        <td><strong>${esc(sec)}</strong></td>
+        <td><span class="exam-tick${cls}">${esc(freq)}</span></td>
+        <td>${esc(detail)}</td>
+      </tr>`;
+    }).join("");
+
+    const vocabRows = (notes.vocabHighlight || []).map(([en, vi, note]) => `<tr>
+      <td><strong>${esc(en)}</strong></td>
+      <td>${esc(vi)}</td>
+      <td>${esc(note)}</td>
+    </tr>`).join("");
+
     const mapRows = (notes.examMap || []).map(([topic, freq, detail]) => {
       const cls = examTagClass(freq);
       return `<tr>
@@ -357,16 +372,62 @@
       </div>
     `).join("");
 
+    const tgCount = DATA.banks.slides.filter((q) => q.ch === 0).length;
+
     container.innerHTML = `
       <div class="lecture-head">
-        <p class="section-tag">ONENOTE BUỔI 9/10 – 13/11 + ẢNH BẢNG THẦY CHỮA · 50 CÂU / 75 PHÚT</p>
+        <p class="section-tag">ĐỀ CƯƠNG ÔN TẬP 3 TRANG + ONENOTE 9/10–13/11 · 50 CÂU / 75 PHÚT</p>
         <h1>${esc(notes.title)}</h1>
         <p class="section-desc">${esc(notes.subtitle)}</p>
       </div>
 
+      ${checklistRows ? `<section class="lecture-sec">
+        <div class="sec-head-row">
+          <h3>Đề Cương Thầy Dặn Dò (Trích Đủ 3 Trang PDF + Điểm Tô Vàng)</h3>
+          <span class="exam-tick is-hot">⭐ Bám sát đề thi</span>
+        </div>
+        <div class="teacher-focus-box">
+          <strong>Lời dặn đầu trang của thầy:</strong> DỊCH TOÀN BỘ BỘ SLIDE ĐỂ CÓ TỪ VỰNG, MỚI CÓ THỂ ĐỌC HIỂU ĐỀ (TIẾNG ANH).
+          <div style="margin-top:10px;">
+            <button type="button" class="btn-primary" id="note-go-teacher-qs">Luyện ngay ${tgCount} câu Trắc nghiệm "Thầy dặn dò" (EN) →</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 28%;">Mục đề cương</th>
+                <th style="width: 16%;">Mức độ</th>
+                <th>Chi tiết thầy dặn &amp; nội dung cần thuộc</th>
+              </tr>
+            </thead>
+            <tbody>${checklistRows}</tbody>
+          </table>
+        </div>
+      </section>` : ""}
+
+      ${vocabRows ? `<section class="lecture-sec">
+        <div class="sec-head-row">
+          <h3>8 Từ Vựng Tiếng Anh Thầy Dặn Học Thuộc (Trang 2 Đề Cương)</h3>
+          <span class="exam-tick is-hot">Rất hay gặp trong câu hỏi EN</span>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">English Word</th>
+                <th style="width: 26%;">Nghĩa tiếng Việt</th>
+                <th>Ngữ cảnh trong đề thi CSDL</th>
+              </tr>
+            </thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </div>
+      </section>` : ""}
+
       <section class="lecture-sec">
         <div class="sec-head-row">
-          <h3>Bản Đồ Trọng Tâm Ra Thi (Thầy Dặn Phần Nào Ra Nhiều / Ra Ít)</h3>
+          <h3>Bản Đồ Trọng Tâm Ra Thi (Ghi Chú Buổi Giảng 9/10 – 13/11)</h3>
           <span class="exam-tick is-hot">Đọc trước khi ôn</span>
         </div>
         <div class="table-wrap">
@@ -416,9 +477,21 @@
 
       <div class="lecture-footer">
         <button type="button" class="btn-ghost" id="note-next-c1">Đọc Lý thuyết Slide C1 →</button>
-        <button type="button" class="btn-primary" id="note-go-slides">Luyện 320 Câu Slide MCQs (EN) →</button>
+        <button type="button" class="btn-primary" id="note-go-slides">Luyện ${DATA.banks.slides.length} Câu Slides &amp; Thầy dặn dò →</button>
       </div>
     `;
+
+    const goTg = document.getElementById("note-go-teacher-qs");
+    if (goTg) {
+      goTg.addEventListener("click", () => {
+        state.slidesCh = 0;
+        state.slidesDiff = "all";
+        state.slidesQuery = "";
+        const sInput = document.getElementById("slides-search");
+        if (sInput) sInput.value = "";
+        setView("slides");
+      });
+    }
 
     const nextC1 = document.getElementById("note-next-c1");
     if (nextC1) {
@@ -656,6 +729,7 @@
   /* ==================== SHARED QUESTION CARD RENDERER ==================== */
   function getTopicBadge(q) {
     if (q.bank === "slides") {
+      if (q.ch === 0) return "Thầy dặn dò";
       const chObj = DATA.chapters.find((c) => c.id === q.ch);
       return chObj ? chObj.badge : `Topic ${q.ch}`;
     }
@@ -671,7 +745,9 @@
     badges.push(`<span class="tag-ch">#${displayIndex} · ${esc(getTopicBadge(q))}</span>`);
     if (q.bank === "slides") {
       badges.push(`<span class="tag-kind">${q.kind === "code" ? "SQL / Problem" : "Theory"}</span>`);
-      if (q.diff === "hard" || q.hot) {
+      if (q.id && q.id.startsWith("db_tg_")) {
+        badges.push(`<span class="tag-10pt">⭐ Thầy dặn dò</span>`);
+      } else if (q.diff === "hard" || q.hot) {
         badges.push(`<span class="tag-diff-hard">High-Yield Trap</span>`);
       }
     } else if (q.num) {
@@ -811,6 +887,11 @@
     const chWrap = document.getElementById("slides-filter-ch");
     if (chWrap) {
       const chips = [`<button type="button" class="chip${state.slidesCh === "all" ? " is-active" : ""}" data-s-ch="all">All (${DATA.banks.slides.length})</button>`];
+      const tgCnt = DATA.banks.slides.filter((q) => q.ch === 0).length;
+      if (tgCnt > 0) {
+        const tgActive = String(state.slidesCh) === "0" ? " is-active" : "";
+        chips.push(`<button type="button" class="chip${tgActive}" data-s-ch="0">⭐ Thầy dặn dò (${tgCnt})</button>`);
+      }
       DATA.chapters.forEach((ch) => {
         const cnt = DATA.banks.slides.filter((q) => q.ch === ch.id).length;
         const active = String(state.slidesCh) === String(ch.id) ? " is-active" : "";
