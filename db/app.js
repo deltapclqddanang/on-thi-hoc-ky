@@ -39,7 +39,7 @@
 
   const state = {
     view: "lecture",
-    activeChapter: 1, // 1..7 or "keywords"
+    activeChapter: "notes", // "notes", 1..7, or "keywords"
     kwQuery: "",
 
     // Slides bank (320)
@@ -129,7 +129,7 @@
       const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
       if (!raw || typeof raw !== "object") return;
       if (VALID_VIEWS.includes(raw.view)) state.view = raw.view;
-      if (raw.activeChapter === "keywords" || DATA.chapters.some((c) => c.id === raw.activeChapter)) {
+      if (raw.activeChapter === "notes" || raw.activeChapter === "keywords" || DATA.chapters.some((c) => c.id === raw.activeChapter)) {
         state.activeChapter = raw.activeChapter;
       }
       if (DATA.banks.sets6.some((s) => s.id === raw.activeSetId)) {
@@ -230,45 +230,209 @@
     }
   }
 
-  /* ==================== VIEW 1: LECTURES & KEYWORDS ==================== */
+  /* ==================== VIEW 1: TEACHER NOTES, SLIDE LECTURES & KEYWORDS ==================== */
+  function examTagClass(tag) {
+    if (/Ra rất nhiều|Trọng tâm|VERY HIGH|HIGH YIELD/i.test(tag || "")) return " is-hot";
+    if (/Ra ít|Tự đọc|Low Weight/i.test(tag || "")) return " is-low";
+    return "";
+  }
+
   function renderChapterNav() {
     const nav = document.getElementById("chapter-nav");
     if (!nav) return;
 
-    const topicButtons = DATA.chapters.map((ch) => {
+    const buttons = [];
+
+    if (DATA.lectureNotes) {
+      const noteActive = state.activeChapter === "notes" ? " is-active" : "";
+      buttons.push(`<button type="button" class="ch-btn${noteActive}" data-ch="notes" role="tab" aria-selected="${state.activeChapter === "notes"}">
+        <span class="ch-num">Note</span>
+        <span class="ch-btn-text">
+          <span>Note buổi giảng thầy dặn</span>
+          <span class="exam-tick is-hot">Bản đồ thi · 12 BT</span>
+        </span>
+      </button>`);
+    }
+
+    DATA.chapters.forEach((ch) => {
       const active = state.activeChapter === ch.id ? " is-active" : "";
-      const isHot = /VERY HIGH|HIGH YIELD/i.test(ch.examTag || "");
-      const isLow = /Low Weight/i.test(ch.examTag || "");
-      const tickCls = isHot ? " is-hot" : isLow ? " is-low" : "";
-      return `<button type="button" class="ch-btn${active}" data-ch="${ch.id}" role="tab" aria-selected="${state.activeChapter === ch.id}">
+      const tickCls = examTagClass(ch.examTag);
+      buttons.push(`<button type="button" class="ch-btn${active}" data-ch="${ch.id}" role="tab" aria-selected="${state.activeChapter === ch.id}">
         <span class="ch-num">${esc(ch.badge)}</span>
         <span class="ch-btn-text">
           <span>${esc(ch.short)}</span>
           <span class="exam-tick${tickCls}">${esc(ch.examTag)}</span>
         </span>
-      </button>`;
+      </button>`);
     });
 
     const kwActive = state.activeChapter === "keywords" ? " is-active" : "";
-    topicButtons.push(`<button type="button" class="ch-btn${kwActive}" data-ch="keywords" role="tab" aria-selected="${state.activeChapter === "keywords"}">
+    buttons.push(`<button type="button" class="ch-btn${kwActive}" data-ch="keywords" role="tab" aria-selected="${state.activeChapter === "keywords"}">
       <span class="ch-num">Keys</span>
       <span class="ch-btn-text">
-        <span>Master Exam Keywords (${DATA.keywords.length})</span>
+        <span>${DATA.keywords.length} English Exam Keywords</span>
         <span class="exam-tick is-hot">Searchable A–Z</span>
       </span>
     </button>`);
 
-    nav.innerHTML = topicButtons.join("");
+    nav.innerHTML = buttons.join("");
     nav.querySelectorAll(".ch-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const val = btn.dataset.ch;
-        state.activeChapter = val === "keywords" ? "keywords" : Number(val);
+        state.activeChapter = (val === "notes" || val === "keywords") ? val : Number(val);
         saveState();
         renderChapterNav();
         renderLecture();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
+  }
+
+  function renderGlossaryBlock(glossaryId, label) {
+    const rows = (DATA.glossary && DATA.glossary[glossaryId]) || [];
+    if (!rows.length) return "";
+    return `<div class="glossary-box">
+      <h3>Bảng Từ Khóa Tiếng Anh – Tiếng Việt (${esc(label)})</h3>
+      <p class="glossary-sub">Ghi nhớ đúng thuật ngữ tiếng Anh xuất hiện trong đề thi 50 câu / 75 phút.</p>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width: 32%;">English Exam Term</th>
+              <th style="width: 28%;">Nghĩa tiếng Việt</th>
+              <th>Bẫy / Ghi chú nhanh</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(([en, vi, note]) => `<tr>
+              <td><strong>${esc(en)}</strong></td>
+              <td>${esc(vi)}</td>
+              <td>${esc(note)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  function renderTeacherNotes(container) {
+    const notes = DATA.lectureNotes;
+    if (!notes) return;
+
+    const mapRows = (notes.examMap || []).map(([topic, freq, detail]) => {
+      const cls = examTagClass(freq);
+      return `<tr>
+        <td><strong>${esc(topic)}</strong></td>
+        <td><span class="exam-tick${cls}">${esc(freq)}</span></td>
+        <td>${esc(detail)}</td>
+      </tr>`;
+    }).join("");
+
+    const corrRows = (notes.corrections || []).map(([mistake, fix, rule]) => `<tr>
+      <td>${esc(mistake)}</td>
+      <td><strong>${esc(fix)}</strong></td>
+      <td><code>${esc(rule)}</code></td>
+    </tr>`).join("");
+
+    const blocksHtml = (notes.theoryBlocks || []).map((blk) => `
+      <section class="lecture-sec">
+        <div class="sec-head-row">
+          <h3>${esc(blk.heading)}</h3>
+          ${blk.badge ? `<span class="exam-tick${examTagClass(blk.badge)}">${esc(blk.badge)}</span>` : ""}
+        </div>
+        <ul>${(blk.bullets || []).map((b) => `<li>${b}</li>`).join("")}</ul>
+      </section>
+    `).join("");
+
+    const exHtml = (notes.exercises || []).map((ex) => `
+      <div class="ex-card">
+        <span class="kw-badge">${esc(ex.tag)}</span>
+        <h4>${esc(ex.title)}</h4>
+        <p style="white-space:pre-line">${esc(ex.question)}</p>
+        ${ex.code ? `<pre class="java-code"><code>${esc(ex.code)}</code></pre>` : ""}
+        <details class="ex-details">
+          <summary>Xem lời giải từng bước</summary>
+          <div class="ex-answer">${esc(ex.answer)}</div>
+        </details>
+      </div>
+    `).join("");
+
+    container.innerHTML = `
+      <div class="lecture-head">
+        <p class="section-tag">ONENOTE BUỔI 9/10 – 13/11 + ẢNH BẢNG THẦY CHỮA · 50 CÂU / 75 PHÚT</p>
+        <h1>${esc(notes.title)}</h1>
+        <p class="section-desc">${esc(notes.subtitle)}</p>
+      </div>
+
+      <section class="lecture-sec">
+        <div class="sec-head-row">
+          <h3>Bản Đồ Trọng Tâm Ra Thi (Thầy Dặn Phần Nào Ra Nhiều / Ra Ít)</h3>
+          <span class="exam-tick is-hot">Đọc trước khi ôn</span>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 34%;">Chủ đề / Nội dung</th>
+                <th style="width: 18%;">Mật độ ra thi</th>
+                <th>Ghi chú từ buổi giảng của thầy</th>
+              </tr>
+            </thead>
+            <tbody>${mapRows}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lecture-sec">
+        <div class="sec-head-row">
+          <h3>4 Chỗ Bẫy &amp; Đính Chính Quan Trọng (Tránh Mất Điểm Oan)</h3>
+          <span class="exam-tick is-hot">Rất hay sai</span>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 26%;">Hiểu nhầm dễ mắc</th>
+                <th style="width: 44%;">Đính chính chuẩn Slide &amp; Giáo trình</th>
+                <th>Công thức nhớ nhanh</th>
+              </tr>
+            </thead>
+            <tbody>${corrRows}</tbody>
+          </table>
+        </div>
+      </section>
+
+      ${blocksHtml}
+
+      <section class="lecture-sec">
+        <div class="sec-head-row">
+          <h3>12 Bài Tập Thực Chiến Thầy Giảng (Kèm Lời Giải Từng Bước)</h3>
+          <span class="exam-tick is-hot">Keys · Mapping · FD · 1NF–BCNF · SQL</span>
+        </div>
+        ${exHtml}
+      </section>
+
+      ${renderGlossaryBlock(0, "Từ khóa Cốt lõi trong Note Thầy Giảng")}
+
+      <div class="lecture-footer">
+        <button type="button" class="btn-ghost" id="note-next-c1">Đọc Lý thuyết Slide C1 →</button>
+        <button type="button" class="btn-primary" id="note-go-slides">Luyện 320 Câu Slide MCQs (EN) →</button>
+      </div>
+    `;
+
+    const nextC1 = document.getElementById("note-next-c1");
+    if (nextC1) {
+      nextC1.addEventListener("click", () => {
+        state.activeChapter = 1;
+        saveState();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    const goSlides = document.getElementById("note-go-slides");
+    if (goSlides) {
+      goSlides.addEventListener("click", () => setView("slides"));
+    }
   }
 
   function renderKeywordGlossary(container) {
@@ -309,7 +473,7 @@
         </table>
       </div>
       <div class="lecture-footer">
-        <button type="button" class="btn-ghost" id="kw-prev-ch">← Back to Topic 7 (SQL)</button>
+        <button type="button" class="btn-ghost" id="kw-prev-ch">← Back to C7 (SQL)</button>
         <button type="button" class="btn-primary" id="kw-go-slides">Practice Slide &amp; Keyword MCQs (320) →</button>
       </div>
     `;
@@ -359,6 +523,11 @@
     const container = document.getElementById("lecture-content");
     if (!container) return;
 
+    if (state.activeChapter === "notes" && DATA.lectureNotes) {
+      renderTeacherNotes(container);
+      return;
+    }
+
     if (state.activeChapter === "keywords") {
       renderKeywordGlossary(container);
       return;
@@ -367,7 +536,8 @@
     const ch = DATA.chapters.find((c) => c.id === state.activeChapter) || DATA.chapters[0];
     if (!ch) return;
 
-    const isLow = /Low Weight/i.test(ch.examTag || "");
+    const isLow = /Ra ít|Tự đọc|Low Weight/i.test(ch.examTag || "");
+    const focusText = ch.teacherFocus || ch.focus || "";
     const sectionsHtml = (ch.sections || []).map((sec) => {
       const bulletsHtml = sec.bullets && sec.bullets.length
         ? `<ul>${sec.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`
@@ -380,8 +550,16 @@
         </table></div>`;
       }
       const codeHtml = sec.code ? `<pre class="java-code"><code>${esc(sec.code)}</code></pre>` : "";
+      const secBadge = sec.hot
+        ? `<span class="exam-tick is-hot">${esc(sec.hot)}</span>`
+        : sec.low
+          ? `<span class="exam-tick is-low">${esc(sec.low)}</span>`
+          : "";
       return `<section class="lecture-sec">
-        <h3>${esc(sec.heading)}</h3>
+        <div class="sec-head-row">
+          <h3>${esc(sec.heading)}</h3>
+          ${secBadge}
+        </div>
         ${bulletsHtml}
         ${tableHtml}
         ${codeHtml}
@@ -390,10 +568,12 @@
 
     const trapsHtml = ch.traps && ch.traps.length
       ? `<div class="trap-box">
-          <h4>High-Frequency Exam Traps (${esc(ch.badge)})</h4>
+          <h4>Bẫy Thi Trắc Nghiệm Cần Né (${esc(ch.badge)})</h4>
           <ul>${ch.traps.map((t) => `<li>${t}</li>`).join("")}</ul>
         </div>`
       : "";
+
+    const glossaryHtml = renderGlossaryBlock(ch.id, `${ch.badge}: ${ch.short}`);
 
     const idx = DATA.chapters.findIndex((c) => c.id === ch.id);
     const prevCh = idx > 0 ? DATA.chapters[idx - 1] : null;
@@ -402,25 +582,37 @@
 
     container.innerHTML = `
       <div class="lecture-head">
-        <p class="section-tag">${esc(ch.badge)} · ${esc(ch.examTag)} · Source: ${esc(ch.source)}</p>
+        <p class="section-tag">${esc(ch.badge)} · ${esc(ch.examTag)} · Nguồn NotebookLM: ${esc(ch.source)}</p>
         <h1>${esc(ch.title)}</h1>
       </div>
-      <div class="teacher-focus-box${isLow ? " is-low" : ""}">
-        <strong>Exam Focus:</strong> ${esc(ch.focus)}
-      </div>
+      ${focusText ? `<div class="teacher-focus-box${isLow ? " is-low" : ""}">
+        <strong>Thầy dặn &amp; Trọng tâm ra thi:</strong> ${esc(focusText)}
+      </div>` : ""}
       ${sectionsHtml}
       ${trapsHtml}
+      ${glossaryHtml}
       <div class="lecture-footer">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${prevCh ? `<button type="button" class="btn-ghost" id="lec-prev">← ${esc(prevCh.badge)}</button>` : ""}
+          ${prevCh
+            ? `<button type="button" class="btn-ghost" id="lec-prev">← ${esc(prevCh.badge)}</button>`
+            : `<button type="button" class="btn-ghost" id="lec-prev-note">← Note buổi giảng</button>`}
           ${nextCh
             ? `<button type="button" class="btn-ghost" id="lec-next">${esc(nextCh.badge)} →</button>`
-            : `<button type="button" class="btn-ghost" id="lec-go-kw">Master Keywords (${DATA.keywords.length}) →</button>`}
+            : `<button type="button" class="btn-ghost" id="lec-go-kw">${DATA.keywords.length} English Keywords →</button>`}
         </div>
-        <button type="button" class="btn-primary" id="lec-practice-ch">Practice ${esc(ch.badge)} MCQs (${chMcqCount}) →</button>
+        <button type="button" class="btn-primary" id="lec-practice-ch">Practice ${esc(ch.badge)} English MCQs (${chMcqCount}) →</button>
       </div>
     `;
 
+    const prevNote = document.getElementById("lec-prev-note");
+    if (prevNote) {
+      prevNote.addEventListener("click", () => {
+        state.activeChapter = "notes";
+        saveState();
+        renderLecture();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
     const prevBtn = document.getElementById("lec-prev");
     if (prevBtn && prevCh) {
       prevBtn.addEventListener("click", () => {

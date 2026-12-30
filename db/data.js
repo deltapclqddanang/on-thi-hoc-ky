@@ -135,6 +135,8 @@
 
   window.DB_DATA = {
     chapters: window.DB_LECTURES || [],
+    lectureNotes: window.DB_LECTURE_NOTES || null,
+    glossary: window.DB_GLOSSARY || {},
     keywords: window.DB_KEYWORDS || [],
     banks: {
       slides: slidesBase,
